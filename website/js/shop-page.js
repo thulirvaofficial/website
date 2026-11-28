@@ -10,12 +10,7 @@ let shopCategories = [];
 function getDefaultCategories() {
     return [
         { id: 1, name: "Milk", displayName: "Fresh Cow Milk", emoji: "🥛" },
-        { id: 2, name: "Ghee", displayName: "Ghee & Butter", emoji: "🧈" },
-        { id: 3, name: "Paneer", displayName: "Paneer & Tofu", emoji: "🧀" },
-        { id: 4, name: "Curd", displayName: "Natural Set Curd", emoji: "🫙" },
-        { id: 5, name: "Oils", displayName: "Cold-Pressed Oils", emoji: "🫗" },
-        { id: 6, name: "Masalas", displayName: "Pure Masalas", emoji: "🌶️" },
-        { id: 7, name: "Vegan", displayName: "Vegan & Plant-Based", emoji: "🌱" }
+        { id: 2, name: "Ghee", displayName: "Fresh Cow Ghee", emoji: "🧈" }
     ];
 }
 

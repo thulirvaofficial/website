@@ -17,7 +17,7 @@ let storeSettings = null;
 let activeDeliveryConfig = null;
 let activePaymentQr = {
     upi_id: "7904880944@superyes",
-    merchant_name: "THULIRVA A2 DAIRY",
+    merchant_name: "THULIRVA DAIRY",
     qr_image_url: "../assets/images/payment_qr.jpg"
 };
 

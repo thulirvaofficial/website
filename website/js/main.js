@@ -386,14 +386,17 @@ async function loadProducts() {
         });
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
-        allProducts = (data && data.products && data.products.length > 0) ? data.products : getSampleProducts();
+        allProducts = (data && data.products && data.products.length > 0) ? data.products : [];
         renderProductGrid(allProducts.slice(0, 8), grid);
         setupFilterTabs();
-    } catch {
-        // Fallback: use static sample products
-        allProducts = getSampleProducts();
-        renderProductGrid(allProducts.slice(0, 8), grid);
-        setupFilterTabs();
+    } catch (err) {
+        console.warn("Product loading error:", err);
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">🌾</div>
+            <h3>Unable to load products right now</h3>
+            <p>Please check your connection or retry.</p>
+            <button class="btn btn-secondary mt-2" onclick="initProducts()" style="padding:8px 20px; font-weight:700;">🔄 Retry</button>
+        </div>`;
     }
 }
 
@@ -415,10 +418,13 @@ function setupFilterTabs() {
         btn.addEventListener("click", () => {
             document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
-            const filter = btn.dataset.filter;
+            const filter = (btn.dataset.filter || "").toLowerCase().trim();
             const filtered = filter === "all"
                 ? allProducts.slice(0, 8)
-                : allProducts.filter(p => p.category === filter).slice(0, 8);
+                : allProducts.filter(p => {
+                    const cat = (p.category || p.category_name || "").toLowerCase().trim();
+                    return cat === filter || cat.includes(filter) || filter.includes(cat);
+                }).slice(0, 8);
             renderProductGrid(filtered, document.getElementById("productGrid"));
         });
     });
@@ -442,22 +448,13 @@ function handleHomeProductSearch(query) {
 
 
 /* =========================================================
-   STATIC SAMPLE PRODUCTS (fallback when API unavailable)
+   STATIC SAMPLE PRODUCTS (Official Thulirva Catalogue)
 ========================================================= */
 function getSampleProducts() {
     return [
-        { id: 1,  name: "Fresh Cow Milk (500ml)", category: "Milk", price: 44, weight: "500 ml", badge: "Fresh", emoji: "🥛", image: "assets/images/products/fresh_cow_milk.jpg" },
-        { id: 2,  name: "Pure Bilona Cow Ghee (500ml)", category: "Ghee", price: 520, weight: "500 ml", badge: "Pure", emoji: "🧈", image: "assets/images/products/pure_cow_ghee.jpg" },
-        { id: 3,  name: "Fresh Artisanal Paneer (200g)", category: "Paneer", price: 82, weight: "200 g", badge: "Fresh", emoji: "🧀", image: "assets/images/products/fresh_paneer.jpg" },
-        { id: 4,  name: "Natural Thick Set Curd (500g)", category: "Curd", price: 48, weight: "500 g", badge: "Probiotic", emoji: "🫙", image: "assets/images/products/product_lineup.jpg" },
-        { id: 5,  name: "Fresh Cow Milk (1 Litre)", category: "Milk", price: 82, weight: "1 Litre", badge: "Farm Fresh", emoji: "🥛", image: "assets/images/products/fresh_cow_milk.jpg" },
-        { id: 6,  name: "Traditional Farm Butter (250g)", category: "Ghee", price: 140, weight: "250 g", badge: "Creamy", emoji: "🧈", image: "assets/images/products/pure_cow_ghee.jpg" },
-        { id: 7,  name: "Cold-Pressed Groundnut Oil (1L)", category: "Oils", price: 280, weight: "1 Litre", badge: "Wood Pressed", emoji: "🫗", image: "assets/images/products/product_lineup.jpg" },
-        { id: 8,  name: "Artisanal Organic Tofu (250g)", category: "Vegan", price: 120, weight: "250 g", badge: "High Protein", emoji: "🌱", image: "assets/images/products/fresh_paneer.jpg" },
-        { id: 9,  name: "Pure Wild Forest Honey (350g)", category: "Vegan", price: 340, weight: "350 g", badge: "Raw", emoji: "🍯", image: "assets/images/products/product_lineup.jpg" },
-        { id: 10, name: "Salem Turmeric Powder (200g)", category: "Masalas", price: 120, weight: "200 g", badge: "High Curcumin", emoji: "🌶️", image: "assets/images/products/product_lineup.jpg" },
-        { id: 11, name: "Cold-Pressed Sesame Oil (500ml)", category: "Oils", price: 320, weight: "500 ml", badge: "Wood Pressed", emoji: "🫗", image: "assets/images/products/product_lineup.jpg" },
-        { id: 12, name: "Oat & Almond Milk (1L)", category: "Vegan", price: 180, weight: "1 Litre", badge: "Plant Based", emoji: "🌱", image: "assets/images/products/fresh_cow_milk.jpg" }
+        { id: 1, name: "Fresh Cow Milk (500 ml)", category: "Milk", price: 44, weight: "500 ml", badge: "Fresh Supply", emoji: "🥛", image: "assets/images/products/fresh_cow_milk.jpg" },
+        { id: 2, name: "Fresh Cow Milk (1 Litre)", category: "Milk", price: 82, weight: "1 Litre", badge: "Everyday Pack", emoji: "🥛", image: "assets/images/products/fresh_cow_milk.jpg" },
+        { id: 3, name: "Fresh Cow Ghee", category: "Ghee", price: 1200, weight: "1 Litre", badge: "Traditional Ghee", emoji: "🧈", image: "assets/images/products/pure_cow_ghee.jpg" }
     ];
 }
 
