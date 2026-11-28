@@ -386,17 +386,23 @@ async function loadProducts() {
         });
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
-        allProducts = (data && data.products && data.products.length > 0) ? data.products : [];
-        renderProductGrid(allProducts.slice(0, 8), grid);
+        allProducts = (data && data.products && data.products.length > 0) ? data.products : (typeof getSampleProducts === 'function' ? getSampleProducts() : []);
+        renderProductGrid(allProducts.slice(0, 16), grid);
         setupFilterTabs();
     } catch (err) {
-        console.warn("Product loading error:", err);
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-            <div class="empty-icon">🌾</div>
-            <h3>Unable to load products right now</h3>
-            <p>Please check your connection or retry.</p>
-            <button class="btn btn-secondary mt-2" onclick="initProducts()" style="padding:8px 20px; font-weight:700;">🔄 Retry</button>
-        </div>`;
+        console.warn("Product loading error, using sample fallback:", err);
+        allProducts = typeof getSampleProducts === 'function' ? getSampleProducts() : [];
+        if (allProducts.length > 0) {
+            renderProductGrid(allProducts.slice(0, 16), grid);
+            setupFilterTabs();
+        } else {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+                <div class="empty-icon">🌾</div>
+                <h3>Unable to load products right now</h3>
+                <p>Please check your connection or retry.</p>
+                <button class="btn btn-secondary mt-2" onclick="initProducts()" style="padding:8px 20px; font-weight:700;">🔄 Retry</button>
+            </div>`;
+        }
     }
 }
 
@@ -420,11 +426,11 @@ function setupFilterTabs() {
             btn.classList.add("active");
             const filter = (btn.dataset.filter || "").toLowerCase().trim();
             const filtered = filter === "all"
-                ? allProducts.slice(0, 8)
+                ? allProducts.slice(0, 16)
                 : allProducts.filter(p => {
                     const cat = (p.category || p.category_name || "").toLowerCase().trim();
                     return cat === filter || cat.includes(filter) || filter.includes(cat);
-                }).slice(0, 8);
+                }).slice(0, 16);
             renderProductGrid(filtered, document.getElementById("productGrid"));
         });
     });
@@ -435,7 +441,7 @@ function handleHomeProductSearch(query) {
     const grid = document.getElementById("productGrid");
     if (!grid) return;
     if (!q) {
-        renderProductGrid(allProducts.slice(0, 8), grid);
+        renderProductGrid(allProducts.slice(0, 16), grid);
         return;
     }
     const filtered = allProducts.filter(p => 
@@ -452,9 +458,21 @@ function handleHomeProductSearch(query) {
 ========================================================= */
 function getSampleProducts() {
     return [
-        { id: 1, name: "Fresh Cow Milk (500 ml)", category: "Milk", price: 44, weight: "500 ml", badge: "Fresh Supply", emoji: "🥛", image: "assets/images/products/fresh_cow_milk.jpg" },
-        { id: 2, name: "Fresh Cow Milk (1 Litre)", category: "Milk", price: 82, weight: "1 Litre", badge: "Everyday Pack", emoji: "🥛", image: "assets/images/products/fresh_cow_milk.jpg" },
-        { id: 3, name: "Fresh Cow Ghee", category: "Ghee", price: 1200, weight: "1 Litre", badge: "Traditional Ghee", emoji: "🧈", image: "assets/images/products/pure_cow_ghee.jpg" }
+        { id: 1, name: "Fresh Cow Milk (500 ml)", category: "Milk", price: 44, weight: "500 ml", badge: "Fresh Supply", emoji: "🥛", image: "/assets/images/products/fresh_cow_milk.jpg" },
+        { id: 2, name: "Fresh Cow Milk (1 Litre)", category: "Milk", price: 82, weight: "1 Litre", badge: "Everyday Pack", emoji: "🥛", image: "/assets/images/products/fresh_cow_milk.jpg" },
+        { id: 3, name: "Fresh Cow Ghee", category: "Ghee", price: 1200, weight: "1 Litre", badge: "Traditional Ghee", emoji: "🧈", image: "/assets/images/products/pure_cow_ghee.jpg" },
+        { id: 13, name: "Tomato (1 kg)", category: "Vegetables", price: 40, weight: "1 kg", badge: "Farm Fresh", emoji: "🍅", image: "/assets/images/products/prod_vegetables_tomato.png" },
+        { id: 14, name: "Onion (1 kg)", category: "Vegetables", price: 40, weight: "1 kg", badge: "Farm Fresh", emoji: "🧅", image: "/assets/images/products/prod_vegetables_onion.png" },
+        { id: 16, name: "Potato (1 kg)", category: "Vegetables", price: 35, weight: "1 kg", badge: "Farm Fresh", emoji: "🥔", image: "/assets/images/products/prod_vegetables_potato.png" },
+        { id: 48, name: "Arai Keerai (1 bunch)", category: "Leafy Greens", price: 15, weight: "1 bunch", badge: "Daily Keerai", emoji: "🥬", image: "/assets/images/products/prod_leafy_greens_arai_keerai.png" },
+        { id: 62, name: "Banana (1 kg)", category: "Fresh Fruits", price: 50, weight: "1 kg", badge: "Juicy & Fresh", emoji: "🍌", image: "/assets/images/products/prod_fruits_banana.png" },
+        { id: 63, name: "Apple (1 kg)", category: "Fresh Fruits", price: 180, weight: "1 kg", badge: "Juicy & Fresh", emoji: "🍎", image: "/assets/images/products/prod_fruits_apple.png" },
+        { id: 80, name: "Rice (1 kg)", category: "Groceries", price: 70, weight: "1 kg", badge: "Purity Assured", emoji: "🌾", image: "/assets/images/products/prod_groceries_rice.png" },
+        { id: 81, name: "Ponni Rice (1 kg)", category: "Groceries", price: 65, weight: "1 kg", badge: "Purity Assured", emoji: "🌾", image: "/assets/images/products/prod_groceries_ponni_rice.png" },
+        { id: 83, name: "Toor Dal (1 kg)", category: "Groceries", price: 150, weight: "1 kg", badge: "Purity Assured", emoji: "🌾", image: "/assets/images/products/prod_groceries_toor_dal.png" },
+        { id: 105, name: "Bread (1 pack)", category: "Daily Essentials", price: 40, weight: "1 pack", badge: "Morning Delivery", emoji: "🍞", image: "/assets/images/products/prod_daily_essentials_bread.png" },
+        { id: 106, name: "Eggs (6 pieces)", category: "Daily Essentials", price: 50, weight: "6 pieces", badge: "High Protein", emoji: "🥚", image: "/assets/images/products/prod_daily_essentials_eggs.png" },
+        { id: 108, name: "Curd (500 g)", category: "Daily Essentials", price: 40, weight: "500 g", badge: "Daily Fresh", emoji: "🥣", image: "/assets/images/products/prod_daily_essentials_curd.png" }
     ];
 }
 

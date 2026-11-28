@@ -10,7 +10,12 @@ let shopCategories = [];
 function getDefaultCategories() {
     return [
         { id: 1, name: "Milk", displayName: "Fresh Cow Milk", emoji: "🥛" },
-        { id: 2, name: "Ghee", displayName: "Fresh Cow Ghee", emoji: "🧈" }
+        { id: 2, name: "Ghee", displayName: "Fresh Cow Ghee", emoji: "🧈" },
+        { id: 8, name: "Vegetables", displayName: "Fresh Vegetables", emoji: "🥕" },
+        { id: 9, name: "Leafy Greens", displayName: "Leafy Greens / Keerai", emoji: "🥬" },
+        { id: 10, name: "Fresh Fruits", displayName: "Fresh Fruits", emoji: "🍎" },
+        { id: 11, name: "Groceries", displayName: "Essential Groceries", emoji: "🌾" },
+        { id: 12, name: "Daily Essentials", displayName: "Daily Essentials", emoji: "🍞" }
     ];
 }
 

@@ -210,7 +210,7 @@
             </div>
             <a href="pages/shop.html" class="view-all">View All Categories &rarr;</a>
         </div>
-        <div class="category-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 800px; margin: 0 auto;">
+        <div class="category-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); max-width: 1200px; margin: 0 auto;">
             <a href="pages/shop.html?category=Milk" class="category-card">
                 <div class="category-card-img-wrap">
                     <img src="assets/images/products/fresh_cow_milk.jpg" alt="THULIRVA Fresh Cow Milk">
@@ -229,6 +229,56 @@
                 <div class="category-content" style="padding:14px 16px;">
                     <h3>Fresh Cow Ghee</h3>
                     <span>1 Litre | Traditional Aroma &amp; Taste</span>
+                </div>
+            </a>
+            <a href="pages/shop.html?category=Vegetables" class="category-card">
+                <div class="category-card-img-wrap">
+                    <img src="assets/images/products/cat_vegetables.png" alt="THULIRVA Fresh Vegetables">
+                    <span class="category-brand-tag">FARM FRESH</span>
+                </div>
+                <div class="category-content" style="padding:14px 16px;">
+                    <h3>Fresh Vegetables</h3>
+                    <span>35 Items | Everyday Fresh Cooking</span>
+                </div>
+            </a>
+            <a href="pages/shop.html?category=Leafy Greens" class="category-card">
+                <div class="category-card-img-wrap">
+                    <img src="assets/images/products/cat_leafy_greens.png" alt="THULIRVA Leafy Greens Keerai">
+                    <span class="category-brand-tag">DAILY KEERAI</span>
+                </div>
+                <div class="category-content" style="padding:14px 16px;">
+                    <h3>Leafy Greens / Keerai</h3>
+                    <span>14 Varieties | Traditional Nutritious Greens</span>
+                </div>
+            </a>
+            <a href="pages/shop.html?category=Fresh Fruits" class="category-card">
+                <div class="category-card-img-wrap">
+                    <img src="assets/images/products/cat_fruits.png" alt="THULIRVA Fresh Fruits">
+                    <span class="category-brand-tag">ORCHARD FRESH</span>
+                </div>
+                <div class="category-content" style="padding:14px 16px;">
+                    <h3>Fresh Fruits</h3>
+                    <span>18 Varieties | Juicy &amp; Sweet Selection</span>
+                </div>
+            </a>
+            <a href="pages/shop.html?category=Groceries" class="category-card">
+                <div class="category-card-img-wrap">
+                    <img src="assets/images/products/cat_groceries.png" alt="THULIRVA Essential Groceries">
+                    <span class="category-brand-tag">PURITY ASSURED</span>
+                </div>
+                <div class="category-content" style="padding:14px 16px;">
+                    <h3>Essential Groceries</h3>
+                    <span>25 Items | Dals, Flours, Spices &amp; Oils</span>
+                </div>
+            </a>
+            <a href="pages/shop.html?category=Daily Essentials" class="category-card">
+                <div class="category-card-img-wrap">
+                    <img src="assets/images/products/cat_daily_essentials.png" alt="THULIRVA Daily Essentials">
+                    <span class="category-brand-tag">MORNING DELIVERY</span>
+                </div>
+                <div class="category-content" style="padding:14px 16px;">
+                    <h3>Daily Essentials</h3>
+                    <span>10 Items | Bread, Eggs, Curd &amp; Beverages</span>
                 </div>
             </a>
         </div>
@@ -281,14 +331,19 @@
             </div>
             <a href="pages/shop.html" class="view-all">View All &rarr;</a>
         </div>
-        <div class="product-search-bar-wrap" style="max-width: 520px; margin: 20px auto 20px; position: relative;">
-            <input type="text" id="homeProductSearch" class="thulirva-pill-search" placeholder="Search fresh cow milk, cow ghee..." oninput="handleHomeProductSearch(this.value)">
+        <div class="product-search-bar-wrap" style="max-width: 580px; margin: 20px auto 20px; position: relative;">
+            <input type="text" id="homeProductSearch" class="thulirva-pill-search" placeholder="Search fresh vegetables, fruits, groceries, milk, ghee..." oninput="handleHomeProductSearch(this.value)">
             <span style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--forest-green); pointer-events: none;">🔍</span>
         </div>
         <div class="product-filter-tabs">
             <button class="filter-tab active" data-filter="all">All</button>
             <button class="filter-tab" data-filter="Milk">Fresh Cow Milk</button>
             <button class="filter-tab" data-filter="Ghee">Fresh Cow Ghee</button>
+            <button class="filter-tab" data-filter="Vegetables">Vegetables</button>
+            <button class="filter-tab" data-filter="Leafy Greens">Leafy Greens</button>
+            <button class="filter-tab" data-filter="Fresh Fruits">Fruits</button>
+            <button class="filter-tab" data-filter="Groceries">Groceries</button>
+            <button class="filter-tab" data-filter="Daily Essentials">Daily Essentials</button>
         </div>
         <div class="product-grid" id="productGrid"><div class="loading"></div></div>
         <div class="center-button">
