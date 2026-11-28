@@ -75,13 +75,13 @@
                         <div class="stat-meta"><span class="stat-trend-up">Available to order</span></div>
                     </div>
 
-                    <div class="stat-card">
+                    <div class="stat-card" id="lowStockCard" onclick="toggleLowStockFilter()" style="cursor:pointer; transition:all 0.2s;" title="Click to filter Low Stock products">
                         <div class="stat-header">
                             <span class="stat-title">Low Stock Alert</span>
                             <div class="stat-icon" style="background:#FEF3C7; color:#B45309;">⚠️</div>
                         </div>
                         <div class="stat-value" id="lowStockCount" style="color:#B45309;">0</div>
-                        <div class="stat-meta"><span>Less than 10 units</span></div>
+                        <div class="stat-meta"><span id="lowStockCardHint">Below threshold • Click to view</span></div>
                     </div>
 
                     <div class="stat-card">
@@ -114,10 +114,18 @@
                             </select>
 
                             <select id="stockFilter" onchange="filterProducts()" class="form-select"
-                                style="width:160px;">
+                                style="width:190px;">
                                 <option value="">All Inventory</option>
+                                <option value="low_stock">Low Stock (&lt; Threshold)</option>
                                 <option value="in_stock">In Stock (&gt;0)</option>
                                 <option value="out_of_stock">Out of Stock (0)</option>
+                            </select>
+
+                            <select id="stockSort" onchange="filterProducts()" class="form-select"
+                                style="width:170px;">
+                                <option value="">Sort: Default</option>
+                                <option value="stock_asc">Stock: Low to High</option>
+                                <option value="stock_desc">Stock: High to Low</option>
                             </select>
                         </div>
 
@@ -136,7 +144,7 @@
                                     <th>Category</th>
                                     <th>Unit / Weight</th>
                                     <th>Selling Price</th>
-                                    <th>Stock Status</th>
+                                    <th onclick="cycleStockSort()" style="cursor:pointer;" title="Click to sort by stock quantity">Stock &amp; Threshold ⇅</th>
                                     <th>Subscription</th>
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
@@ -430,7 +438,43 @@
                 }
             } catch (_) { }
 
+            populateCategoryFilter();
             calculateProductMetrics();
+            filterProducts();
+        }
+
+        function getProductThreshold(p) {
+            const raw = p.low_stock_threshold !== undefined && p.low_stock_threshold !== null
+                ? p.low_stock_threshold
+                : (p.min_stock_alert !== undefined && p.min_stock_alert !== null ? p.min_stock_alert : 10);
+            return Number(raw) || 10;
+        }
+
+        function populateCategoryFilter() {
+            const sel = document.getElementById("categoryFilter");
+            if (!sel) return;
+            const prev = sel.value;
+            const cats = [...new Set(catalog.map(p => (p.category_name || p.category || "").trim()).filter(Boolean))].sort();
+            sel.innerHTML = `<option value="">All Categories</option>` +
+                cats.map(c => `<option value="${c}">${c}</option>`).join("");
+            if (cats.some(c => c.toLowerCase() === prev.toLowerCase())) sel.value = prev;
+        }
+
+        function toggleLowStockFilter() {
+            const stockSel = document.getElementById("stockFilter");
+            const sortSel = document.getElementById("stockSort");
+            if (stockSel.value === "low_stock") {
+                stockSel.value = "";
+            } else {
+                stockSel.value = "low_stock";
+                if (!sortSel.value) sortSel.value = "stock_asc";
+            }
+            filterProducts();
+        }
+
+        function cycleStockSort() {
+            const sortSel = document.getElementById("stockSort");
+            sortSel.value = sortSel.value === "stock_asc" ? "stock_desc" : "stock_asc";
             filterProducts();
         }
 
@@ -438,7 +482,7 @@
             document.getElementById("totalProductsCount").textContent = catalog.length;
             const inStock = catalog.filter(p => (Number(p.stock) || 0) > 0);
             document.getElementById("inStockCount").textContent = inStock.length;
-            const lowStock = catalog.filter(p => (Number(p.stock) || 0) <= 10 && (Number(p.stock) || 0) > 0);
+            const lowStock = catalog.filter(p => (Number(p.stock) || 0) < getProductThreshold(p));
             document.getElementById("lowStockCount").textContent = lowStock.length;
         }
 
@@ -446,17 +490,42 @@
             const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
             const cat = (document.getElementById("categoryFilter").value || "").toLowerCase();
             const stock = document.getElementById("stockFilter").value;
+            const sortMode = (document.getElementById("stockSort")?.value || "");
+
+            const lowCard = document.getElementById("lowStockCard");
+            const lowHint = document.getElementById("lowStockCardHint");
+            if (lowCard) {
+                if (stock === "low_stock") {
+                    lowCard.style.border = "2px solid #D97706";
+                    lowCard.style.background = "#FFFBEB";
+                    if (lowHint) lowHint.textContent = "Filter Active • Click to clear";
+                } else {
+                    lowCard.style.border = "";
+                    lowCard.style.background = "";
+                    if (lowHint) lowHint.textContent = "Below threshold • Click to view";
+                }
+            }
 
             filteredCatalog = catalog.filter(p => {
-                const matchesQ = !q || (p.name || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q);
-                const matchesCat = !cat || (p.category || "").toLowerCase() === cat;
+                const catName = (p.category_name || p.category || "").toLowerCase();
+                const matchesQ = !q || (p.name || "").toLowerCase().includes(q) || catName.includes(q);
+                const matchesCat = !cat || catName === cat;
 
+                const qty = Number(p.stock) || 0;
+                const threshold = getProductThreshold(p);
                 let matchesStock = true;
-                if (stock === "in_stock") matchesStock = (Number(p.stock) || 0) > 0;
-                else if (stock === "out_of_stock") matchesStock = (Number(p.stock) || 0) <= 0;
+                if (stock === "low_stock") matchesStock = qty < threshold;
+                else if (stock === "in_stock") matchesStock = qty > 0;
+                else if (stock === "out_of_stock") matchesStock = qty <= 0;
 
                 return matchesQ && matchesCat && matchesStock;
             });
+
+            if (sortMode === "stock_asc") {
+                filteredCatalog.sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+            } else if (sortMode === "stock_desc") {
+                filteredCatalog.sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
+            }
 
             renderProductsTable();
         }
@@ -474,8 +543,21 @@
             filteredCatalog.forEach(p => {
                 const row = document.createElement("tr");
                 const img = p.image || "/assets/images/products/fresh_cow_milk.jpg";
-                const inStock = (Number(p.stock) || 0) > 0;
-                const isSub = (p.category || "").toLowerCase() === "dairy" || (p.name || "").toLowerCase().includes("milk");
+                const qty = Number(p.stock) || 0;
+                const threshold = getProductThreshold(p);
+                const catLabel = p.category_name || p.category || "General";
+                const unitLabel = p.weight || "1 Unit";
+                const isSub = catLabel.toLowerCase() === "milk" || catLabel.toLowerCase() === "dairy" || (p.name || "").toLowerCase().includes("milk");
+
+                let stockBadgeClass = "badge-active";
+                let stockStatusText = `${qty} (${unitLabel})`;
+                if (qty <= 0) {
+                    stockBadgeClass = "badge-danger";
+                    stockStatusText = `Out of stock (0)`;
+                } else if (qty < threshold) {
+                    stockBadgeClass = "badge-warning";
+                    stockStatusText = `Low Stock: ${qty} (${unitLabel})`;
+                }
 
                 row.innerHTML = `
             <td>
@@ -486,17 +568,18 @@
                 ${p.badge ? `<span class="badge badge-active" style="margin-left:6px; font-size:10px;">${p.badge}</span>` : ''}
             </td>
             <td>
-                <span class="badge badge-neutral">${p.category || "General"}</span>
+                <span class="badge badge-neutral">${catLabel}</span>
             </td>
-            <td>${p.weight || "1 Litre"}</td>
+            <td>${unitLabel}</td>
             <td>
                 <strong style="color:var(--thulirva-forest);">₹${p.price}</strong>
                 ${p.compare_price ? `<del style="color:var(--thulirva-text-muted); font-size:11px; margin-left:4px;">₹${p.compare_price}</del>` : ''}
             </td>
             <td>
-                <span class="badge ${inStock ? 'badge-active' : 'badge-danger'}">
-                    ${inStock ? `${p.stock} units` : 'Out of stock'}
+                <span class="badge ${stockBadgeClass}" style="${qty > 0 && qty < threshold ? 'background:#FEF3C7; color:#B45309;' : ''}">
+                    ${stockStatusText}
                 </span>
+                <div style="font-size:11px; color:var(--thulirva-text-muted); margin-top:3px;">Threshold: ${threshold}</div>
             </td>
             <td>
                 <span class="badge ${isSub ? 'badge-active' : 'badge-neutral'}">
