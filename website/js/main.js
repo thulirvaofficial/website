@@ -21,16 +21,31 @@ function initMobileNavigationDrawer() {
     const menuBtn = document.getElementById("mobileMenuButton");
     if (!mobileNav) return;
 
-    // Ensure mobile navigation drawer is a direct child of document.body for correct z-index stacking above backdrop
-    if (mobileNav.parentElement !== document.body) {
-        document.body.appendChild(mobileNav);
-    }
-
     // Detect if current page is within /pages/ or at root
     const pathname = window.location.pathname.replace(/\\/g, "/");
     const isPages = pathname.includes("/pages/");
     const rootPrefix = isPages ? "../" : "";
     const pagesPrefix = isPages ? "" : "pages/";
+
+    // Ensure a direct "Get App" button is visible in the mobile header bar (next to cart/menu)
+    const headerActions = document.querySelector(".header-actions");
+    if (headerActions && !headerActions.querySelector(".mobile-get-app-btn")) {
+        const appBtn = document.createElement("a");
+        appBtn.href = `${rootPrefix}download-app.html`;
+        appBtn.className = "mobile-get-app-btn";
+        appBtn.title = "Download THULIRVA Android App";
+        appBtn.innerHTML = "📲 <span>Get App</span>";
+        if (menuBtn && menuBtn.parentElement === headerActions) {
+            headerActions.insertBefore(appBtn, menuBtn);
+        } else {
+            headerActions.appendChild(appBtn);
+        }
+    }
+
+    // Ensure mobile navigation drawer is a direct child of document.body for correct z-index stacking above backdrop
+    if (mobileNav.parentElement !== document.body) {
+        document.body.appendChild(mobileNav);
+    }
 
     const filename = pathname.split("/").pop() || "index.html";
 
@@ -91,6 +106,12 @@ function initMobileNavigationDrawer() {
                 <a href="${pagesPrefix}contact.html" class="mobile-nav-link ${filename === 'contact.html' ? 'active' : ''}">
                     <span class="nav-link-icon">📞</span>
                     <span class="nav-link-label">Contact Us</span>
+                    <span class="nav-link-chevron">›</span>
+                </a>
+                <a href="${rootPrefix}download-app.html" class="mobile-nav-link ${filename === 'download-app.html' ? 'active' : ''}" style="background: linear-gradient(135deg, #FAF5E4, #FFF8E1); border: 1px solid rgba(212, 175, 55, 0.45); margin-top: 6px;">
+                    <span class="nav-link-icon">📲</span>
+                    <span class="nav-link-label" style="color: #123F2B; font-weight: 700;">Get App</span>
+                    <span class="nav-link-badge" style="background: #123F2B; color: #E6B943;">Android APK</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
             </nav>
