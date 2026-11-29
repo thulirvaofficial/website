@@ -227,19 +227,11 @@ async function applyCoupon(forcedCode) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ code: code, order_amount: subtotal })
         });
-        if (res.ok) {
-            result = await res.json();
-        }
+        result = await res.json();
     } catch {}
 
     if (!result) {
-        if (code === "FARM10") {
-            result = { valid: true, discount: Math.round(subtotal * 0.1), message: "10% farm discount applied!" };
-        } else if (code === "THULIRVA50" && subtotal >= 300) {
-            result = { valid: true, discount: 50, message: "₹50 discount applied!" };
-        } else {
-            result = { valid: false, message: "Coupon code is invalid or expired." };
-        }
+        result = { valid: false, message: "Coupon code is invalid or expired." };
     }
 
     if (result.valid) {
