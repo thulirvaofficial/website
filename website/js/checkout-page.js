@@ -240,37 +240,29 @@ function updateCheckoutTotalsDisplay() {
     if (qrTotalEl) qrTotalEl.textContent = `₹${grandTotal.toFixed(2)}`;
 }
 
-const FALLBACK_COUPONS = [
-    { code: "FARM10", type: "percent", value: 10, min_order: 100, description: "10% OFF on all pure farm dairy orders" },
-    { code: "THULIRVA50", type: "flat", value: 50, min_order: 300, description: "₹50 Instant OFF on orders above ₹300" },
-    { code: "PUREMILK", type: "flat", value: 100, min_order: 500, description: "₹100 Flat Savings on large orders" },
-    { code: "SUPER20", type: "percent", value: 20, min_order: 400, max_discount: 150, description: "20% OFF up to ₹150" }
-];
-
 async function loadCheckoutOffers() {
     const container = document.getElementById("checkoutOffersPills");
     if (!container) return;
 
     let offers = [];
     try {
-        const res = await fetch("/api/coupons");
+        const res = await fetch(`/api/coupons?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
-            if (data.coupons && data.coupons.length > 0) {
+            if (Array.isArray(data.coupons)) {
                 offers = data.coupons.filter(c => c.status === "active");
             }
         }
-    } catch {
-        // fallback
-    }
+    } catch {}
 
     if (!offers.length) {
-        offers = FALLBACK_COUPONS;
+        container.innerHTML = "";
+        return;
     }
 
     container.innerHTML = offers.slice(0, 3).map(c => `
         <span onclick="quickApplyPromo('${c.code}')" style="background:#f1f8ed; border:1px solid #c8dbbf; color:#1a4a2e; font-size:11px; font-weight:700; padding:3px 8px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.2s;" onmouseover="this.style.background='#d8edd0'" onmouseout="this.style.background='#f1f8ed'" title="${c.description || ''}">
-            🏷️ ${c.code} (${c.type === 'percent' ? c.value + '% OFF' : '₹' + c.value + ' OFF'})
+            🏷️ ${c.code} (${(c.discount_type || c.type) === 'percent' ? (c.discount_value ?? c.value) + '% OFF' : '₹' + (c.discount_value ?? c.value) + ' OFF'})
         </span>
     `).join("");
 }
@@ -325,21 +317,9 @@ async function applyCheckoutPromo(forcedCode, silent = false) {
         // fallback
     }
 
-    // Client-side fallback if server offline
+    // If server returned an error or is unreachable, never accept deleted/fallback coupons
     if (!result) {
-        const found = FALLBACK_COUPONS.find(c => c.code.toUpperCase() === code);
-        if (found) {
-            if (subtotal < (found.min_order || 0)) {
-                result = { valid: false, message: `Minimum cart value of ₹${found.min_order} required for ${found.code}` };
-            } else {
-                let disc = found.type === "percent" ? (subtotal * found.value / 100) : found.value;
-                if (found.max_discount && disc > found.max_discount) disc = found.max_discount;
-                disc = Math.min(disc, subtotal);
-                result = { valid: true, discount: Math.round(disc), coupon: found, message: `Promo code ${found.code} applied!` };
-            }
-        } else {
-            result = { valid: false, message: `Coupon code '${code}' is invalid or expired.` };
-        }
+        result = { valid: false, message: `Coupon code '${code}' is invalid or expired.` };
     }
 
     if (result.valid) {

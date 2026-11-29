@@ -593,23 +593,23 @@ async function loadOffersDrawerCoupons() {
     const body = document.getElementById("offersDrawerBody");
     if (!body) return;
 
+    activeCouponsCache = [];
     try {
-        const res = await fetch("/api/coupons");
+        const res = await fetch(`/api/coupons?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
-            if (data.coupons && data.coupons.length > 0) {
+            if (Array.isArray(data.coupons)) {
                 activeCouponsCache = data.coupons.filter(c => c.status === "active");
             }
         }
     } catch {}
 
-    if (!activeCouponsCache || !activeCouponsCache.length) {
-        activeCouponsCache = [
-            { code: "FARM10", type: "percent", value: 10, min_order: 100, description: "10% OFF on all pure farm milk & dairy orders" },
-            { code: "THULIRVA50", type: "flat", value: 50, min_order: 300, description: "₹50 Instant Discount on orders above ₹300" },
-            { code: "PUREMILK", type: "flat", value: 100, min_order: 500, description: "₹100 Flat Savings on cart above ₹500" },
-            { code: "SUPER20", type: "percent", value: 20, min_order: 400, max_discount: 150, description: "20% OFF up to ₹150 for super milk savers" }
-        ];
+    // Remove any previous promo pill before re-evaluating active coupons
+    document.querySelectorAll(".announcement-content .promo-announcement-pill").forEach(el => el.remove());
+
+    if (!activeCouponsCache.length) {
+        body.innerHTML = `<div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:13px;">No active promo codes available right now.</div>`;
+        return;
     }
 
     // Render coupons in drawer

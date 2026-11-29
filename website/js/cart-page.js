@@ -180,25 +180,23 @@ async function loadCartQuickOffers() {
 
     let offers = [];
     try {
-        const res = await fetch("/api/coupons");
+        const res = await fetch(`/api/coupons?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
-            if (data.coupons && data.coupons.length > 0) {
+            if (Array.isArray(data.coupons)) {
                 offers = data.coupons.filter(c => c.status === "active");
             }
         }
     } catch {}
 
     if (!offers.length) {
-        offers = [
-            { code: "FARM10", type: "percent", value: 10 },
-            { code: "THULIRVA50", type: "flat", value: 50 }
-        ];
+        container.innerHTML = "";
+        return;
     }
 
     container.innerHTML = offers.slice(0, 3).map(c => `
         <span onclick="setAndApplyCartCoupon('${c.code}')" style="background:#f1f8ed; border:1px solid #c8dbbf; color:#1a4a2e; font-size:11px; font-weight:700; padding:2px 8px; border-radius:12px; cursor:pointer;" title="${c.description || ''}">
-            🏷️ ${c.code} (${c.type === 'percent' ? c.value + '%' : '₹' + c.value} OFF)
+            🏷️ ${c.code} (${(c.discount_type || c.type) === 'percent' ? (c.discount_value ?? c.value) + '%' : '₹' + (c.discount_value ?? c.value)} OFF)
         </span>
     `).join("");
 }
