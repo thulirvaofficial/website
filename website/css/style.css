@@ -367,6 +367,17 @@ ul, ol { list-style: none; }
 @media (max-width: 992px) {
     .mobile-get-app-btn {
         display: inline-flex;
+        padding: 5px 9px;
+        font-size: 11px;
+    }
+}
+@media (max-width: 420px) {
+    .mobile-get-app-btn {
+        padding: 4px 7px;
+        font-size: 10.5px;
+    }
+    .brand-tagline {
+        display: none;
     }
 }
 
