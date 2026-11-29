@@ -454,6 +454,15 @@ function escapeHtml(str) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    window._adminShellInitialized = true;
+    initAdminShell({
+        activePage: "partner-profile-config",
+        breadcrumbs: [
+            { label: "Overview", url: "dashboard.html" },
+            { label: "Logistics & Fleet", url: "delivery-partners.html" },
+            { label: "Partner Profile Fields", url: "partner-profile-config.html" }
+        ]
+    });
     loadFieldConfig();
 });
 </script>

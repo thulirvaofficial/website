@@ -190,7 +190,7 @@
 </head>
 <body>
 
-<div class="admin-wrapper">
+<div class="admin-layout">
     <aside class="sidebar" id="adminSidebar"></aside>
 
     <div class="main-content">
@@ -300,6 +300,14 @@
                                 <option value="ALL">All Categories</option>
                             </select>
                         </div>
+                        <div style="flex: 1; min-width: 130px;">
+                            <select id="filterDate" class="form-select" onchange="applyFilters()" style="width:100%; padding:9px 12px; border:1px solid #D1D5DB; border-radius:8px; font-size:13px;">
+                                <option value="ALL">All Dates</option>
+                                <option value="TODAY">Today</option>
+                                <option value="WEEK">Last 7 Days</option>
+                                <option value="MONTH">Last 30 Days</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -368,6 +376,35 @@
                         <div class="stat-label">Clean COD History</div>
                         <div class="stat-value text-success" id="statCodHealthy">—</div>
                         <div class="stat-sub">Eligible for COD</div>
+                    </div>
+                </div>
+
+                <!-- Real COD Order Statistics Row -->
+                <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-label">Total COD Orders</div>
+                        <div class="stat-value" id="statCodOrdersTotal">0</div>
+                        <div class="stat-sub">All recorded COD orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending COD Orders</div>
+                        <div class="stat-value text-info" id="statCodOrdersPending">0</div>
+                        <div class="stat-sub">Active / in-transit</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Completed COD Orders</div>
+                        <div class="stat-value text-success" id="statCodOrdersCompleted">0</div>
+                        <div class="stat-sub">Delivered &amp; collected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Cancelled COD Orders</div>
+                        <div class="stat-value text-danger" id="statCodOrdersCancelled">0</div>
+                        <div class="stat-sub">Cancelled / failed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">High-Risk COD Orders</div>
+                        <div class="stat-value text-gold" id="statCodOrdersHighRisk">0</div>
+                        <div class="stat-sub">Flagged / restricted</div>
                     </div>
                 </div>
 
@@ -612,18 +649,22 @@ let codSummary = {};
 let activeCodCustomer = null;
 
 function initSupportPage() {
+    window._adminShellInitialized = true;
+    const urlParams = new URLSearchParams(window.location.search);
+    const viewParam = (urlParams.get("view") || "").toLowerCase();
+    const activeNavKey = (viewParam === "partner" || viewParam === "delivery")
+        ? "partner-care"
+        : ((viewParam === "cod" || viewParam === "risk") ? "cod-risk" : "support");
+
     initAdminShell({
-        activePage: "support",
+        activePage: activeNavKey,
         breadcrumbs: [
             { label: "Overview", url: "dashboard.html" },
             { label: "Support & Care", url: "support.html" },
-            { label: "Resolution & COD Desk", url: "support.html" }
+            { label: activeNavKey === "cod-risk" ? "COD Risk Management" : (activeNavKey === "partner-care" ? "Delivery Partner Care" : "Customer Care & Tickets"), url: window.location.pathname + window.location.search }
         ]
     });
 
-    // Check query params for initial view
-    const urlParams = new URLSearchParams(window.location.search);
-    const viewParam = (urlParams.get("view") || "").toLowerCase();
     if (viewParam === "partner" || viewParam === "delivery") {
         switchMainView("partner");
     } else if (viewParam === "cod" || viewParam === "risk") {
@@ -812,8 +853,11 @@ function applyFilters() {
     const status = document.getElementById("filterStatus")?.value || "ALL";
     const priority = document.getElementById("filterPriority")?.value || "ALL";
     const category = document.getElementById("filterCategory")?.value || "ALL";
+    const dateRange = document.getElementById("filterDate")?.value || "ALL";
 
     const scoped = getScopedTickets();
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
 
     displayedTickets = scoped.filter(t => {
         const tId = (t.ticket_id || t.ticket_number || String(t.id) || "").toLowerCase();
@@ -825,11 +869,25 @@ function applyFilters() {
             (t.user_email || "").toLowerCase().includes(q) ||
             (t.order_id || "").toLowerCase().includes(q);
 
-        const matchesStatus = status === "ALL" || t.status === status;
+        const matchesStatus = status === "ALL" ||
+            t.status === status ||
+            (status === "WAITING_FOR_CUSTOMER" && (t.status === "WAITING_FOR_PARTNER" || t.status === "PENDING"));
         const matchesPriority = priority === "ALL" || t.priority === priority;
         const matchesCategory = category === "ALL" || t.category === category;
 
-        return matchesQ && matchesStatus && matchesPriority && matchesCategory;
+        let matchesDate = true;
+        if (dateRange !== "ALL") {
+            const created = new Date(t.created_at || t.updated_at || 0);
+            if (dateRange === "TODAY") {
+                matchesDate = (t.created_at || "").slice(0, 10) === todayStr;
+            } else if (dateRange === "WEEK") {
+                matchesDate = (now - created) <= 7 * 86400000;
+            } else if (dateRange === "MONTH") {
+                matchesDate = (now - created) <= 30 * 86400000;
+            }
+        }
+
+        return matchesQ && matchesStatus && matchesPriority && matchesCategory && matchesDate;
     });
 
     // Default sorting: Urgent first, then by latest update
@@ -1379,6 +1437,17 @@ function renderCodMetrics() {
     document.getElementById("statCodRestricted").textContent = codSummary.cod_restricted || codCustomers.filter(c => c.cod_eligible === false).length;
     document.getElementById("statCodWarned").textContent = codSummary.at_risk_warned || codCustomers.filter(c => c.cod_refusal_count === 1 && c.cod_eligible !== false).length;
     document.getElementById("statCodHealthy").textContent = codSummary.healthy_cod || codCustomers.filter(c => (c.cod_refusal_count || 0) === 0 && c.cod_eligible !== false).length;
+
+    const elTotal = document.getElementById("statCodOrdersTotal");
+    if (elTotal) elTotal.textContent = codSummary.total_cod_orders ?? 0;
+    const elPending = document.getElementById("statCodOrdersPending");
+    if (elPending) elPending.textContent = codSummary.pending_cod_orders ?? 0;
+    const elCompleted = document.getElementById("statCodOrdersCompleted");
+    if (elCompleted) elCompleted.textContent = codSummary.completed_cod_orders ?? 0;
+    const elCancelled = document.getElementById("statCodOrdersCancelled");
+    if (elCancelled) elCancelled.textContent = codSummary.cancelled_cod_orders ?? 0;
+    const elHighRisk = document.getElementById("statCodOrdersHighRisk");
+    if (elHighRisk) elHighRisk.textContent = codSummary.high_risk_orders ?? 0;
 }
 
 function setCodFilter(st) {

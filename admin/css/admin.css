@@ -137,7 +137,7 @@ a:hover {
 /* ==========================================================================
    APP LAYOUT & SHELL
    ========================================================================== */
-.admin-layout {
+.admin-layout, .admin-wrapper {
     display: flex;
     min-height: 100vh;
     background: var(--thulirva-cream);

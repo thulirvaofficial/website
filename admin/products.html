@@ -190,16 +190,11 @@
                                 <div class="form-group">
                                     <label class="form-label">Category *</label>
                                     <select id="prodCategory" required class="form-select" onchange="updateLivePreview()">
-                                        <option value="Milk">Milk</option>
-                                        <option value="Ghee">Ghee</option>
-                                        <option value="Paneer">Paneer</option>
-                                        <option value="Curd">Curd</option>
-                                        <option value="Oils">Oils</option>
-                                        <option value="Masalas">Masalas</option>
-                                        <option value="Dairy">Dairy</option>
-                                        <option value="Honey">Honey</option>
-                                        <option value="Vegan">Vegan</option>
+                                        <option value="">-- Select Category --</option>
                                     </select>
+                                    <small id="deletedCategoryNotice" style="display:none; color:#DC2626; font-size:11.5px; margin-top:4px; font-weight:600;">
+                                        ⚠️ Previous category was deleted or is missing. Please select a valid category.
+                                    </small>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Weight / Volume *</label>
@@ -418,10 +413,18 @@
         const token = localStorage.getItem("thulirva_admin_token");
         let catalog = [];
         let filteredCatalog = [];
+        let activeCategories = [];
         let currentUploadedImageBase64 = "/assets/images/products/fresh_cow_milk.jpg";
 
         async function loadProducts() {
             try {
+                const catRes = await fetch(`/api/categories?all=true&_t=${Date.now()}`).catch(() => null);
+                if (catRes && catRes.ok) {
+                    const catData = await catRes.json();
+                    activeCategories = (catData.categories || []).filter(c => c.is_active !== false);
+                    populateProductCategorySelect();
+                }
+
                 const res = await fetch(`/api/admin/products?_t=${Date.now()}`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
@@ -429,7 +432,6 @@
                     const data = await res.json();
                     catalog = data.products || [];
                 } else {
-                    // Fallback catalog
                     const pubRes = await fetch(`/api/products?_t=${Date.now()}`);
                     if (pubRes.ok) {
                         const pData = await pubRes.json();
@@ -441,6 +443,33 @@
             populateCategoryFilter();
             calculateProductMetrics();
             filterProducts();
+        }
+
+        function populateProductCategorySelect(selectedCatId = null, isDeletedOrMissing = false) {
+            const sel = document.getElementById("prodCategory");
+            const notice = document.getElementById("deletedCategoryNotice");
+            if (!sel) return;
+
+            let html = `<option value="">-- Select Category --</option>`;
+            if (isDeletedOrMissing) {
+                html = `<option value="" data-deleted="true" selected>-- Category Deleted / Uncategorized --</option>` +
+                       `<option value="" disabled>────────────────────</option>`;
+            }
+            html += activeCategories.map(c => {
+                const cid = Number(c.id || c.category_id);
+                const cname = c.name || c.category_name || c.displayName || "Category";
+                return `<option value="${cid}">${cname}</option>`;
+            }).join("");
+            sel.innerHTML = html;
+
+            if (!isDeletedOrMissing && selectedCatId !== null && selectedCatId !== undefined && selectedCatId !== "") {
+                sel.value = String(selectedCatId);
+            } else if (!isDeletedOrMissing) {
+                sel.value = "";
+            }
+            if (notice) {
+                notice.style.display = isDeletedOrMissing ? "block" : "none";
+            }
         }
 
         function getProductThreshold(p) {
@@ -545,7 +574,10 @@
                 const img = p.image || "/assets/images/products/fresh_cow_milk.jpg";
                 const qty = Number(p.stock) || 0;
                 const threshold = getProductThreshold(p);
-                const catLabel = p.category_name || p.category || "General";
+                const catLabel = (p.category_name || p.category || "").trim();
+                const catDisplayHtml = catLabel
+                    ? `<span class="badge badge-neutral">${catLabel}</span>`
+                    : `<span class="badge badge-danger">Uncategorized</span>`;
                 const unitLabel = p.weight || "1 Unit";
                 const isSub = catLabel.toLowerCase() === "milk" || catLabel.toLowerCase() === "dairy" || (p.name || "").toLowerCase().includes("milk");
 
@@ -568,7 +600,7 @@
                 ${p.badge ? `<span class="badge badge-active" style="margin-left:6px; font-size:10px;">${p.badge}</span>` : ''}
             </td>
             <td>
-                <span class="badge badge-neutral">${catLabel}</span>
+                ${catDisplayHtml}
             </td>
             <td>${unitLabel}</td>
             <td>
@@ -779,7 +811,8 @@
 
         function updateLivePreview() {
             const name = document.getElementById("prodName")?.value || "Product Name";
-            const cat = document.getElementById("prodCategory")?.value || "Dairy";
+            const catSel = document.getElementById("prodCategory");
+            const cat = (catSel && catSel.value) ? (catSel.options[catSel.selectedIndex]?.text || "Uncategorized") : "Uncategorized";
             const price = document.getElementById("prodPrice")?.value || "0";
             const weight = document.getElementById("prodWeight")?.value || "";
             const badge = document.getElementById("prodBadge")?.value || "";
@@ -872,6 +905,7 @@
             document.getElementById("modalSubmitBtn").textContent = "Create Product";
             document.getElementById("prodId").value = "";
             document.getElementById("productForm").reset();
+            populateProductCategorySelect(null, false);
             currentUploadedImageBase64 = "/assets/images/products/fresh_cow_milk.jpg";
             document.getElementById("imagePreview").src = currentUploadedImageBase64;
             document.getElementById("previewLabel").textContent = "Supported: JPG, PNG, WEBP (Max 5MB). Direct server preview enabled.";
@@ -910,7 +944,21 @@
             document.getElementById("modalSubmitBtn").textContent = "Update Product";
             document.getElementById("prodId").value = p.id;
             document.getElementById("prodName").value = p.name || "";
-            document.getElementById("prodCategory").value = p.category || "Dairy";
+
+            // Match category by ID first, then by name; never silently default to Dairy or first option
+            let matchedCat = null;
+            if (p.category_id !== null && p.category_id !== undefined && p.category_id !== "") {
+                matchedCat = activeCategories.find(c => Number(c.id || c.category_id) === Number(p.category_id));
+            }
+            if (!matchedCat && (p.category_name || p.category)) {
+                const cName = (p.category_name || p.category).trim().toLowerCase();
+                matchedCat = activeCategories.find(c => (c.name || c.category_name || "").trim().toLowerCase() === cName);
+            }
+            if (matchedCat) {
+                populateProductCategorySelect(Number(matchedCat.id || matchedCat.category_id), false);
+            } else {
+                populateProductCategorySelect(null, true);
+            }
             document.getElementById("prodWeight").value = p.weight || "";
             document.getElementById("prodPrice").value = p.price || "";
             document.getElementById("prodComparePrice").value = p.compare_price || "";
@@ -958,9 +1006,19 @@
             const id = document.getElementById("prodId").value;
             const isEdit = Boolean(id);
 
+            const catSel = document.getElementById("prodCategory");
+            const selectedCatId = catSel ? catSel.value : "";
+            if (!selectedCatId) {
+                alert("Please select a valid category before saving.");
+                if (catSel) catSel.focus();
+                return;
+            }
+            const selectedCatName = catSel.options[catSel.selectedIndex]?.text || "";
+
             const payload = {
                 name: document.getElementById("prodName").value.trim(),
-                category: document.getElementById("prodCategory").value,
+                category_id: Number(selectedCatId),
+                category: selectedCatName,
                 weight: document.getElementById("prodWeight").value.trim(),
                 price: Number(document.getElementById("prodPrice").value),
                 compare_price: Number(document.getElementById("prodComparePrice").value) || null,

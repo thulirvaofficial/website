@@ -896,6 +896,15 @@ function viewReleaseDetails(id) {
 
 // Init
 document.addEventListener("DOMContentLoaded", () => {
+    window._adminShellInitialized = true;
+    initAdminShell({
+        activePage: "app-releases",
+        breadcrumbs: [
+            { label: "Overview", url: "dashboard.html" },
+            { label: "App Distribution", url: "app-releases.html" },
+            { label: "Customer App Releases", url: "app-releases.html" }
+        ]
+    });
     loadStatistics();
     loadReleases();
 });

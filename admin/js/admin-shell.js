@@ -8,6 +8,16 @@
     const isLogin = window.location.pathname.endsWith("index.html") || window.location.pathname.endsWith("/admin/") || window.location.pathname.endsWith("/admin");
     if (!isLogin && document.documentElement) {
         document.documentElement.classList.add("auth-verifying");
+        // Safety guard: never leave any admin page permanently blank if a page script fails to call initAdminShell
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => {
+                if (document.documentElement.classList.contains("auth-verifying") && typeof window.initAdminShell === "function" && !window._adminShellInitialized) {
+                    window._adminShellInitialized = true;
+                    window.initAdminShell({ activePage: "" });
+                }
+                document.documentElement.classList.remove("auth-verifying");
+            }, 300);
+        });
     }
 })();
 
