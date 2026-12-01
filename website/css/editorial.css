@@ -779,19 +779,44 @@ body.editorial-home .footer-newsletter h3 {
 }
 
 @media (max-width: 640px) {
+    body.editorial-home,
+    body.editorial-home .site-header,
+    body.editorial-home section,
+    body.editorial-home footer {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    body.editorial-home .container {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
+        box-sizing: border-box;
+    }
+
     body.editorial-home .announcement-bar {
         font-size: 11px;
         padding: 7px 12px;
     }
 
+    body.editorial-home .announcement-content {
+        gap: 6px 10px;
+    }
+
+    body.editorial-home .announcement-bar .announcement-sep,
+    body.editorial-home .announcement-bar .announcement-content > span:nth-child(3) {
+        display: none;
+    }
+
     body.editorial-home .header-container {
         min-height: 64px;
         padding: 0 12px;
-        gap: 8px;
+        gap: 6px;
     }
 
     body.editorial-home .brand-name {
-        font-size: 17px;
+        font-size: 16px;
         letter-spacing: 0.06em;
     }
 
@@ -799,31 +824,39 @@ body.editorial-home .footer-newsletter h3 {
         display: none !important;
     }
 
-    .hero-editorial {
+    body.editorial-home .hero-editorial {
         padding: 22px 0 32px;
     }
 
-    .hero-editorial-copy h1 {
-        font-size: clamp(2.15rem, 9vw, 2.75rem);
+    body.editorial-home .hero-editorial-copy h1 {
+        font-size: clamp(2.1rem, 8.5vw, 2.7rem);
         margin-bottom: 14px;
     }
 
-    .hero-editorial-copy p {
-        font-size: 15px;
-        margin-bottom: 22px;
+    body.editorial-home .hero-editorial-copy p {
+        font-size: 14.5px;
+        margin-bottom: 20px;
     }
 
-    .hero-editorial-actions {
+    body.editorial-home .hero-editorial-actions {
+        flex-direction: column;
+        align-items: stretch;
         gap: 10px;
-        margin-bottom: 22px;
+        margin-bottom: 20px;
     }
 
-    .btn-editorial-primary,
-    .btn-editorial-secondary {
-        flex: 1 1 auto;
+    body.editorial-home .btn-editorial-primary,
+    body.editorial-home .btn-editorial-secondary {
+        width: 100%;
         min-height: 46px;
         padding: 0 18px;
         font-size: 14px;
+    }
+
+    body.editorial-home .sub-highlight-grid,
+    body.editorial-home .farm-container,
+    body.editorial-home .footer-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
     }
 
     .hero-editorial-meta {
@@ -865,3 +898,4 @@ body.editorial-home .footer-newsletter h3 {
         animation-duration: 0.01ms !important;
     }
 }
+
