@@ -6251,6 +6251,72 @@ body {
         padding-bottom: 66px;
     }
 
+    .site-header,
+    .site-header .container,
+    .header-container {
+        max-width: 100vw;
+        box-sizing: border-box;
+        overflow-x: hidden;
+    }
+
+    .header-container {
+        padding: 0 12px;
+        gap: 6px;
+    }
+
+    .brand-logo-img {
+        width: 34px;
+        height: 34px;
+    }
+
+    .brand-name {
+        font-size: 15px;
+    }
+
+    .brand-tagline {
+        display: none !important;
+    }
+
+    .header-actions {
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    .header-actions a[href*="download-app"] {
+        display: none !important;
+    }
+
+    .header-icon,
+    .mobile-menu-button {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        font-size: 14px;
+    }
+
+    .cart-button {
+        height: 34px;
+        min-height: 34px;
+        padding: 0 8px;
+        font-size: 12.5px;
+    }
+
+    .benefits-strip .container {
+        max-width: 100%;
+        padding: 0 12px;
+        box-sizing: border-box;
+    }
+
+    .benefits-strip-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .benefit-strip-item {
+        min-width: 0;
+    }
+
     .hero-premium {
         padding: 18px 0 24px;
     }
