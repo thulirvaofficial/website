@@ -6153,8 +6153,11 @@ body {
         background: linear-gradient(180deg, rgba(250, 245, 234, 0.94) 0%, rgba(250, 245, 234, 0.88) 44%, rgba(250, 245, 234, 0.48) 72%, rgba(250, 245, 234, 0.18) 100%);
     }
 
-    .hero-split {
-        grid-template-columns: minmax(0, 1fr);
+    .hero-split,
+    .hero-premium .hero-container.hero-split {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         width: 100%;
         max-width: 100%;
         text-align: center;
