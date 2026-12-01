@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyalty & Rewards | THULIRVA Admin</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar" id="adminTopbar"></header>
+        <main class="content-area">
+            <div class="page-header">
+                <h1>Loyalty Points &amp; Rewards Management</h1>
+                <p style="color:var(--text-muted); margin-top:4px;">Configure earning/redemption rules, manage customer balances with audit logs, and publish rewards.</p>
+            </div>
+
+            <!-- Loyalty Config -->
+            <div class="card" style="margin-top:16px; padding:18px;">
+                <h3 style="margin-bottom:12px;">Loyalty Program Rules</h3>
+                <form onsubmit="saveLoyaltyConfig(event)" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; align-items:end;">
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:700;"><input type="checkbox" id="loyEnabled"> Loyalty System Enabled</label>
+                    <div><label class="form-label">Points per ₹1</label><input type="number" step="0.01" id="loyPerRupee" class="form-control"></div>
+                    <div><label class="form-label">Bonus Points / Order</label><input type="number" id="loyPerOrder" class="form-control"></div>
+                    <div><label class="form-label">Min Order (₹)</label><input type="number" id="loyMinOrder" class="form-control"></div>
+                    <div><label class="form-label">1 Point Value (₹)</label><input type="number" step="0.1" id="loyPointVal" class="form-control"></div>
+                    <div><label class="form-label">Min Redeem Pts</label><input type="number" id="loyMinRedeem" class="form-control"></div>
+                    <div><label class="form-label">Max Redeem %</label><input type="number" id="loyMaxPct" class="form-control"></div>
+                    <div><label class="form-label">Expiry (Days)</label><input type="number" id="loyExpiry" class="form-control"></div>
+                    <div><label class="form-label">Campaign Multiplier</label><input type="number" step="0.1" id="loyMult" class="form-control"></div>
+                    <div><label class="form-label">Campaign Name</label><input type="text" id="loyCampName" class="form-control"></div>
+                    <button type="submit" class="btn btn-primary">Save Rules</button>
+                </form>
+            </div>
+
+            <!-- Rewards Catalog -->
+            <div class="card" style="margin-top:18px; padding:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                    <h3>Rewards Catalog</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openRewardModal()">+ Create Reward</button>
+                </div>
+                <div id="rewardsListWrap" style="overflow-x:auto;">Loading rewards...</div>
+            </div>
+
+            <!-- Customer Loyalty Accounts -->
+            <div class="card" style="margin-top:18px; padding:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+                    <h3>Customer Loyalty Accounts</h3>
+                    <input type="text" id="custSearchInput" class="form-control" style="max-width:260px;" placeholder="Search name, email, phone..." oninput="loadAccounts()">
+                </div>
+                <div id="accountsWrap" style="overflow-x:auto;">Loading accounts...</div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal-overlay" id="rewardModal">
+    <div class="modal-card" style="max-width:560px; width:95%;">
+        <div class="modal-header"><h3>Create Reward</h3><button type="button" class="btn btn-sm btn-outline" onclick="closeRewardModal()">✕</button></div>
+        <form onsubmit="saveReward(event)" style="padding:18px; display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="rwdName" class="form-control" required placeholder="Reward Name (e.g. ₹50 Off Fresh Dairy)">
+            <textarea id="rwdDesc" class="form-control" rows="2" placeholder="Description"></textarea>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div><label class="form-label">Points Required *</label><input type="number" id="rwdPts" class="form-control" required value="50" min="0"></div>
+                <div><label class="form-label">Reward Type</label>
+                    <select id="rwdType" class="form-select">
+                        <option value="discount_fixed">Fixed Discount (₹)</option>
+                        <option value="discount_percent">Percentage Discount (%)</option>
+                        <option value="free_delivery">Free Delivery</option>
+                        <option value="store_credit">Store Credit / Cashback (₹)</option>
+                        <option value="free_product">Free Product</option>
+                        <option value="custom">Custom Reward</option>
+                    </select>
+                </div>
+                <div><label class="form-label">Discount / Credit Value</label><input type="number" id="rwdVal" class="form-control" value="50" min="0"></div>
+                <div><label class="form-label">Min Order Value (₹)</label><input type="number" id="rwdMinOrder" class="form-control" value="0" min="0"></div>
+                <div><label class="form-label">Per-Customer Limit</label><input type="number" id="rwdCustLim" class="form-control" value="1" min="0"></div>
+                <div><label class="form-label">Valid Until</label><input type="datetime-local" id="rwdUntil" class="form-control"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:6px;">Publish Reward</button>
+        </form>
+    </div>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js"></script>
+<script>
+function getToken() { return localStorage.getItem("thulirva_admin_token") || ""; }
+
+async function loadLoyaltyConfig() {
+    const res = await fetch("/api/loyalty/admin/config", { headers: { Authorization: `Bearer ${getToken()}` } });
+    const data = await res.json();
+    const c = data.config || {};
+    document.getElementById("loyEnabled").checked = c.is_enabled !== false;
+    document.getElementById("loyPerRupee").value = c.points_per_rupee ?? 0.1;
+    document.getElementById("loyPerOrder").value = c.points_per_order ?? 0;
+    document.getElementById("loyMinOrder").value = c.min_order_amount ?? 50;
+    document.getElementById("loyPointVal").value = c.point_value_inr ?? 1;
+    document.getElementById("loyMinRedeem").value = c.min_redeem_points ?? 10;
+    document.getElementById("loyMaxPct").value = c.max_redeem_percent ?? 50;
+    document.getElementById("loyExpiry").value = c.points_expiry_days ?? 365;
+    document.getElementById("loyMult").value = c.campaign_multiplier ?? 1;
+    document.getElementById("loyCampName").value = c.campaign_name ?? "";
+}
+
+async function saveLoyaltyConfig(e) {
+    e.preventDefault();
+    const res = await fetch("/api/loyalty/admin/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify({
+            is_enabled: document.getElementById("loyEnabled").checked,
+            points_per_rupee: Number(document.getElementById("loyPerRupee").value),
+            points_per_order: Number(document.getElementById("loyPerOrder").value),
+            min_order_amount: Number(document.getElementById("loyMinOrder").value),
+            point_value_inr: Number(document.getElementById("loyPointVal").value),
+            min_redeem_points: Number(document.getElementById("loyMinRedeem").value),
+            max_redeem_percent: Number(document.getElementById("loyMaxPct").value),
+            points_expiry_days: Number(document.getElementById("loyExpiry").value),
+            campaign_multiplier: Number(document.getElementById("loyMult").value),
+            campaign_name: document.getElementById("loyCampName").value.trim()
+        })
+    });
+    const data = await res.json();
+    alert(data.success ? "Loyalty rules saved!" : (data.message || "Error"));
+}
+
+async function loadRewards() {
+    const res = await fetch("/api/rewards/admin/all", { headers: { Authorization: `Bearer ${getToken()}` } });
+    const data = await res.json();
+    const list = data.rewards || [];
+    document.getElementById("rewardsListWrap").innerHTML = list.length ? `
+        <table class="data-table" style="width:100%;">
+            <thead><tr><th>Name</th><th>Type</th><th>Points</th><th>Value</th><th>Used</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>${list.map(r => `
+                <tr>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.reward_type}</td>
+                    <td>${r.points_required} pts</td>
+                    <td>₹${r.discount_value}</td>
+                    <td>${r.used_count || 0}${r.total_limit ? '/' + r.total_limit : ''}</td>
+                    <td><span class="badge ${r.is_active ? 'badge-success' : 'badge-danger'}">${r.is_active ? 'Active' : 'Disabled'}</span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteReward('${r.id}')">Delete</button></td>
+                </tr>
+            `).join("")}</tbody>
+        </table>
+    ` : "<p>No rewards created yet.</p>";
+}
+
+function openRewardModal() { document.getElementById("rewardModal").classList.add("active"); }
+function closeRewardModal() { document.getElementById("rewardModal").classList.remove("active"); }
+
+async function saveReward(e) {
+    e.preventDefault();
+    const res = await fetch("/api/rewards/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify({
+            name: document.getElementById("rwdName").value.trim(),
+            description: document.getElementById("rwdDesc").value.trim(),
+            points_required: Number(document.getElementById("rwdPts").value),
+            reward_type: document.getElementById("rwdType").value,
+            discount_value: Number(document.getElementById("rwdVal").value),
+            min_order_value: Number(document.getElementById("rwdMinOrder").value),
+            per_customer_limit: Number(document.getElementById("rwdCustLim").value),
+            valid_until: document.getElementById("rwdUntil").value || null
+        })
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.message || "Error");
+    closeRewardModal();
+    loadRewards();
+}
+
+async function deleteReward(id) {
+    if (!confirm("Delete this reward?")) return;
+    await fetch(`/api/rewards/admin/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
+    loadRewards();
+}
+
+async function loadAccounts() {
+    const q = encodeURIComponent(document.getElementById("custSearchInput")?.value || "");
+    const res = await fetch(`/api/loyalty/admin/accounts?search=${q}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    const data = await res.json();
+    const list = data.accounts || [];
+    document.getElementById("accountsWrap").innerHTML = list.length ? `
+        <table class="data-table" style="width:100%;">
+            <thead><tr><th>Customer</th><th>Phone</th><th>Available Pts</th><th>Store Credit</th><th>Actions</th></tr></thead>
+            <tbody>${list.map(a => `
+                <tr>
+                    <td><strong>${a.name || 'Customer'}</strong><div style="font-size:12px;color:#666;">${a.email || ''}</div></td>
+                    <td>${a.phone || '-'}</td>
+                    <td><strong>${a.available_points} pts</strong></td>
+                    <td>₹${Number(a.store_credit_balance || 0).toFixed(2)}</td>
+                    <td style="display:flex; gap:6px;">
+                        <button class="btn btn-sm btn-outline" onclick="adjustCustomer(${a.user_id}, 'add')">+ Add</button>
+                        <button class="btn btn-sm btn-outline" onclick="adjustCustomer(${a.user_id}, 'deduct')">- Deduct</button>
+                        <button class="btn btn-sm btn-danger" onclick="adjustCustomer(${a.user_id}, 'reset')">Reset 0</button>
+                    </td>
+                </tr>
+            `).join("")}</tbody>
+        </table>
+    ` : "<p>No customer accounts found.</p>";
+}
+
+async function adjustCustomer(userId, action) {
+    let points = 0;
+    if (action !== "reset") {
+        const val = prompt(`Enter points to ${action}:`);
+        if (!val) return;
+        points = parseInt(val, 10);
+        if (isNaN(points) || points <= 0) return alert("Invalid points");
+    }
+    const reason = prompt(`Mandatory audit reason for ${action}:`);
+    if (!reason || !reason.trim()) return alert("Reason is required.");
+    const res = await fetch(`/api/loyalty/admin/accounts/${userId}/adjust`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify({ action, points, reason: reason.trim() })
+    });
+    const data = await res.json();
+    alert(data.success ? "Points updated & logged!" : (data.message || "Error"));
+    loadAccounts();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initAdminShell({ activePage: "loyalty-rewards", breadcrumbs: ["Marketing & Content", "Loyalty & Rewards"] });
+    loadLoyaltyConfig();
+    loadRewards();
+    loadAccounts();
+});
+</script>
+</body>
+</html>

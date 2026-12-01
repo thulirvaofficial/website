@@ -156,23 +156,80 @@
 
 <div id="announcementHeroBanner"></div>
 
-<section class="hero">
-    <img src="assets/images/thulirva_banner.jpg" alt="THULIRVA Farm Products" class="hero-bg-img">
-    <div class="hero-overlay"></div>
-    <div class="container hero-container">
+<section class="hero hero-premium" id="heroBannerSection">
+    <div class="hero-bg-layer" id="heroBgLayer"></div>
+    <div class="container hero-container hero-split">
         <div class="hero-content">
-            <div class="hero-badge">🌿 THULIRVA &bull; AGRO &amp; DAIRY</div>
-            <h1>Pure Goodness<br>from Our <em>Farms</em></h1>
-            <p>Fresh, Natural and Healthy Dairy &amp; Agro Products delivered straight from our farms to your home.</p>
+            <div class="hero-badge" id="heroBannerBadge">🌿 THULIRVA &bull; ORGANIC DAIRY</div>
+            <h1 id="heroBannerTitle">Pure Goodness<br>From Our <em>Farms</em></h1>
+            <p id="heroBannerDesc">Fresh, naturally nourishing dairy and farm products, delivered straight from our farms to your home.</p>
             <div class="hero-buttons">
-                <a href="pages/shop.html" class="btn btn-primary btn-lg">Shop Now &rarr;</a>
-                <a href="pages/about.html" class="btn btn-outline btn-lg">Our Story</a>
+                <a href="pages/shop.html" class="btn btn-primary btn-lg" id="heroPrimaryCta">Shop Now &rarr;</a>
+                <a href="pages/about.html" class="btn btn-outline-forest btn-lg" id="heroSecondaryCta">Explore Our Story</a>
             </div>
             <div class="hero-badges">
-                <div class="hero-mini-badge"><div class="dot"></div>100% Natural</div>
+                <div class="hero-mini-badge"><div class="dot"></div>100% Fresh</div>
                 <div class="hero-mini-badge"><div class="dot"></div>No Preservatives</div>
                 <div class="hero-mini-badge"><div class="dot"></div>Farm Fresh</div>
                 <div class="hero-mini-badge"><div class="dot"></div>Doorstep Delivery</div>
+            </div>
+            <div class="hero-banner-dots" id="heroBannerDots" style="display:none;"></div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-glow-orb"></div>
+            <div class="milk-splash-stage">
+                <!-- Animated Milk Wave & Splash Crown (SVG + CSS GPU animations) -->
+                <svg class="milk-splash-svg" viewBox="0 0 440 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="milkGrad" x1="220" y1="140" x2="220" y2="410" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="65%" stop-color="#F7F3EA"/>
+                            <stop offset="100%" stop-color="#EAE1D0"/>
+                        </linearGradient>
+                        <radialGradient id="milkHighlight" cx="50%" cy="35%" r="55%">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                            <stop offset="100%" stop-color="#F5EFE2" stop-opacity="0.2"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Back Splash Crown -->
+                    <path class="splash-crown-back" d="M75 318 C95 255, 130 230, 148 272 C164 218, 198 205, 220 250 C242 205, 276 218, 292 272 C310 230, 345 255, 365 318 C340 352, 285 372, 220 372 C155 372, 100 352, 75 318 Z" fill="url(#milkGrad)" opacity="0.88"/>
+
+                    <!-- Animated Milk Droplets -->
+                    <g class="splash-droplets">
+                        <circle class="drop d1" cx="92" cy="198" r="8" fill="#FFFFFF"/>
+                        <circle class="drop d2" cx="348" cy="186" r="10" fill="#FFFFFF"/>
+                        <circle class="drop d3" cx="128" cy="138" r="6" fill="#FFFFFF"/>
+                        <circle class="drop d4" cx="312" cy="128" r="7" fill="#FFFFFF"/>
+                        <circle class="drop d5" cx="68" cy="248" r="5" fill="#FFFFFF"/>
+                        <circle class="drop d6" cx="374" cy="242" r="6" fill="#FFFFFF"/>
+                        <path class="drop d7" d="M158 175 C163 160, 171 168, 166 182 C162 190, 154 185, 158 175 Z" fill="#FFFFFF"/>
+                        <path class="drop d8" d="M282 165 C288 150, 296 158, 290 172 C286 180, 278 175, 282 165 Z" fill="#FFFFFF"/>
+                    </g>
+
+                    <!-- Front Flowing Milk Waves -->
+                    <path class="splash-wave-front" d="M52 332 C85 288, 128 296, 154 322 C182 348, 258 348, 286 322 C312 296, 355 288, 388 332 C356 374, 294 394, 220 394 C146 394, 84 374, 52 332 Z" fill="url(#milkHighlight)"/>
+                    <ellipse cx="220" cy="368" rx="145" ry="22" fill="#E5DAC5" opacity="0.45"/>
+                </svg>
+
+                <!-- Floating THULIRVA Branded Milk Bottle -->
+                <div class="milk-bottle-float" id="heroBottleWrap">
+                    <img id="heroBottleCustomImg" src="" alt="THULIRVA Fresh Milk Bottle" class="hero-bottle-custom-img" style="display:none;">
+                    <div class="thulirva-glass-bottle" id="heroDefaultBottle">
+                        <div class="bottle-cap"></div>
+                        <div class="bottle-neck"></div>
+                        <div class="bottle-body">
+                            <div class="bottle-milk-fill"></div>
+                            <div class="bottle-glass-shine"></div>
+                            <div class="bottle-label">
+                                <img src="assets/images/logo/thulirva-logo-transparent.png" alt="THULIRVA" class="bottle-brand-logo" onerror="this.src='assets/images/thulirva-favicon-512.png'">
+                                <span class="bottle-label-title">THULIRVA</span>
+                                <span class="bottle-label-sub">PURE A2 FARM MILK</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -55,7 +55,8 @@ function renderCartPage() {
         }
     } catch {}
 
-    const total = Math.max(0, subtotal - cartDiscount + delivery);
+    const potDepositTotal = cart.reduce((s, i) => s + (Number(i.pot_deposit_amount || 0) * (Number(i.quantity) || 1)), 0);
+    const total = Math.max(0, subtotal + potDepositTotal - cartDiscount + delivery);
 
     // Update hero count
     const countEl = document.getElementById("cartItemCount");
@@ -95,6 +96,7 @@ function renderCartPage() {
         <div class="order-summary">
             <h3>Order Summary</h3>
             <div class="summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+            ${potDepositTotal > 0 ? `<div class="summary-row" style="color:#7A5400;"><span>🫙 Curd Pot Deposit (Refundable)</span><span>+₹${potDepositTotal}</span></div>` : ""}
             ${discountRowHtml}
             <div class="summary-row"><span>Delivery Charge</span><span>${delivery === 0 ? '<span style="color:var(--natural-green)">FREE</span>' : '₹' + delivery}</span></div>
             ${delivery > 0 ? `<div style="font-size:11px;color:var(--text-muted);padding:6px 0">Add ₹${shortfall} more for free delivery</div>` : ""}
@@ -118,6 +120,8 @@ function renderCartPage() {
     const listEl = document.getElementById("cartItemsList");
     cart.forEach(item => {
         const row = document.createElement("div");
+        const itemKey = typeof getCartItemKey === "function" ? getCartItemKey(item) : `${item.id}::${item.variant_id || item.weight || "std"}`;
+        const safeKey = itemKey.replace(/'/g, "\\'");
         row.className = "cart-item";
         row.dataset.id = item.id;
         let itemImg = item.emoji || "🥛";
@@ -134,42 +138,42 @@ function renderCartPage() {
                 <div class="cart-product-img">${itemImg}</div>
                 <div>
                     <div class="cart-product-name">${item.name}</div>
-                    <div class="cart-product-weight">${item.weight ? item.weight + ' • ' : ''}₹${item.price}</div>
+                    <div class="cart-product-weight">${item.weight ? item.weight + ' • ' : ''}₹${item.price}${Number(item.pot_deposit_amount || 0) > 0 ? ` (+₹${item.pot_deposit_amount} pot deposit)` : ''}</div>
                 </div>
             </div>
             <div class="cart-price">₹${item.price}</div>
             <div class="cart-qty-control">
-                <button class="cart-qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
-                <input class="cart-qty-num" value="${item.quantity}" id="qty-${item.id}"
-                    onchange="setQty(${item.id}, this.value)" min="1" type="number">
-                <button class="cart-qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                <button class="cart-qty-btn" onclick="changeQty(${item.id}, -1, '${safeKey}')">−</button>
+                <input class="cart-qty-num" value="${item.quantity}"
+                    onchange="setQty(${item.id}, this.value, '${safeKey}')" min="1" type="number">
+                <button class="cart-qty-btn" onclick="changeQty(${item.id}, 1, '${safeKey}')">+</button>
             </div>
             <div class="cart-total">₹${item.price * item.quantity}</div>
-            <button class="cart-remove" onclick="deleteItem(${item.id})" title="Remove">✕</button>
+            <button class="cart-remove" onclick="deleteItem(${item.id}, '${safeKey}')" title="Remove">✕</button>
         `;
         listEl.appendChild(row);
     });
 }
 
-function changeQty(id, delta) {
+function changeQty(id, delta, itemKey = null) {
     const cart = getCart();
-    const item = cart.find(i => i.id === id);
+    const item = cart.find(i => itemKey ? (typeof getCartItemKey === "function" ? getCartItemKey(i) === itemKey : i.id === id) : i.id === id);
     if (!item) return;
     const newQty = item.quantity + delta;
-    if (newQty < 1) { deleteItem(id); return; }
-    updateCartQty(id, newQty);
+    if (newQty < 1) { deleteItem(id, itemKey); return; }
+    updateCartQty(id, newQty, itemKey);
     renderCartPage();
 }
 
-function setQty(id, val) {
+function setQty(id, val, itemKey = null) {
     const qty = parseInt(val);
     if (isNaN(qty) || qty < 1) return;
-    updateCartQty(id, qty);
+    updateCartQty(id, qty, itemKey);
     renderCartPage();
 }
 
-function deleteItem(id) {
-    removeFromCart(id);
+function deleteItem(id, itemKey = null) {
+    removeFromCart(id, itemKey);
     renderCartPage();
     showToast("🗑️ Item removed from cart");
 }

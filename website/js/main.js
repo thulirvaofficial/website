@@ -284,22 +284,46 @@ function updateCartCount() {
     document.querySelectorAll("#cartCount, #drawerCartCount, #mobileNavCartCount").forEach(el => el.textContent = count);
 }
 
+function getCartItemKey(item) {
+    return `${item.id}::${item.variant_id || item.weight || "std"}`;
+}
+
 function addToCart(product, qty = 1) {
     const cart = getCart();
-    const ex = cart.find(i => i.id === product.id);
-    if (ex) ex.quantity += qty;
-    else cart.push({ id: product.id, name: product.name, price: Number(product.price), weight: product.weight || "", emoji: product.emoji || "🥛", image: product.image || "", quantity: qty });
+    const targetKey = getCartItemKey(product);
+    const ex = cart.find(i => getCartItemKey(i) === targetKey);
+    if (ex) {
+        ex.quantity += qty;
+        ex.price = Number(product.price);
+    } else {
+        cart.push({
+            id: product.id,
+            variant_id: product.variant_id || null,
+            variant_name: product.variant_name || product.weight || "",
+            name: product.name,
+            price: Number(product.price),
+            weight: product.weight || product.variant_name || "",
+            emoji: product.emoji || "🥛",
+            image: product.image || "",
+            is_pot_product: Boolean(product.is_pot_product),
+            pot_deposit_amount: Number(product.pot_deposit_amount || 0),
+            quantity: qty
+        });
+    }
     saveCart(cart);
-    showToast(`✅ ${product.name} added to cart!`);
+    showToast(`✅ ${product.name}${product.weight ? ` (${product.weight})` : ""} added to cart!`);
 }
 
-function removeFromCart(id) {
-    saveCart(getCart().filter(i => i.id !== id));
+function removeFromCart(id, variantKey = null) {
+    saveCart(getCart().filter(i => {
+        if (variantKey) return getCartItemKey(i) !== variantKey;
+        return i.id !== id;
+    }));
 }
 
-function updateCartQty(id, qty) {
+function updateCartQty(id, qty, variantKey = null) {
     const cart = getCart();
-    const item = cart.find(i => i.id === id);
+    const item = cart.find(i => variantKey ? getCartItemKey(i) === variantKey : i.id === id);
     if (item) {
         item.quantity = Math.max(1, qty);
         saveCart(cart);
@@ -345,6 +369,12 @@ function buildProductCard(product, isShop = false) {
 
     const isMilkSub = (product.category === 'Milk' || (product.name && product.name.toLowerCase().includes('milk')));
     const subHref = isPagesDir ? 'subscriptions.html' : 'pages/subscriptions.html';
+    const variants = Array.isArray(product.variants) ? product.variants.filter(v => v.is_active !== false) : [];
+    let selectedVariant = variants.find(v => v.is_default) || variants[0] || null;
+    const displayPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+    const displayCompare = selectedVariant ? selectedVariant.compare_price : product.mrp;
+    const displayWeight = selectedVariant ? selectedVariant.name : (product.weight || "Standard Pack");
+    const potDeposit = Number(product.pot_deposit_amount || 0);
 
     card.innerHTML = `
         ${product.badge ? `<div class="product-badge fresh">${product.badge}</div>` : ""}
@@ -358,10 +388,16 @@ function buildProductCard(product, isShop = false) {
             <h3 class="product-name" title="${product.name}">
                 <a href="${productHref}">${product.name}</a>
             </h3>
-            <div class="product-weight">${product.weight || "Standard Pack"}</div>
+            <div class="product-weight">${displayWeight}</div>
+            ${variants.length > 1 ? `
+                <div class="variant-pills">
+                    ${variants.map((v, idx) => `<button type="button" class="variant-pill ${(selectedVariant && v.id === selectedVariant.id) || (!selectedVariant && idx === 0) ? 'active' : ''}" data-vid="${v.id}">${v.name}</button>`).join("")}
+                </div>
+            ` : ""}
+            ${potDeposit > 0 ? `<div class="pot-deposit-badge">🫙 +₹${potDeposit} refundable pot deposit</div>` : ""}
             <div class="product-price-row">
-                <span class="product-price">₹${product.price}</span>
-                ${product.mrp ? `<span class="product-old-price">₹${product.mrp}</span>` : ""}
+                <span class="product-price">₹${displayPrice}</span>
+                ${displayCompare ? `<span class="product-old-price">₹${displayCompare}</span>` : ""}
             </div>
             <div class="product-actions">
                 <button class="add-to-cart" id="btn-${product.id}" type="button">Add to Cart</button>
@@ -378,10 +414,28 @@ function buildProductCard(product, isShop = false) {
         </div>
     `;
 
+    card.querySelectorAll(".variant-pill").forEach(pill => {
+        pill.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const vid = Number(pill.dataset.vid);
+            const found = variants.find(v => Number(v.id) === vid);
+            if (!found) return;
+            selectedVariant = found;
+            card.querySelectorAll(".variant-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+            card.querySelector(".product-weight").textContent = found.name;
+            card.querySelector(".product-price").textContent = `₹${Number(found.price)}`;
+        });
+    });
+
     card.querySelector(".add-to-cart").addEventListener("click", function(e) {
         e.preventDefault();
         e.stopPropagation();
-        addToCart(product);
+        const itemToAdd = selectedVariant
+            ? { ...product, variant_id: selectedVariant.id, variant_name: selectedVariant.name, weight: selectedVariant.name, price: Number(selectedVariant.price) }
+            : product;
+        addToCart(itemToAdd);
         this.textContent = "✓ Added!";
         this.classList.add("added");
         setTimeout(() => { this.textContent = "Add to Cart"; this.classList.remove("added"); }, 2000);
@@ -967,4 +1021,87 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", () => {
     loadActiveAnnouncements();
     loadDynamicHomepageCategories();
+});
+
+/* =========================================================
+   DYNAMIC ADMIN BANNERS + AI ASSISTANT & MOBILE NAV LOADER
+   ========================================================= */
+async function initDynamicHeroBanners() {
+    const heroSection = document.getElementById("heroBannerSection");
+    if (!heroSection) return;
+    try {
+        const res = await fetch(`${API_BASE}/banners`);
+        const data = await res.json();
+        const banners = Array.isArray(data.banners) ? data.banners : [];
+        if (banners.length === 0) return;
+
+        let activeIdx = 0;
+        const badgeEl = document.getElementById("heroBannerBadge");
+        const titleEl = document.getElementById("heroBannerTitle");
+        const descEl = document.getElementById("heroBannerDesc");
+        const cta1El = document.getElementById("heroPrimaryCta");
+        const cta2El = document.getElementById("heroSecondaryCta");
+        const bgEl = document.getElementById("heroBgLayer");
+        const bottleCustomEl = document.getElementById("heroBottleCustomImg");
+        const bottleDefaultEl = document.getElementById("heroDefaultBottle");
+        const dotsEl = document.getElementById("heroBannerDots");
+
+        function applyBanner(b) {
+            if (badgeEl && b.subtitle) badgeEl.textContent = `🌿 ${b.subtitle}`;
+            if (titleEl && b.title) titleEl.textContent = b.title;
+            if (descEl && b.description) descEl.textContent = b.description;
+            if (cta1El) {
+                if (b.button_label) cta1El.textContent = `${b.button_label} →`;
+                if (b.destination) cta1El.href = b.destination.startsWith("/") ? b.destination.slice(1) : b.destination;
+            }
+            if (cta2El) {
+                if (b.cta_secondary_label) cta2El.textContent = b.cta_secondary_label;
+                if (b.cta_secondary_destination) cta2El.href = b.cta_secondary_destination.startsWith("/") ? b.cta_secondary_destination.slice(1) : b.cta_secondary_destination;
+            }
+            const isMobile = window.innerWidth <= 768;
+            const bgImg = (isMobile && b.mobile_image) ? b.mobile_image : b.image;
+            if (bgEl && bgImg) {
+                bgEl.style.backgroundImage = `url('${bgImg}')`;
+            }
+            if (bottleCustomEl && bottleDefaultEl) {
+                if (b.bottle_image && !b.bottle_image.includes("thulirva-logo-transparent.png")) {
+                    bottleCustomEl.src = b.bottle_image;
+                    bottleCustomEl.style.display = "block";
+                    bottleDefaultEl.style.display = "none";
+                } else {
+                    bottleCustomEl.style.display = "none";
+                    bottleDefaultEl.style.display = "flex";
+                }
+            }
+        }
+
+        applyBanner(banners[0]);
+        if (banners.length > 1 && dotsEl) {
+            dotsEl.style.display = "flex";
+            dotsEl.innerHTML = banners.map((_, i) => `<button type="button" class="hero-banner-dot ${i === 0 ? "active" : ""}" data-idx="${i}"></button>`).join("");
+            dotsEl.querySelectorAll(".hero-banner-dot").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeIdx = Number(btn.dataset.idx);
+                    applyBanner(banners[activeIdx]);
+                    dotsEl.querySelectorAll(".hero-banner-dot").forEach((d, idx) => d.classList.toggle("active", idx === activeIdx));
+                });
+            });
+            setInterval(() => {
+                activeIdx = (activeIdx + 1) % banners.length;
+                applyBanner(banners[activeIdx]);
+                dotsEl.querySelectorAll(".hero-banner-dot").forEach((d, idx) => d.classList.toggle("active", idx === activeIdx));
+            }, 6500);
+        }
+    } catch (_) {}
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initDynamicHeroBanners();
+    if (!document.querySelector('script[src*="ai-assistant.js"]')) {
+        const inPages = window.location.pathname.includes("/pages/");
+        const s = document.createElement("script");
+        s.src = inPages ? "../js/ai-assistant.js" : "js/ai-assistant.js";
+        s.defer = true;
+        document.body.appendChild(s);
+    }
 });

@@ -47,6 +47,7 @@ const NAV_GROUPS = [
             { key: "delivery-charges", label: "Delivery Charge Management", url: "delivery-charges.html", icon: "truck" },
             { key: "products", label: "Products Catalog", url: "products.html", icon: "package" },
             { key: "categories", label: "Categories", url: "categories.html", icon: "tags" },
+            { key: "curd-pots", label: "Curd Pot Deposits", url: "curd-pots.html", icon: "package-check" },
             { key: "customers", label: "Customer Directory", url: "customers.html", icon: "users" }
         ]
     },
@@ -66,6 +67,8 @@ const NAV_GROUPS = [
     {
         title: "Marketing & Content",
         items: [
+            { key: "banners", label: "Banner Management", url: "banners.html", icon: "image" },
+            { key: "loyalty-rewards", label: "Loyalty & Rewards", url: "loyalty-rewards.html", icon: "gift" },
             { key: "announcements", label: "Announcement Management", url: "announcements.html", icon: "megaphone" },
             { key: "coupons", label: "Promo Codes", url: "coupons.html", icon: "ticket" },
             { key: "recipes", label: "Farm Recipes", url: "recipes.html", icon: "utensils" },
@@ -81,6 +84,7 @@ const NAV_GROUPS = [
     {
         title: "Support & Care",
         items: [
+            { key: "ai-assistant", label: "AI Care Assistant", url: "ai-assistant.html", icon: "bot" },
             { key: "support", label: "Customer Care & Tickets", url: "support.html", icon: "life-buoy", badgeId: "badge-support" },
             { key: "partner-care", label: "Delivery Partner Care", url: "support.html?view=partner", icon: "truck" },
             { key: "cod-risk", label: "COD Risk Management", url: "support.html?view=cod", icon: "shield" }

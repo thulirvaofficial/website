@@ -230,6 +230,30 @@
                                     </select>
                                 </div>
                             </div>
+
+                            <!-- Reusable Curd Pot Deposit -->
+                            <div style="margin-top:14px; padding:12px; background:#FFF8E6; border:1px solid #E6B943; border-radius:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                                <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#7A5400; cursor:pointer;">
+                                    <input type="checkbox" id="prodIsPotProduct"> 🫙 Reusable Curd Pot Product (Charges refundable pot deposit)
+                                </label>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <label class="form-label" style="margin:0;">Deposit (₹):</label>
+                                    <input type="number" id="prodPotDeposit" min="0" step="1" value="20" class="form-control" style="width:100px;">
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Weight / Volume Variants -->
+                            <div style="margin-top:14px; padding:12px; background:#F8FBF9; border:1px solid #D5E2D7; border-radius:10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                    <strong style="color:#1B4332;">⚖️ Weight / Volume Pricing Options</strong>
+                                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="applyVegWeightPresets()">+ Veg (250g / 500g / 750g)</button>
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="applyMilkVolumePresets()">+ Milk (250ml - 2L)</button>
+                                        <button type="button" class="btn btn-sm btn-primary" onclick="addVariantRow()">+ Custom Option</button>
+                                    </div>
+                                </div>
+                                <div id="variantRowsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -965,6 +989,13 @@
             document.getElementById("prodStock").value = p.stock || 0;
             document.getElementById("prodBadge").value = p.badge || "";
             document.getElementById("prodStatus").value = (p.is_active === false || p.status === "inactive") ? "inactive" : "active";
+            if (document.getElementById("prodIsPotProduct")) {
+                document.getElementById("prodIsPotProduct").checked = Boolean(p.is_pot_product || Number(p.pot_deposit_amount || 0) > 0);
+            }
+            if (document.getElementById("prodPotDeposit")) {
+                document.getElementById("prodPotDeposit").value = Number(p.pot_deposit_amount || 20);
+            }
+            renderVariantRows(Array.isArray(p.variants) ? p.variants : []);
 
             // Rich descriptions
             document.getElementById("prodShortDescription").value = p.short_description || "";
@@ -999,6 +1030,92 @@
 
         function closeModal() {
             document.getElementById("productModal").classList.remove("active");
+        }
+
+        let currentProductVariants = [];
+
+        function renderVariantRows(variants) {
+            currentProductVariants = Array.isArray(variants) ? variants.map(v => ({ ...v })) : [];
+            const box = document.getElementById("variantRowsContainer");
+            if (!box) return;
+            if (currentProductVariants.length === 0) {
+                box.innerHTML = `<div style="font-size:12px; color:#6b7280;">No weight/volume variants added. Base product price will be used.</div>`;
+                return;
+            }
+            box.innerHTML = currentProductVariants.map((v, idx) => `
+                <div style="display:grid; grid-template-columns:1.2fr 0.7fr 0.7fr 0.7fr auto auto; gap:8px; align-items:center; background:#fff; padding:8px; border:1px solid #e5e7eb; border-radius:8px;">
+                    <input type="text" class="form-control var-name" data-idx="${idx}" value="${v.name || ''}" placeholder="e.g. 250 g or 500 ml">
+                    <input type="number" class="form-control var-price" data-idx="${idx}" value="${v.price ?? ''}" placeholder="₹ Price" min="0" step="0.5">
+                    <input type="number" class="form-control var-stock" data-idx="${idx}" value="${v.stock ?? 50}" placeholder="Stock" min="0">
+                    <select class="form-select var-unit" data-idx="${idx}">
+                        <option value="g" ${(v.unit || '') === 'g' ? 'selected' : ''}>g</option>
+                        <option value="kg" ${(v.unit || '') === 'kg' ? 'selected' : ''}>kg</option>
+                        <option value="ml" ${(v.unit || '') === 'ml' ? 'selected' : ''}>ml</option>
+                        <option value="litre" ${(v.unit || '') === 'litre' ? 'selected' : ''}>litre</option>
+                    </select>
+                    <label style="font-size:11.5px; display:flex; align-items:center; gap:4px;"><input type="checkbox" class="var-active" data-idx="${idx}" ${v.is_active !== false ? 'checked' : ''}> Active</label>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeVariantRow(${idx})">✕</button>
+                </div>
+            `).join("");
+        }
+
+        function collectVariantRows() {
+            const names = document.querySelectorAll(".var-name");
+            const prices = document.querySelectorAll(".var-price");
+            const stocks = document.querySelectorAll(".var-stock");
+            const units = document.querySelectorAll(".var-unit");
+            const actives = document.querySelectorAll(".var-active");
+            const out = [];
+            names.forEach((el, i) => {
+                const name = el.value.trim();
+                const price = Number(prices[i]?.value);
+                if (!name || isNaN(price)) return;
+                const unit = units[i]?.value || "g";
+                out.push({
+                    name,
+                    weight_value: name.replace(/[^0-9.]/g, "") || name,
+                    unit,
+                    variant_type: (unit === "ml" || unit === "litre") ? "volume" : "weight",
+                    price,
+                    stock: Number(stocks[i]?.value ?? 50),
+                    is_active: Boolean(actives[i]?.checked),
+                    is_default: i === 0,
+                    sort_order: i
+                });
+            });
+            return out;
+        }
+
+        function addVariantRow(preset = null) {
+            const list = collectVariantRows();
+            list.push(preset || { name: "", unit: "g", price: "", stock: 50, is_active: true });
+            renderVariantRows(list);
+        }
+
+        function removeVariantRow(idx) {
+            const list = collectVariantRows();
+            list.splice(idx, 1);
+            renderVariantRows(list);
+        }
+
+        function applyVegWeightPresets() {
+            const base = Number(document.getElementById("prodPrice")?.value || 40);
+            renderVariantRows([
+                { name: "250 g", unit: "g", price: Math.max(1, Math.round(base * 0.5)), stock: 50, is_active: true },
+                { name: "500 g", unit: "g", price: base, stock: 50, is_active: true },
+                { name: "750 g", unit: "g", price: Math.max(1, Math.round(base * 1.5)), stock: 50, is_active: true }
+            ]);
+        }
+
+        function applyMilkVolumePresets() {
+            const base = Number(document.getElementById("prodPrice")?.value || 44);
+            renderVariantRows([
+                { name: "250 ml", unit: "ml", price: Math.max(1, Math.round(base * 0.55)), stock: 100, is_active: true },
+                { name: "500 ml", unit: "ml", price: base, stock: 150, is_active: true },
+                { name: "750 ml", unit: "ml", price: Math.max(1, Math.round(base * 1.45)), stock: 100, is_active: true },
+                { name: "1 Litre", unit: "litre", price: Math.max(1, Math.round(base * 1.85)), stock: 150, is_active: true },
+                { name: "2 Litres", unit: "litre", price: Math.max(1, Math.round(base * 3.6)), stock: 80, is_active: true }
+            ]);
         }
 
         async function handleProductSubmit(e) {
@@ -1046,7 +1163,10 @@
 
                 // SEO Metadata
                 seo_title: document.getElementById("prodSeoTitle").value.trim(),
-                seo_description: document.getElementById("prodSeoDescription").value.trim()
+                seo_description: document.getElementById("prodSeoDescription").value.trim(),
+                is_pot_product: document.getElementById("prodIsPotProduct") ? document.getElementById("prodIsPotProduct").checked : false,
+                pot_deposit_amount: document.getElementById("prodIsPotProduct")?.checked ? Number(document.getElementById("prodPotDeposit").value || 0) : 0,
+                variants: collectVariantRows()
             };
 
             try {

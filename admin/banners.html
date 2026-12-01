@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banner Management | THULIRVA Admin</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="main-wrapper">
+        <header class="topbar" id="adminTopbar"></header>
+        <main class="content-area">
+            <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h1>Homepage Banner Management</h1>
+                    <p style="color:var(--text-muted); margin-top:4px;">Control headlines, desktop/mobile images, milk bottle asset, CTAs, display order, and schedules.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openBannerModal()">+ Create Banner</button>
+            </div>
+
+            <div class="card" style="margin-top:18px;">
+                <div id="bannersLoading" style="padding:24px; text-align:center;">Loading banners...</div>
+                <div id="bannersTableWrap" style="display:none; overflow-x:auto;">
+                    <table class="data-table" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Headline &amp; Subtitle</th>
+                                <th>Desktop / Bottle</th>
+                                <th>Schedule</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bannersTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal-overlay" id="bannerModal">
+    <div class="modal-card" style="max-width:680px; width:95%;">
+        <div class="modal-header">
+            <h3 id="bannerModalTitle">Create Banner</h3>
+            <button type="button" class="btn btn-sm btn-outline" onclick="closeBannerModal()">✕</button>
+        </div>
+        <form id="bannerForm" onsubmit="saveBanner(event)" style="padding:18px; display:flex; flex-direction:column; gap:12px; max-height:78vh; overflow-y:auto;">
+            <input type="hidden" id="banId">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                    <label class="form-label">Headline *</label>
+                    <input type="text" id="banTitle" class="form-control" required placeholder="Pure Goodness From Our Farms">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Eyebrow / Subtitle</label>
+                    <input type="text" id="banSubtitle" class="form-control" placeholder="ORGANIC DAIRY & FARM FRESH">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="banDesc" class="form-control" rows="2" placeholder="Fresh, naturally nourishing dairy and farm products..."></textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                    <label class="form-label">Desktop Banner Image URL</label>
+                    <input type="text" id="banImage" class="form-control" placeholder="/assets/images/thulirva_banner.jpg">
+                    <input type="file" accept="image/*" style="margin-top:6px;" onchange="uploadBannerAsset(this, 'banImage')">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mobile Banner Image URL</label>
+                    <input type="text" id="banMobileImage" class="form-control" placeholder="/assets/images/thulirva_banner.jpg">
+                    <input type="file" accept="image/*" style="margin-top:6px;" onchange="uploadBannerAsset(this, 'banMobileImage')">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Custom Bottle Image URL (leave blank for animated THULIRVA glass bottle)</label>
+                <input type="text" id="banBottleImage" class="form-control" placeholder="/uploads/banners/bottle.png">
+                <input type="file" accept="image/*" style="margin-top:6px;" onchange="uploadBannerAsset(this, 'banBottleImage')">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                    <label class="form-label">Primary CTA Text</label>
+                    <input type="text" id="banBtnLabel" class="form-control" value="Shop Now">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Primary CTA Link</label>
+                    <input type="text" id="banDest" class="form-control" value="/pages/shop.html">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Secondary CTA Text</label>
+                    <input type="text" id="banBtn2Label" class="form-control" value="Explore Our Story">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Secondary CTA Link</label>
+                    <input type="text" id="banDest2" class="form-control" value="/pages/about.html">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+                <div class="form-group">
+                    <label class="form-label">Sort Order</label>
+                    <input type="number" id="banOrder" class="form-control" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Start Date</label>
+                    <input type="datetime-local" id="banStart" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Date</label>
+                    <input type="datetime-local" id="banEnd" class="form-control">
+                </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                <input type="checkbox" id="banActive" checked> Banner Active
+            </label>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+                <button type="button" class="btn btn-outline" onclick="closeBannerModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Banner</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js"></script>
+<script>
+let bannersList = [];
+function getToken() { return localStorage.getItem("thulirva_admin_token") || ""; }
+
+async function loadBanners() {
+    const loadEl = document.getElementById("bannersLoading");
+    const wrapEl = document.getElementById("bannersTableWrap");
+    const tbody = document.getElementById("bannersTbody");
+    loadEl.style.display = "block";
+    wrapEl.style.display = "none";
+    try {
+        const res = await fetch("/api/banners/admin/all", { headers: { Authorization: `Bearer ${getToken()}` } });
+        const data = await res.json();
+        bannersList = data.banners || [];
+        loadEl.style.display = "none";
+        wrapEl.style.display = "block";
+        tbody.innerHTML = bannersList.length ? bannersList.map(b => `
+            <tr>
+                <td><strong>#${b.sort_order}</strong></td>
+                <td><strong>${b.title}</strong><div style="font-size:12px;color:#666;">${b.subtitle || ''}</div></td>
+                <td><img src="${b.image}" style="height:40px;border-radius:6px;object-fit:cover;"></td>
+                <td style="font-size:12px;">${b.starts_at ? new Date(b.starts_at).toLocaleDateString() : 'Now'} → ${b.expires_at ? new Date(b.expires_at).toLocaleDateString() : 'Always'}</td>
+                <td><span class="badge ${b.is_active ? 'badge-success' : 'badge-danger'}">${b.is_active ? 'Active' : 'Disabled'}</span></td>
+                <td style="display:flex; gap:6px;">
+                    <button class="btn btn-sm btn-outline" onclick='editBanner(${b.id})'>Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick='deleteBanner(${b.id})'>Delete</button>
+                </td>
+            </tr>
+        `).join("") : `<tr><td colspan="6" style="text-align:center; padding:24px;">No banners configured yet.</td></tr>`;
+    } catch (err) {
+        loadEl.innerHTML = `<span style="color:#c0392b;">Failed to load banners: ${err.message}</span>`;
+    }
+}
+
+async function uploadBannerAsset(input, targetId) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("image", file);
+    const res = await fetch("/api/banners/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: fd
+    });
+    const data = await res.json();
+    if (data.success && data.url) {
+        document.getElementById(targetId).value = data.url;
+    } else {
+        alert(data.message || "Upload failed");
+    }
+}
+
+function openBannerModal() {
+    document.getElementById("bannerForm").reset();
+    document.getElementById("banId").value = "";
+    document.getElementById("banActive").checked = true;
+    document.getElementById("bannerModalTitle").textContent = "Create Banner";
+    document.getElementById("bannerModal").classList.add("active");
+}
+function closeBannerModal() { document.getElementById("bannerModal").classList.remove("active"); }
+
+function editBanner(id) {
+    const b = bannersList.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById("banId").value = b.id;
+    document.getElementById("banTitle").value = b.title || "";
+    document.getElementById("banSubtitle").value = b.subtitle || "";
+    document.getElementById("banDesc").value = b.description || "";
+    document.getElementById("banImage").value = b.image || "";
+    document.getElementById("banMobileImage").value = b.mobile_image || "";
+    document.getElementById("banBottleImage").value = b.bottle_image || "";
+    document.getElementById("banBtnLabel").value = b.button_label || "Shop Now";
+    document.getElementById("banDest").value = b.destination || "/pages/shop.html";
+    document.getElementById("banBtn2Label").value = b.cta_secondary_label || "Explore Our Story";
+    document.getElementById("banDest2").value = b.cta_secondary_destination || "/pages/about.html";
+    document.getElementById("banOrder").value = b.sort_order || 1;
+    document.getElementById("banStart").value = b.starts_at ? new Date(b.starts_at).toISOString().slice(0, 16) : "";
+    document.getElementById("banEnd").value = b.expires_at ? new Date(b.expires_at).toISOString().slice(0, 16) : "";
+    document.getElementById("banActive").checked = b.is_active !== false;
+    document.getElementById("bannerModalTitle").textContent = "Edit Banner";
+    document.getElementById("bannerModal").classList.add("active");
+}
+
+async function saveBanner(e) {
+    e.preventDefault();
+    const id = document.getElementById("banId").value;
+    const payload = {
+        title: document.getElementById("banTitle").value.trim(),
+        subtitle: document.getElementById("banSubtitle").value.trim(),
+        description: document.getElementById("banDesc").value.trim(),
+        image: document.getElementById("banImage").value.trim() || "/assets/images/thulirva_banner.jpg",
+        mobile_image: document.getElementById("banMobileImage").value.trim() || null,
+        bottle_image: document.getElementById("banBottleImage").value.trim() || null,
+        button_label: document.getElementById("banBtnLabel").value.trim(),
+        destination: document.getElementById("banDest").value.trim(),
+        cta_secondary_label: document.getElementById("banBtn2Label").value.trim(),
+        cta_secondary_destination: document.getElementById("banDest2").value.trim(),
+        sort_order: Number(document.getElementById("banOrder").value || 1),
+        starts_at: document.getElementById("banStart").value || null,
+        expires_at: document.getElementById("banEnd").value || null,
+        is_active: document.getElementById("banActive").checked
+    };
+    const res = await fetch(id ? `/api/banners/${id}` : "/api/banners", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.message || "Failed to save banner");
+    closeBannerModal();
+    loadBanners();
+}
+
+async function deleteBanner(id) {
+    if (!confirm("Delete this banner?")) return;
+    await fetch(`/api/banners/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
+    loadBanners();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initAdminShell({ activePage: "banners", breadcrumbs: ["Marketing & Content", "Banner Management"] });
+    loadBanners();
+});
+</script>
+</body>
+</html>

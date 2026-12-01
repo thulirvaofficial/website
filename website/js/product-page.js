@@ -51,7 +51,11 @@ async function loadProductDetail() {
         }
     }
 
-    const pkgWeight = product.weight || product.unit || "Standard Pack";
+    const variants = Array.isArray(product.variants) ? product.variants.filter(v => v.is_active !== false) : [];
+    let selectedVariant = variants.find(v => v.is_default) || variants[0] || null;
+    const pkgWeight = selectedVariant ? selectedVariant.name : (product.weight || product.unit || "Standard Pack");
+    const displayPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+    const potDeposit = Number(product.pot_deposit_amount || 0);
 
     container.innerHTML = `
         <div class="product-gallery">
@@ -66,12 +70,31 @@ async function loadProductDetail() {
             <h1 class="product-detail-name">${product.name}</h1>
             <div class="product-detail-subtitle">Pure, Fresh &amp; Ethical Farm Produce</div>
             
-            <div style="display:flex; align-items:center; gap:16px; margin: 12px 0 16px;">
-                <div class="product-detail-price" style="margin:0;">₹${product.price}</div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin: 12px 0 16px;">
+                <div class="product-detail-price" id="detailPrice" style="margin:0;">₹${displayPrice}</div>
                 <div style="background:var(--pale-green); color:var(--forest-green); padding:6px 14px; border-radius:20px; font-weight:700; font-size:13px; display:inline-flex; align-items:center; gap:6px;">
-                    <span>📦 Net Quantity:</span> <span>${pkgWeight}</span>
+                    <span>📦 Net Quantity:</span> <span id="detailWeightText">${pkgWeight}</span>
                 </div>
             </div>
+
+            ${variants.length > 0 ? `
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:12.5px; font-weight:700; color:#1B4332; margin-bottom:6px;">Select Option:</div>
+                    <div class="variant-pills" id="detailVariantPills">
+                        ${variants.map((v, idx) => `
+                            <button type="button" class="variant-pill ${(selectedVariant && v.id === selectedVariant.id) || (!selectedVariant && idx === 0) ? 'active' : ''}" data-vid="${v.id}">
+                                ${v.name} — ₹${Number(v.price)}
+                            </button>
+                        `).join("")}
+                    </div>
+                </div>
+            ` : ""}
+
+            ${potDeposit > 0 ? `
+                <div class="pot-deposit-badge" style="margin-bottom:14px;">
+                    🫙 Reusable Curd Pot Deposit: +₹${potDeposit} per pot (100% credited to your rewards upon pot return)
+                </div>
+            ` : ""}
 
             <div class="qty-cart-row">
                 <div class="qty-control">
@@ -262,10 +285,29 @@ async function loadProductDetail() {
         qtyInput.value = parseInt(qtyInput.value) + 1;
     });
 
+    // Variant pill selection
+    document.querySelectorAll("#detailVariantPills .variant-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+            const vid = Number(pill.dataset.vid);
+            const found = variants.find(v => Number(v.id) === vid);
+            if (!found) return;
+            selectedVariant = found;
+            document.querySelectorAll("#detailVariantPills .variant-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+            const priceEl = document.getElementById("detailPrice");
+            const weightEl = document.getElementById("detailWeightText");
+            if (priceEl) priceEl.textContent = `₹${Number(found.price)}`;
+            if (weightEl) weightEl.textContent = found.name;
+        });
+    });
+
     // Add to cart
     document.getElementById("addToCartBtn").addEventListener("click", function() {
         const qty = parseInt(qtyInput.value) || 1;
-        addToCart(product, qty);
+        const itemToAdd = selectedVariant
+            ? { ...product, variant_id: selectedVariant.id, variant_name: selectedVariant.name, weight: selectedVariant.name, price: Number(selectedVariant.price) }
+            : product;
+        addToCart(itemToAdd, qty);
         this.textContent = "✓ Added to Cart!";
         setTimeout(() => this.textContent = "Add to Cart", 2000);
     });
