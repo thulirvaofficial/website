@@ -160,14 +160,14 @@
     <div class="hero-bg-layer" id="heroBgLayer"></div>
     <div class="container hero-container hero-split">
         <div class="hero-content">
-            <div class="hero-badge hero-seq-1" id="heroBannerBadge">🌿 THULIRVA &bull; ORGANIC DAIRY</div>
-            <h1 class="hero-seq-2" id="heroBannerTitle">Pure Goodness<br>From Our <em>Farms</em></h1>
-            <p class="hero-seq-3" id="heroBannerDesc">Fresh, naturally nourishing dairy and farm products, delivered straight from our farms to your home.</p>
-            <div class="hero-buttons hero-seq-4">
+            <div class="hero-badge" id="heroBannerBadge">🌿 THULIRVA &bull; ORGANIC DAIRY</div>
+            <h1 id="heroBannerTitle">Pure Goodness<br>From Our <em>Farms</em></h1>
+            <p id="heroBannerDesc">Fresh, naturally nourishing dairy and farm products, delivered straight from our farms to your home.</p>
+            <div class="hero-buttons">
                 <a href="pages/shop.html" class="btn btn-primary btn-lg" id="heroPrimaryCta">Shop Now &rarr;</a>
                 <a href="pages/about.html" class="btn btn-outline-forest btn-lg" id="heroSecondaryCta">Explore Our Story</a>
             </div>
-            <div class="hero-badges hero-seq-5">
+            <div class="hero-badges">
                 <div class="hero-mini-badge"><div class="dot"></div>100% Fresh</div>
                 <div class="hero-mini-badge"><div class="dot"></div>No Preservatives</div>
                 <div class="hero-mini-badge"><div class="dot"></div>Farm Fresh</div>
@@ -178,12 +178,21 @@
 
         <div class="hero-visual" aria-hidden="true">
             <div class="milk-splash-stage">
-                <!-- LAYER 1: Real High-Speed Milk Splash Crown (Behind Bottle) -->
-                <div class="splash-back-layer">
-                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img">
+                <!-- Subtle Natural Warm Light Glow Behind Bottle -->
+                <div class="hero-bottle-warm-glow"></div>
+
+                <!-- LAYER 1: Existing Milk Splash Asset Split into Independent Left/Right/Droplet Depth Layers -->
+                <div class="splash-back-layer splash-back-left">
+                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img splash-wing-l-anim">
+                </div>
+                <div class="splash-back-layer splash-back-right">
+                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img splash-wing-r-anim">
+                </div>
+                <div class="splash-back-layer splash-droplets-layer">
+                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img splash-drops-anim">
                 </div>
 
-                <!-- LAYER 2: Natural Ground Shadow -->
+                <!-- LAYER 2: Realistic Soft Shadow Beneath Bottle -->
                 <div class="hero-bottle-shadow"></div>
 
                 <!-- LAYER 3: Large Photorealistic THULIRVA Milk Bottle -->
@@ -192,9 +201,12 @@
                     <div class="bottle-sheen-overlay"></div>
                 </div>
 
-                <!-- LAYER 4: Real High-Speed Flowing Milk Wave (Front Base) -->
+                <!-- LAYER 4: Existing Bottom Milk Wave with Subtle Horizontal Flow -->
                 <div class="splash-front-layer">
                     <img src="assets/images/hero/thulirva_milk_wave_front.png" alt="" class="splash-front-img">
+                </div>
+                <div class="splash-front-layer splash-front-flow">
+                    <img src="assets/images/hero/thulirva_milk_wave_front.png" alt="" class="splash-front-img splash-front-flow-img">
                 </div>
             </div>
         </div>
