@@ -116,7 +116,13 @@ body.editorial-home .brand-tagline {
 body.editorial-home .main-navigation {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 20px;
+}
+
+@media (max-width: 960px) {
+    body.editorial-home .main-navigation {
+        display: none !important;
+    }
 }
 
 body.editorial-home .main-navigation .nav-link {
@@ -156,11 +162,33 @@ body.editorial-home .header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 body.editorial-home .header-icon,
-body.editorial-home .cart-button,
 body.editorial-home .mobile-menu-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--ed-border);
+    color: var(--ed-forest);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+body.editorial-home .cart-button {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     background: transparent;
     border: 1px solid var(--ed-border);
     color: var(--ed-forest);
@@ -169,7 +197,8 @@ body.editorial-home .mobile-menu-button {
 }
 
 body.editorial-home .header-icon:hover,
-body.editorial-home .cart-button:hover {
+body.editorial-home .cart-button:hover,
+body.editorial-home .mobile-menu-button:hover {
     background: var(--ed-cream);
     border-color: var(--ed-forest);
 }
@@ -197,6 +226,7 @@ body.editorial-home .cart-count {
 
 .hero-editorial-copy {
     max-width: 540px;
+    animation: edFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-eyebrow {
@@ -248,23 +278,35 @@ body.editorial-home .cart-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     min-height: 48px;
     padding: 0 28px;
     background: var(--ed-forest);
     color: var(--ed-white);
     border: 1px solid var(--ed-forest);
     border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(16, 47, 36, 0.14);
     font-family: var(--ed-sans);
     font-size: 14.5px;
     font-weight: 600;
     letter-spacing: 0.03em;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-editorial-primary .btn-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
 }
 
 .btn-editorial-primary:hover {
     background: var(--ed-deep);
     border-color: var(--ed-deep);
+    box-shadow: 0 6px 18px rgba(16, 47, 36, 0.2);
     transform: translateY(-1px);
+}
+
+.btn-editorial-primary:hover .btn-arrow {
+    transform: translateX(3px);
 }
 
 .btn-editorial-secondary {
@@ -327,6 +369,17 @@ body.editorial-home .cart-count {
     border: 1px solid rgba(23, 63, 46, 0.1);
     box-shadow: 0 18px 42px rgba(16, 47, 36, 0.1);
     aspect-ratio: 4 / 4.4;
+    animation: edFadeIn 0.65s ease-out 0.08s both;
+}
+
+@keyframes edFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes edFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .hero-photo-frame img {
@@ -889,6 +942,110 @@ body.editorial-home .footer-newsletter h3 {
 
     body.editorial-home .category-content h3 {
         font-size: 1.05rem;
+    }
+
+    body.editorial-home .product-filter-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        gap: 8px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    body.editorial-home .product-filter-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.editorial-home .filter-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 375px) {
+    body.editorial-home .header-container {
+        padding: 0 10px;
+        gap: 4px;
+    }
+
+    body.editorial-home .brand-logo-img {
+        width: 32px;
+        height: 32px;
+    }
+
+    body.editorial-home .brand-name {
+        font-size: 14.5px;
+    }
+
+    body.editorial-home .header-icon,
+    body.editorial-home .mobile-menu-button {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        font-size: 13px;
+    }
+
+    body.editorial-home .cart-button {
+        height: 32px;
+        min-height: 32px;
+        padding: 0 7px;
+        font-size: 12px;
+    }
+
+    body.editorial-home .hero-editorial-copy h1 {
+        font-size: 1.95rem;
+    }
+}
+
+/* ==========================================================================
+   11. FLOATING OFFERS WIDGET & MOBILE DRAWER REFINEMENT
+   ========================================================================== */
+body.editorial-home .offers-floating-btn {
+    background: var(--ed-deep) !important;
+    color: var(--ed-ivory) !important;
+    border: 1px solid rgba(182, 154, 87, 0.55) !important;
+    border-radius: 8px !important;
+    padding: 9px 15px !important;
+    font-family: var(--ed-sans);
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 14px rgba(16, 47, 36, 0.18) !important;
+    right: 20px;
+    bottom: 20px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+body.editorial-home .offers-floating-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--ed-gold) !important;
+}
+
+body.editorial-home .offers-badge-pulse {
+    background: var(--ed-gold) !important;
+    color: var(--ed-deep) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    padding: 2px 6px !important;
+    border-radius: 4px !important;
+    animation: none !important;
+}
+
+body.editorial-home .mobile-navigation {
+    background: var(--ed-ivory);
+    border-top: 1px solid var(--ed-border);
+}
+
+@media (max-width: 640px) {
+    body.editorial-home .offers-floating-btn {
+        right: 12px !important;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 7px 12px !important;
+        font-size: 12px !important;
     }
 }
 
