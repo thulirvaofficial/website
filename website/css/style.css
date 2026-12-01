@@ -526,50 +526,90 @@ section { padding: 84px 0; }
 ========================================================= */
 
 .hero {
-    min-height: 640px;
+    width: 100%;
     position: relative;
+    background: var(--forest-green);
+    padding: 14px;
+    box-sizing: border-box;
     overflow: hidden;
-    background: var(--cream);
+}
+
+.hero-canvas {
+    position: relative;
+    width: 100%;
+    min-height: 600px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--light-cream) 0%, #FAF5E8 58%, #F5EDD8 100%);
+    border: 1px solid rgba(212, 175, 85, 0.45);
+    box-shadow: 0 8px 30px rgba(10, 37, 24, 0.22);
+    display: flex;
+    align-items: center;
+}
+
+.hero-ambient-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 55% 65% at 72% 48%, rgba(230, 185, 67, 0.10) 0%, rgba(250, 245, 232, 0) 70%),
+        radial-gradient(ellipse 45% 50% at 18% 30%, rgba(74, 124, 63, 0.04) 0%, transparent 70%);
+    z-index: 0;
+}
+
+.hero-visual-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60%;
+    z-index: 1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 18%, rgba(0, 0, 0, 0.92) 40%, #000 62%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 18%, rgba(0, 0, 0, 0.92) 40%, #000 62%);
 }
 
 .hero-bg-img {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: right center;
-    transition: transform 0.5s ease;
+    object-position: 54% center;
+    transition: transform 0.6s ease;
 }
 
 .hero-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        105deg,
-        rgba(253,248,237,.97) 0%,
-        rgba(253,248,237,.88) 30%,
-        rgba(253,248,237,.55) 55%,
-        rgba(253,248,237,.05) 100%
-    );
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(95deg, #FAF5E8 0%, rgba(250, 245, 232, 0.95) 34%, rgba(250, 245, 232, 0.55) 48%, rgba(250, 245, 232, 0) 68%),
+        linear-gradient(0deg, rgba(245, 237, 216, 0.45) 0%, rgba(245, 237, 216, 0) 20%);
 }
 
 .hero-container {
-    min-height: 640px;
+    width: min(calc(100% - 72px), var(--container));
+    min-height: 580px;
     display: flex;
     align-items: center;
     position: relative;
     z-index: 2;
+    padding-top: 40px;
+    padding-bottom: 40px;
 }
 
-.hero-content { max-width: 580px; }
+.hero-content { max-width: 520px; }
+
+.hero-mobile-product {
+    display: none;
+}
 
 .hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--pale-green);
-    border: 1px solid var(--soft-green);
+    background: rgba(234, 242, 228, 0.85);
+    border: 1px solid rgba(200, 219, 191, 0.8);
     color: var(--natural-green);
     font-size: 11px;
     font-weight: 700;
@@ -578,15 +618,17 @@ section { padding: 84px 0; }
     padding: 6px 14px;
     border-radius: var(--radius-pill);
     margin-bottom: 20px;
+    backdrop-filter: blur(4px);
 }
 
 .hero h1 {
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(46px, 6vw, 74px);
-    line-height: .96;
+    font-size: clamp(46px, 5.5vw, 72px);
+    line-height: 1.02;
     color: var(--forest-green);
-    margin-bottom: 22px;
+    margin-bottom: 20px;
     font-weight: 800;
+    letter-spacing: -0.015em;
 }
 
 .hero h1 em {
@@ -595,19 +637,19 @@ section { padding: 84px 0; }
 }
 
 .hero p {
-    max-width: 460px;
+    max-width: 450px;
     font-size: 17px;
     color: var(--text-mid);
     line-height: 1.7;
-    margin-bottom: 32px;
+    margin-bottom: 30px;
 }
 
 .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
 
 .hero-badges {
     display: flex;
-    gap: 24px;
-    margin-top: 40px;
+    gap: 22px;
+    margin-top: 36px;
     flex-wrap: wrap;
 }
 
@@ -615,14 +657,14 @@ section { padding: 84px 0; }
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 12px;
-    color: var(--text-light);
+    font-size: 12.5px;
+    color: var(--text-mid);
     font-weight: 500;
 }
 
 .hero-mini-badge .dot {
-    width: 8px; height: 8px;
-    background: var(--natural-green);
+    width: 7px; height: 7px;
+    background: var(--gold);
     border-radius: 50%;
     flex-shrink: 0;
 }
@@ -3405,6 +3447,18 @@ body.mobile-nav-open {
     .product-grid, .shop-product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .shop-layout { grid-template-columns: 240px 1fr; gap: 20px; }
     .checkout-layout { grid-template-columns: 1fr 340px; gap: 20px; }
+    .hero { padding: 10px; }
+    .hero-canvas { min-height: 500px; border-radius: 14px; }
+    .hero-container { min-height: 480px; width: min(calc(100% - 48px), var(--container)); padding-top: 32px; padding-bottom: 32px; }
+    .hero-content { max-width: 440px; }
+    .hero-badges { gap: 10px 16px; margin-top: 28px; }
+    .hero-visual-backdrop { width: 54%; }
+    .hero-bg-img { object-position: 56% center; }
+    .hero-overlay {
+        background:
+            linear-gradient(95deg, #FAF5E8 0%, rgba(250, 245, 232, 0.96) 40%, rgba(250, 245, 232, 0.7) 54%, rgba(250, 245, 232, 0) 74%),
+            linear-gradient(0deg, rgba(245, 237, 216, 0.45) 0%, rgba(245, 237, 216, 0) 20%);
+    }
 }
 
 /* --- Breakpoint 2: Tablets & Mobile Header Break (max-width: 991px) --- */
@@ -3623,38 +3677,66 @@ body.mobile-nav-open {
     /* Hero Section */
     .hero {
         min-height: auto !important;
-        padding: 36px 0 28px !important;
+        padding: 8px !important;
         position: relative;
+        background: var(--forest-green) !important;
+    }
+    .hero-canvas {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        min-height: auto !important;
+        border-radius: 12px !important;
+        padding: 28px 16px 24px !important;
+        background: linear-gradient(180deg, var(--light-cream) 0%, #FAF4E6 100%) !important;
+        border: 1px solid rgba(212, 175, 85, 0.45) !important;
+    }
+    .hero-ambient-glow,
+    .hero-visual-backdrop,
+    .hero-overlay {
+        display: none !important;
     }
     .hero-container {
         min-height: auto !important;
-    }
-    .hero-bg-img {
-        object-fit: cover !important;
-        object-position: 70% center !important;
-    }
-    .hero-overlay {
-        background: linear-gradient(180deg, rgba(250, 248, 239, 0.94) 0%, rgba(250, 248, 239, 0.88) 50%, rgba(250, 248, 239, 0.96) 100%) !important;
+        width: 100% !important;
+        flex-direction: column !important;
+        gap: 20px !important;
+        padding: 0 !important;
     }
     .hero-content {
         text-align: center;
         max-width: 100%;
     }
+    .hero-mobile-product {
+        display: flex !important;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        padding-top: 2px;
+    }
+    .hero-mobile-product img {
+        width: auto;
+        max-width: 165px;
+        max-height: 220px;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 16px 24px rgba(23, 63, 45, 0.16));
+    }
     .hero-badge {
         font-size: 10.5px;
         padding: 4px 12px;
         margin: 0 auto 12px;
-        display: inline-block;
+        display: inline-flex;
     }
     .hero h1 {
-        font-size: clamp(26px, 7vw, 34px) !important;
-        line-height: 1.15 !important;
+        font-size: clamp(28px, 7.5vw, 36px) !important;
+        line-height: 1.12 !important;
         margin-bottom: 12px;
     }
     .hero p {
-        font-size: 13.5px;
+        font-size: 14px;
         line-height: 1.55;
-        margin: 0 auto 18px;
+        margin: 0 auto 20px;
         max-width: 95%;
         color: #3A4C40;
     }
@@ -3680,7 +3762,7 @@ body.mobile-nav-open {
     .hero-mini-badge {
         font-size: 11px;
         padding: 4px 10px;
-        background: rgba(18, 63, 43, 0.06);
+        background: rgba(18, 63, 43, 0.05);
         border: 1px solid rgba(18, 63, 43, 0.1);
         border-radius: 20px;
     }

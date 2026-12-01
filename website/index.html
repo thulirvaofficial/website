@@ -97,7 +97,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20261129">
+    <link rel="stylesheet" href="css/style.css?v=20261201">
 </head>
 <body>
 
@@ -156,23 +156,33 @@
 
 <div id="announcementHeroBanner"></div>
 
-<section class="hero">
-    <img src="assets/images/thulirva_banner.jpg" alt="THULIRVA Farm Products" class="hero-bg-img">
-    <div class="hero-overlay"></div>
-    <div class="container hero-container">
-        <div class="hero-content">
-            <div class="hero-badge">🌿 THULIRVA &bull; AGRO &amp; DAIRY</div>
-            <h1>Pure Goodness<br>from Our <em>Farms</em></h1>
-            <p>Fresh, Natural and Healthy Dairy &amp; Agro Products delivered straight from our farms to your home.</p>
-            <div class="hero-buttons">
-                <a href="pages/shop.html" class="btn btn-primary btn-lg">Shop Now &rarr;</a>
-                <a href="pages/about.html" class="btn btn-outline btn-lg">Our Story</a>
+<section class="hero" aria-label="THULIRVA Fresh Cow Milk and Farm Products">
+    <div class="hero-canvas">
+        <div class="hero-ambient-glow" aria-hidden="true"></div>
+        <div class="hero-visual-backdrop" aria-hidden="true">
+            <img src="assets/images/hero/thulirva_editorial_hero.webp" alt="" class="hero-bg-img" fetchpriority="high" decoding="async">
+        </div>
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="container hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">🌿 THULIRVA &bull; AGRO &amp; DAIRY</div>
+                <h1>Pure Goodness<br>from Our <em>Farms</em></h1>
+                <p>Fresh, Natural and Healthy Dairy &amp; Agro Products delivered straight from our farms to your home.</p>
+                <div class="hero-buttons">
+                    <a href="pages/shop.html" class="btn btn-primary btn-lg">Shop Now &rarr;</a>
+                    <a href="pages/about.html" class="btn btn-outline btn-lg">Our Story</a>
+                </div>
+                <div class="hero-badges">
+                    <div class="hero-mini-badge"><span class="dot"></span>100% Natural</div>
+                    <div class="hero-mini-badge"><span class="dot"></span>No Preservatives</div>
+                    <div class="hero-mini-badge"><span class="dot"></span>Farm Fresh</div>
+                    <div class="hero-mini-badge"><span class="dot"></span>Doorstep Delivery</div>
+                </div>
             </div>
-            <div class="hero-badges">
-                <div class="hero-mini-badge"><div class="dot"></div>100% Natural</div>
-                <div class="hero-mini-badge"><div class="dot"></div>No Preservatives</div>
-                <div class="hero-mini-badge"><div class="dot"></div>Farm Fresh</div>
-                <div class="hero-mini-badge"><div class="dot"></div>Doorstep Delivery</div>
+
+            <div class="hero-mobile-product">
+                <img src="assets/images/hero/thulirva_hero_milk_bottle.png" alt="THULIRVA Fresh Cow Milk Glass Bottle" loading="eager" decoding="async">
             </div>
         </div>
     </div>
