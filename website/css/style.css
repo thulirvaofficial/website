@@ -6130,13 +6130,18 @@ body {
     .hero-premium {
         padding: 20px 0 28px;
         min-height: auto;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
     }
 
     .hero-premium .container {
         width: 100%;
-        max-width: 100%;
+        max-width: 100vw;
         padding-left: 16px;
         padding-right: 16px;
+        margin-left: 0;
+        margin-right: 0;
         box-sizing: border-box;
     }
 
@@ -6151,13 +6156,14 @@ body {
     .hero-split {
         grid-template-columns: minmax(0, 1fr);
         width: 100%;
+        max-width: 100%;
         text-align: center;
         gap: 16px;
     }
 
     .hero-premium .hero-content {
         width: 100%;
-        max-width: 100%;
+        max-width: calc(100vw - 32px);
         margin: 0 auto;
         padding-right: 0;
         box-sizing: border-box;
