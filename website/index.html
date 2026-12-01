@@ -96,19 +96,20 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=20261129">
+    <link rel="stylesheet" href="css/editorial.css?v=20261201">
 </head>
-<body>
+<body class="editorial-home">
 
 <div id="announcementTopBar"></div>
 <div class="announcement-bar">
     <div class="container announcement-content">
-        <span>🌿 Pure by Nature, Made for You!</span>
-        <span>🌾 Farm Fresh</span>
-        <span>✕ No Preservatives</span>
-        <span>🚚 Home Delivery</span>
-        <span>📞 93606 71533</span>
+        <span>Morning Farm Delivery across Chennai &amp; Kanchipuram</span>
+        <span class="announcement-sep" aria-hidden="true">&middot;</span>
+        <span>Fresh Cow Milk &amp; Farm Essentials</span>
+        <span class="announcement-sep" aria-hidden="true">&middot;</span>
+        <span>Customer Care: 93606 71533</span>
     </div>
 </div>
 
@@ -127,11 +128,11 @@
             <a href="index.html" class="nav-link active">Home</a>
             <a href="pages/shop.html" class="nav-link">Shop</a>
             <a href="pages/subscriptions.html" class="nav-link">Subscriptions</a>
-            <a href="pages/about.html" class="nav-link">About Us</a>
             <a href="pages/farms.html" class="nav-link">Our Farms</a>
+            <a href="pages/about.html" class="nav-link">About Us</a>
             <a href="pages/recipes.html" class="nav-link">Recipes</a>
             <a href="pages/contact.html" class="nav-link">Contact</a>
-            <a href="download-app.html" class="nav-link" style="color:#E6B943; font-weight:700;">Get App 📲</a>
+            <a href="download-app.html" class="nav-link nav-link-app">Get App</a>
         </nav>
         <div class="header-actions">
             <button class="header-icon" id="searchBtn" title="Search">🔍</button>
@@ -156,48 +157,27 @@
 
 <div id="announcementHeroBanner"></div>
 
-<section class="hero hero-premium" id="heroBannerSection">
-    <img src="assets/images/hero/thulirva_farm_hero_bg.webp" alt="" class="hero-farm-bg" fetchpriority="high" decoding="async" aria-hidden="true">
-    <div class="hero-cream-readability-overlay" aria-hidden="true"></div>
-    <div class="hero-bg-layer" id="heroBgLayer"></div>
-    <div class="container hero-container hero-split">
-        <div class="hero-content">
-            <div class="hero-badge" id="heroBannerBadge">🌿 THULIRVA &bull; ORGANIC DAIRY</div>
-            <h1 id="heroBannerTitle">Pure Goodness<br>From Our <em>Farms</em></h1>
-            <p id="heroBannerDesc">Fresh, naturally nourishing dairy and farm products, delivered straight from our farms to your home.</p>
-            <div class="hero-buttons">
-                <a href="pages/shop.html" class="btn btn-primary btn-lg" id="heroPrimaryCta">Shop Now &rarr;</a>
-                <a href="pages/about.html" class="btn btn-outline-forest btn-lg" id="heroSecondaryCta">Explore Our Story</a>
+<section class="hero-editorial" id="heroBannerSection">
+    <div class="container hero-editorial-grid">
+        <div class="hero-editorial-copy">
+            <span class="hero-eyebrow" id="heroBannerBadge">THULIRVA &mdash; ROOTED IN NATURE</span>
+            <h1 id="heroBannerTitle">Pure Goodness.<br><em>Rooted in Nature.</em></h1>
+            <p id="heroBannerDesc">Fresh dairy and farm essentials, thoughtfully sourced and delivered fresh to your doorstep.</p>
+            <div class="hero-editorial-actions">
+                <a href="pages/shop.html" class="btn-editorial-primary" id="heroPrimaryCta">Shop Fresh</a>
+                <a href="pages/about.html" class="btn-editorial-secondary" id="heroSecondaryCta">Discover Our Story</a>
             </div>
-            <div class="hero-badges">
-                <div class="hero-mini-badge"><div class="dot"></div>100% Fresh</div>
-                <div class="hero-mini-badge"><div class="dot"></div>No Preservatives</div>
-                <div class="hero-mini-badge"><div class="dot"></div>Farm Fresh</div>
-                <div class="hero-mini-badge"><div class="dot"></div>Doorstep Delivery</div>
+            <div class="hero-editorial-meta">
+                <span>Morning Harvest</span>
+                <span>Zero Preservatives</span>
+                <span>Doorstep Before 7 AM</span>
             </div>
             <div class="hero-banner-dots" id="heroBannerDots" style="display:none;"></div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-            <div class="milk-splash-stage">
-                <!-- LAYER 2: Full Continuous Rear Milk Splash + Subtle Flowing Wing Depth -->
-                <div class="splash-back-layer splash-back-base">
-                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img splash-base-anim">
-                </div>
-                <div class="splash-back-layer splash-back-left">
-                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img splash-wing-l-anim">
-                </div>
-                <div class="splash-back-layer splash-back-right">
-                    <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="splash-back-img splash-wing-r-anim">
-                </div>
-
-                <!-- LAYER 3: Natural Contact Shadow -->
-                <div class="hero-bottle-shadow"></div>
-
-                <!-- LAYER 4: Large Photorealistic THULIRVA Milk Bottle -->
-                <div class="milk-bottle-float" id="heroBottleWrap">
-                    <img id="heroBottleImg" src="assets/images/hero/thulirva_hero_milk_bottle.png" alt="THULIRVA Fresh Cow Milk Bottle" class="hero-bottle-photo">
-                </div>
+        <div class="hero-editorial-media">
+            <div class="hero-photo-frame">
+                <img id="heroBottleImg" src="assets/images/hero/thulirva_editorial_hero.webp" alt="THULIRVA Fresh Cow Milk in glass bottle on morning farm table" fetchpriority="high" decoding="async">
             </div>
         </div>
     </div>
@@ -207,20 +187,20 @@
     <div class="container">
         <div class="benefits-strip-grid">
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">🌾</div>
-                <div class="benefit-strip-text"><h4>Farm Fresh</h4><p>Sourced from healthy cows.</p></div>
+                <div class="benefit-strip-icon" aria-hidden="true">🌾</div>
+                <div class="benefit-strip-text"><h4>Farm Fresh</h4><p>Harvested fresh each morning from healthy cows.</p></div>
             </div>
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">✕</div>
-                <div class="benefit-strip-text"><h4>Chemical Free</h4><p>No preservatives or additives.</p></div>
+                <div class="benefit-strip-icon" aria-hidden="true">🌿</div>
+                <div class="benefit-strip-text"><h4>Carefully Sourced</h4><p>Chemical-free, natural farm-to-home produce.</p></div>
             </div>
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">🏭</div>
-                <div class="benefit-strip-text"><h4>Hygienic Processing</h4><p>Quality checked for purity.</p></div>
+                <div class="benefit-strip-icon" aria-hidden="true">✓</div>
+                <div class="benefit-strip-text"><h4>Quality Checked</h4><p>Batch-tested for purity before dispatch.</p></div>
             </div>
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">🚚</div>
-                <div class="benefit-strip-text"><h4>Doorstep Delivery</h4><p>Freshness at your doorstep.</p></div>
+                <div class="benefit-strip-icon" aria-hidden="true">🚚</div>
+                <div class="benefit-strip-text"><h4>Delivered Fresh</h4><p>Chilled doorstep delivery before 7:00 AM.</p></div>
             </div>
         </div>
     </div>
@@ -235,7 +215,7 @@
             </div>
             <a href="pages/shop.html" class="view-all">View All Categories &rarr;</a>
         </div>
-        <div class="category-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); max-width: 1200px; margin: 0 auto;">
+        <div class="category-grid">
             <a href="pages/shop.html?category=Milk" class="category-card">
                 <div class="category-card-img-wrap">
                     <img src="assets/images/products/fresh_cow_milk.jpg" alt="THULIRVA Fresh Cow Milk">
@@ -380,11 +360,7 @@
 <section class="farm-story">
     <div class="container farm-container">
         <div class="farm-image">
-            <img src="assets/images/farm_cows.jpg" alt="THULIRVA Farm - Cows in green fields">
-            <div class="farm-image-badge">
-                <div class="badge-icon">🐄</div>
-                <div><h4>Our Happy Cows</h4><p>Free-range, naturally raised</p></div>
-            </div>
+            <img src="assets/images/farm_cows.jpg" alt="THULIRVA Farm - Cows in green fields" loading="lazy">
         </div>
         <div class="farm-content">
             <span class="section-label">Our Story</span>
@@ -408,6 +384,24 @@
         <div class="quote-cta"><a href="pages/farms.html" class="btn btn-gold">Our Farms &rarr;</a></div>
     </div>
 </div>
+
+<section class="loyalty-editorial-section">
+    <div class="container">
+        <div class="loyalty-editorial-box">
+            <div>
+                <span class="section-label">THULIRVA Pure Rewards</span>
+                <h2>Every Morning Delivery Earns Pure Rewards</h2>
+                <p>Collect loyalty points on every milk subscription and farm-fresh order, and redeem them seamlessly for dairy essentials, curd pots, and exclusive seasonal harvests.</p>
+                <a href="pages/account.html" class="btn-editorial-primary">Explore Rewards</a>
+            </div>
+            <div class="loyalty-perks-list">
+                <div class="loyalty-perk-row"><span class="loyalty-perk-dot"></span>Earn points automatically on every order</div>
+                <div class="loyalty-perk-row"><span class="loyalty-perk-dot"></span>Redeem directly for milk, ghee &amp; essentials</div>
+                <div class="loyalty-perk-row"><span class="loyalty-perk-dot"></span>Zero expiry on active subscriber accounts</div>
+            </div>
+        </div>
+    </div>
+</section>
 
 <footer class="site-footer">
     <div class="footer-top">

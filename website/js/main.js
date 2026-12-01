@@ -952,37 +952,8 @@ async function loadDynamicHomepageCategories() {
    CONTINUOUS ANIMATED MARQUEE SYSTEM
 ========================================================= */
 function initContinuousMarquee() {
-    const bars = document.querySelectorAll(".announcement-bar");
-    if (!bars.length) return;
-
-    const items = [
-        "🌿 Pure by Nature, Made for You!",
-        "🌾 Farm Fresh",
-        "✨ Quality Products",
-        "🌱 Natural Goodness",
-        "✕ No Preservatives",
-        "🚚 Morning Doorstep Delivery",
-        "📞 Support: 93606 71533"
-    ];
-
-    const groupHtml = items.map(it => `
-        <span class="announcement-marquee-item">${it}</span>
-        <span class="announcement-marquee-sep">•</span>
-    `).join("");
-
-    bars.forEach(bar => {
-        if (bar.querySelector(".announcement-marquee-track")) return;
-        bar.innerHTML = `
-            <div class="announcement-marquee-track">
-                <div class="announcement-marquee-group">
-                    ${groupHtml}
-                </div>
-                <div class="announcement-marquee-group" aria-hidden="true">
-                    ${groupHtml}
-                </div>
-            </div>
-        `;
-    });
+    // Static refined announcement bar is used in the editorial design system.
+    return;
 }
 
 /* =========================================================
