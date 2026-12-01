@@ -4995,16 +4995,19 @@ html, body {
 }
 
 .splash-back-left {
-    clip-path: inset(0 49% 0 0);
+    -webkit-mask-image: linear-gradient(105deg, #000 32%, transparent 56%);
+    mask-image: linear-gradient(105deg, #000 32%, transparent 56%);
 }
 
 .splash-back-right {
-    clip-path: inset(0 0 0 49%);
+    -webkit-mask-image: linear-gradient(255deg, #000 32%, transparent 56%);
+    mask-image: linear-gradient(255deg, #000 32%, transparent 56%);
 }
 
 .splash-droplets-layer {
-    clip-path: inset(0 0 52% 0);
-    opacity: 0.92;
+    -webkit-mask-image: linear-gradient(180deg, #000 28%, transparent 56%);
+    mask-image: linear-gradient(180deg, #000 28%, transparent 56%);
+    opacity: 0.9;
 }
 
 .splash-back-img {
@@ -5038,6 +5041,8 @@ html, body {
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 4;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
 }
 
 .splash-front-img {
