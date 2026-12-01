@@ -203,15 +203,6 @@
                     <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('subscriptions', this)">
                         🥛 Daily Milk Subscription
                     </button>
-                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('loyalty', this)">
-                        🎁 Loyalty &amp; Rewards
-                    </button>
-                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('pots', this)">
-                        🫙 Curd Pot Deposits
-                    </button>
-                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('support', this)">
-                        🎫 Support Tickets
-                    </button>
                     <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('addresses', this)">
                         📍 Saved Addresses
                     </button>
@@ -226,37 +217,6 @@
 
             <!-- Content Area -->
             <div>
-                <!-- Tab: Loyalty & Rewards -->
-                <div id="tabLoyalty" class="account-tab-content" style="display:none;">
-                    <h2 style="font-family:'Playfair Display',serif; font-size:24px; color:var(--forest-green); margin-bottom:16px;">🎁 Loyalty Points &amp; Rewards</h2>
-                    <div id="loyaltyDashboardBox" style="background:#fff; border:1px solid var(--border-light); border-radius:16px; padding:20px; margin-bottom:20px;">
-                        <p style="color:var(--text-muted);">Loading your loyalty balance...</p>
-                    </div>
-                    <h3 style="font-size:18px; color:var(--forest-green); margin-bottom:10px;">Available Rewards</h3>
-                    <div id="rewardsCatalogGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-bottom:20px;"></div>
-                    <h3 style="font-size:18px; color:var(--forest-green); margin-bottom:10px;">Recent Points &amp; Reward History</h3>
-                    <div id="loyaltyHistoryList" style="background:#fff; border:1px solid var(--border-light); border-radius:14px; padding:14px;"></div>
-                </div>
-
-                <!-- Tab: Curd Pot Deposits -->
-                <div id="tabPots" class="account-tab-content" style="display:none;">
-                    <h2 style="font-family:'Playfair Display',serif; font-size:24px; color:var(--forest-green); margin-bottom:16px;">🫙 Reusable Curd Pot Deposits</h2>
-                    <div id="curdPotsList" style="display:flex; flex-direction:column; gap:12px;">
-                        <p style="color:var(--text-muted);">Loading your pot deposits...</p>
-                    </div>
-                </div>
-
-                <!-- Tab: Support Tickets -->
-                <div id="tabSupport" class="account-tab-content" style="display:none;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:'Playfair Display',serif; font-size:24px; color:var(--forest-green);">🎫 Customer Support Tickets</h2>
-                        <button class="btn btn-primary btn-sm" onclick="createQuickSupportTicket()">+ New Ticket</button>
-                    </div>
-                    <div id="userSupportTicketsList" style="display:flex; flex-direction:column; gap:12px;">
-                        <p style="color:var(--text-muted);">Loading support tickets...</p>
-                    </div>
-                </div>
-
                 <!-- Tab 1: Orders -->
                 <div id="tabOrders" class="account-tab-content">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
@@ -806,135 +766,8 @@ function switchUserTab(tab, btn) {
 
     if (tab === 'orders') document.getElementById('tabOrders').style.display = 'block';
     if (tab === 'subscriptions') document.getElementById('tabSubscriptions').style.display = 'block';
-    if (tab === 'loyalty') { document.getElementById('tabLoyalty').style.display = 'block'; loadLoyaltyAndRewards(); }
-    if (tab === 'pots') { document.getElementById('tabPots').style.display = 'block'; loadCurdPotDeposits(); }
-    if (tab === 'support') { document.getElementById('tabSupport').style.display = 'block'; loadUserSupportTickets(); }
     if (tab === 'addresses') document.getElementById('tabAddresses').style.display = 'block';
     if (tab === 'profile') document.getElementById('tabProfile').style.display = 'block';
-}
-
-async function loadLoyaltyAndRewards() {
-    const token = localStorage.getItem('thulirva_token');
-    const box = document.getElementById('loyaltyDashboardBox');
-    const grid = document.getElementById('rewardsCatalogGrid');
-    const hist = document.getElementById('loyaltyHistoryList');
-    if (!token) { box.innerHTML = '<p>Please log in to view loyalty points.</p>'; return; }
-    try {
-        const [sumRes, rwdRes] = await Promise.all([
-            fetch('/api/loyalty/summary', { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
-            fetch('/api/rewards').then(r => r.json())
-        ]);
-        const acc = sumRes.account || { available_points: 0, lifetime_earned: 0, lifetime_redeemed: 0, store_credit_balance: 0 };
-        box.innerHTML = `
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px;">
-                <div style="background:#FAF6EE; padding:14px; border-radius:12px;"><div style="font-size:12px;color:#52796F;">Available Points</div><div style="font-size:24px;font-weight:800;color:#1B4332;">${acc.available_points} pts</div></div>
-                <div style="background:#FAF6EE; padding:14px; border-radius:12px;"><div style="font-size:12px;color:#52796F;">Reward Credit</div><div style="font-size:24px;font-weight:800;color:#1B4332;">₹${Number(acc.store_credit_balance || 0).toFixed(2)}</div></div>
-                <div style="background:#FAF6EE; padding:14px; border-radius:12px;"><div style="font-size:12px;color:#52796F;">Lifetime Earned</div><div style="font-size:20px;font-weight:700;color:#2D6A4F;">${acc.lifetime_earned}</div></div>
-                <div style="background:#FAF6EE; padding:14px; border-radius:12px;"><div style="font-size:12px;color:#52796F;">Redeemed</div><div style="font-size:20px;font-weight:700;color:#2D6A4F;">${acc.lifetime_redeemed}</div></div>
-            </div>
-        `;
-        const rewards = rwdRes.rewards || [];
-        grid.innerHTML = rewards.length ? rewards.map(r => `
-            <div style="background:#fff; border:1px solid var(--border-light); border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div>
-                    <div style="font-weight:800; color:#1B4332; font-size:15px;">${r.name}</div>
-                    <div style="font-size:12.5px; color:#52796F; margin-top:4px;">${r.description || ''}</div>
-                </div>
-                <div>
-                    <div style="font-weight:700; color:#D4A338; margin-bottom:8px;">${r.points_required} pts</div>
-                    <button class="btn btn-primary btn-sm" style="width:100%;" ${acc.available_points < r.points_required ? 'disabled' : ''} onclick="redeemUserReward('${r.id}')">
-                        ${acc.available_points >= r.points_required ? 'Redeem Reward' : 'Not Enough Points'}
-                    </button>
-                </div>
-            </div>
-        `).join('') : '<p style="color:var(--text-muted);">No rewards published yet.</p>';
-
-        const txs = sumRes.transactions || [];
-        hist.innerHTML = txs.length ? txs.map(t => `
-            <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f1f1; font-size:13px;">
-                <div><strong>${t.description || t.type}</strong><div style="font-size:11px;color:#888;">${new Date(t.created_at).toLocaleString()}</div></div>
-                <div style="font-weight:700; color:${t.points >= 0 && t.credit_amount >= 0 ? '#2D6A4F' : '#C0392B'};">
-                    ${t.points ? `${t.points > 0 ? '+' : ''}${t.points} pts ` : ''}${Number(t.credit_amount) > 0 ? `+₹${Number(t.credit_amount).toFixed(2)}` : ''}
-                </div>
-            </div>
-        `).join('') : '<p style="color:var(--text-muted);">No transactions yet.</p>';
-    } catch (err) {
-        box.innerHTML = '<p style="color:#c0392b;">Could not load loyalty summary.</p>';
-    }
-}
-
-async function redeemUserReward(rewardId) {
-    const token = localStorage.getItem('thulirva_token');
-    if (!token) return;
-    const res = await fetch('/api/rewards/redeem', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ reward_id: rewardId, idempotency_key: `web_rwd_${rewardId}_${Date.now()}` })
-    });
-    const data = await res.json();
-    alert(data.success ? `Reward unlocked! Code: ${data.redemption.coupon_code}` : (data.message || 'Redemption failed'));
-    loadLoyaltyAndRewards();
-}
-
-async function loadCurdPotDeposits() {
-    const token = localStorage.getItem('thulirva_token');
-    const el = document.getElementById('curdPotsList');
-    if (!token) { el.innerHTML = '<p>Please log in.</p>'; return; }
-    const res = await fetch('/api/curd-pots/my-deposits', { headers: { Authorization: `Bearer ${token}` } });
-    const data = await res.json();
-    const pots = data.deposits || [];
-    el.innerHTML = pots.length ? pots.map(p => `
-        <div style="background:#fff; border:1px solid var(--border-light); border-radius:14px; padding:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div>
-                <div style="font-weight:800; color:#1B4332;">${p.pot_reference} &bull; ${p.product_name} (x${p.quantity})</div>
-                <div style="font-size:13px; color:#52796F;">Deposit: ₹${Number(p.total_deposit).toFixed(2)} &bull; Status: <strong>${p.status.toUpperCase()}</strong></div>
-                ${p.status === 'returned' ? `<div style="font-size:12.5px; color:#2D6A4F; font-weight:700;">Curd Pot Return – ₹${Number(p.total_deposit).toFixed(2)} credited.</div>` : ''}
-            </div>
-            ${p.status === 'issued' ? `<button class="btn btn-outline btn-sm" onclick="requestCurdPotReturn('${p.id}')">Request Pot Return</button>` : ''}
-        </div>
-    `).join('') : '<div style="background:#fff; border:1px solid var(--border-light); border-radius:14px; padding:24px; text-align:center; color:#888;">No curd pot deposits found yet.</div>';
-}
-
-async function requestCurdPotReturn(depositId) {
-    const token = localStorage.getItem('thulirva_token');
-    const res = await fetch(`/api/curd-pots/${depositId}/request-return`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-    const data = await res.json();
-    alert(data.success ? 'Pot return requested! Our team will verify and credit your reward.' : (data.message || 'Error'));
-    loadCurdPotDeposits();
-}
-
-async function loadUserSupportTickets() {
-    const token = localStorage.getItem('thulirva_token');
-    const el = document.getElementById('userSupportTicketsList');
-    if (!token) { el.innerHTML = '<p>Please log in.</p>'; return; }
-    const res = await fetch('/api/support/tickets', { headers: { Authorization: `Bearer ${token}` } });
-    const data = await res.json();
-    const tickets = data.tickets || [];
-    el.innerHTML = tickets.length ? tickets.map(t => `
-        <div style="background:#fff; border:1px solid var(--border-light); border-radius:14px; padding:16px;">
-            <div style="display:flex; justify-content:space-between; gap:10px;">
-                <strong>${t.ticket_number} — ${t.subject}</strong>
-                <span style="font-size:12px; font-weight:700; color:#1B4332;">${t.status}</span>
-            </div>
-            <p style="font-size:13px; color:#52796F; margin:6px 0 0;">${t.description || ''}</p>
-        </div>
-    `).join('') : '<div style="background:#fff; border:1px solid var(--border-light); border-radius:14px; padding:24px; text-align:center; color:#888;">No support tickets yet.</div>';
-}
-
-async function createQuickSupportTicket() {
-    const token = localStorage.getItem('thulirva_token');
-    const subject = prompt('Ticket Subject:');
-    if (!subject) return;
-    const description = prompt('Describe your issue:');
-    if (!description) return;
-    const res = await fetch('/api/support/tickets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ subject, description, category: 'general' })
-    });
-    const data = await res.json();
-    alert(data.success ? `Ticket ${data.ticket?.ticket_number || ''} created!` : (data.message || 'Error'));
-    loadUserSupportTickets();
 }
 
 async function renderUserOrders() {

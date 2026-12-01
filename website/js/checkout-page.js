@@ -205,8 +205,6 @@ function onDeliveryLocationChange(locName) {
     fetchAuthoritativeDeliveryCharge();
 }
 
-let checkoutPotDeposit = 0;
-
 function updateCheckoutTotalsDisplay() {
     const subtotalEl = document.getElementById("checkoutSubtotal");
     const discountRow = document.getElementById("checkoutDiscountRow");
@@ -219,13 +217,9 @@ function updateCheckoutTotalsDisplay() {
     if (isPickupMode) {
         deliveryCharge = 0;
     }
-    grandTotal = Math.max(0, subtotal + checkoutPotDeposit - checkoutDiscount + deliveryCharge);
+    grandTotal = Math.max(0, subtotal - checkoutDiscount + deliveryCharge);
 
-    if (subtotalEl) {
-        subtotalEl.innerHTML = checkoutPotDeposit > 0
-            ? `₹${subtotal.toFixed(2)} <div style="font-size:11.5px; color:#7A5400; font-weight:600;">+ ₹${checkoutPotDeposit.toFixed(2)} Curd Pot Deposit</div>`
-            : `₹${subtotal.toFixed(2)}`;
-    }
+    if (subtotalEl) subtotalEl.textContent = `₹${subtotal.toFixed(2)}`;
     if (checkoutDiscount > 0 && appliedCheckoutPromo) {
         if (discountRow) discountRow.style.display = "flex";
         if (promoBadge) promoBadge.textContent = appliedCheckoutPromo;
@@ -413,16 +407,15 @@ function loadCart() {
     }
 
     subtotal = cart.reduce((acc, item) => acc + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0);
-    checkoutPotDeposit = cart.reduce((acc, item) => acc + (Number(item.pot_deposit_amount || 0) * (Number(item.quantity) || 1)), 0);
 
     if (itemsContainer) {
         itemsContainer.innerHTML = cart.map(item => `
             <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0f0f0;gap:12px">
-                <div style="display:flex;align-items:center;gap:12px;flex-1">
+                <div style="display:flex;align-items:center;gap:12px;flex:1">
                     <img src="${item.image || '../assets/images/products/fresh_cow_milk.jpg'}" alt="${item.name}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid #e0e0e0;">
                     <div>
-                        <div style="font-size:14px;font-weight:600;color:var(--text-dark);">${item.name}${item.weight ? ` <span style="font-size:12px;color:var(--forest-green);">(${item.weight})</span>` : ""}</div>
-                        <div style="font-size:12px;color:var(--text-muted);">₹${item.price} &times; ${item.quantity}${Number(item.pot_deposit_amount || 0) > 0 ? ` • +₹${Number(item.pot_deposit_amount) * Number(item.quantity)} pot deposit` : ""}</div>
+                        <div style="font-size:14px;font-weight:600;color:var(--text-dark);">${item.name}</div>
+                        <div style="font-size:12px;color:var(--text-muted);">₹${item.price} &times; ${item.quantity}</div>
                     </div>
                 </div>
                 <div style="font-size:14px;font-weight:700;color:var(--forest-green)">
@@ -717,12 +710,9 @@ let latestPlacedOrder = null;
 
 async function submitOrderBackend(orderPayload) {
     try {
-        const headers = { "Content-Type": "application/json" };
-        const token = localStorage.getItem("thulirva_token");
-        if (token) headers["Authorization"] = `Bearer ${token}`;
         const res = await fetch("/api/orders", {
             method: "POST",
-            headers,
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(orderPayload)
         });
         const data = await res.json();
