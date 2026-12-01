@@ -1042,8 +1042,7 @@ async function initDynamicHeroBanners() {
         const cta1El = document.getElementById("heroPrimaryCta");
         const cta2El = document.getElementById("heroSecondaryCta");
         const bgEl = document.getElementById("heroBgLayer");
-        const bottleCustomEl = document.getElementById("heroBottleCustomImg");
-        const bottleDefaultEl = document.getElementById("heroDefaultBottle");
+        const bottleImgEl = document.getElementById("heroBottleImg");
         const dotsEl = document.getElementById("heroBannerDots");
 
         function applyBanner(b) {
@@ -1063,14 +1062,11 @@ async function initDynamicHeroBanners() {
             if (bgEl && bgImg) {
                 bgEl.style.backgroundImage = `url('${bgImg}')`;
             }
-            if (bottleCustomEl && bottleDefaultEl) {
+            if (bottleImgEl) {
                 if (b.bottle_image && !b.bottle_image.includes("thulirva-logo-transparent.png")) {
-                    bottleCustomEl.src = b.bottle_image;
-                    bottleCustomEl.style.display = "block";
-                    bottleDefaultEl.style.display = "none";
+                    bottleImgEl.src = b.bottle_image;
                 } else {
-                    bottleCustomEl.style.display = "none";
-                    bottleDefaultEl.style.display = "flex";
+                    bottleImgEl.src = "assets/images/hero/thulirva_hero_milk_bottle.png";
                 }
             }
         }

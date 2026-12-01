@@ -160,14 +160,14 @@
     <div class="hero-bg-layer" id="heroBgLayer"></div>
     <div class="container hero-container hero-split">
         <div class="hero-content">
-            <div class="hero-badge" id="heroBannerBadge">🌿 THULIRVA &bull; ORGANIC DAIRY</div>
-            <h1 id="heroBannerTitle">Pure Goodness<br>From Our <em>Farms</em></h1>
-            <p id="heroBannerDesc">Fresh, naturally nourishing dairy and farm products, delivered straight from our farms to your home.</p>
-            <div class="hero-buttons">
+            <div class="hero-badge hero-seq-1" id="heroBannerBadge">🌿 THULIRVA &bull; ORGANIC DAIRY</div>
+            <h1 class="hero-seq-2" id="heroBannerTitle">Pure Goodness<br>From Our <em>Farms</em></h1>
+            <p class="hero-seq-3" id="heroBannerDesc">Fresh, naturally nourishing dairy and farm products, delivered straight from our farms to your home.</p>
+            <div class="hero-buttons hero-seq-4">
                 <a href="pages/shop.html" class="btn btn-primary btn-lg" id="heroPrimaryCta">Shop Now &rarr;</a>
                 <a href="pages/about.html" class="btn btn-outline-forest btn-lg" id="heroSecondaryCta">Explore Our Story</a>
             </div>
-            <div class="hero-badges">
+            <div class="hero-badges hero-seq-5">
                 <div class="hero-mini-badge"><div class="dot"></div>100% Fresh</div>
                 <div class="hero-mini-badge"><div class="dot"></div>No Preservatives</div>
                 <div class="hero-mini-badge"><div class="dot"></div>Farm Fresh</div>
@@ -177,59 +177,92 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-            <div class="hero-glow-orb"></div>
+            <div class="hero-forest-aura"></div>
+            <div class="hero-rim-glow"></div>
+
             <div class="milk-splash-stage">
-                <!-- Animated Milk Wave & Splash Crown (SVG + CSS GPU animations) -->
-                <svg class="milk-splash-svg" viewBox="0 0 440 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- LAYER 1: Back Morphing Milk Splash Crown & Curling Side Wings -->
+                <svg class="milk-splash-back-svg" viewBox="0 0 640 560" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <linearGradient id="milkGrad" x1="220" y1="140" x2="220" y2="410" gradientUnits="userSpaceOnUse">
+                        <linearGradient id="splashCrownGrad" x1="320" y1="120" x2="320" y2="520" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stop-color="#FFFFFF"/>
-                            <stop offset="65%" stop-color="#F7F3EA"/>
-                            <stop offset="100%" stop-color="#EAE1D0"/>
+                            <stop offset="68%" stop-color="#F8F4EC"/>
+                            <stop offset="100%" stop-color="#E7DEC9"/>
                         </linearGradient>
-                        <radialGradient id="milkHighlight" cx="50%" cy="35%" r="55%">
-                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-                            <stop offset="100%" stop-color="#F5EFE2" stop-opacity="0.2"/>
-                        </radialGradient>
+                        <linearGradient id="splashWingGrad" x1="100" y1="220" x2="540" y2="480" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+                            <stop offset="50%" stop-color="#F9F6EF" stop-opacity="0.95"/>
+                            <stop offset="100%" stop-color="#EAE1CE" stop-opacity="0.92"/>
+                        </linearGradient>
+                        <filter id="splashShadow" x="-10%" y="-10%" width="120%" height="125%">
+                            <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0E261B" flood-opacity="0.28"/>
+                        </filter>
                     </defs>
 
-                    <!-- Back Splash Crown -->
-                    <path class="splash-crown-back" d="M75 318 C95 255, 130 230, 148 272 C164 218, 198 205, 220 250 C242 205, 276 218, 292 272 C310 230, 345 255, 365 318 C340 352, 285 372, 220 372 C155 372, 100 352, 75 318 Z" fill="url(#milkGrad)" opacity="0.88"/>
+                    <!-- Sweeping Back Liquid Crown -->
+                    <path filter="url(#splashShadow)" fill="url(#splashCrownGrad)"
+                        d="M72 418 C52 345, 92 260, 152 294 C135 225, 185 170, 224 238 C246 155, 294 142, 320 218 C346 142, 394 155, 416 238 C455 170, 505 225, 488 294 C548 260, 588 345, 568 418 C526 474, 434 504, 320 504 C206 504, 114 474, 72 418 Z">
+                        <animate attributeName="d" dur="5.5s" repeatCount="indefinite"
+                            values="M72 418 C52 345, 92 260, 152 294 C135 225, 185 170, 224 238 C246 155, 294 142, 320 218 C346 142, 394 155, 416 238 C455 170, 505 225, 488 294 C548 260, 588 345, 568 418 C526 474, 434 504, 320 504 C206 504, 114 474, 72 418 Z;
+                                    M64 422 C42 332, 102 246, 158 286 C144 210, 198 158, 232 230 C252 145, 300 132, 320 206 C340 132, 388 145, 408 230 C442 158, 496 210, 482 286 C538 246, 598 332, 576 422 C532 480, 438 508, 320 508 C202 508, 108 480, 64 422 Z;
+                                    M72 418 C52 345, 92 260, 152 294 C135 225, 185 170, 224 238 C246 155, 294 142, 320 218 C346 142, 394 155, 416 238 C455 170, 505 225, 488 294 C548 260, 588 345, 568 418 C526 474, 434 504, 320 504 C206 504, 114 474, 72 418 Z"/>
+                    </path>
 
-                    <!-- Animated Milk Droplets -->
-                    <g class="splash-droplets">
-                        <circle class="drop d1" cx="92" cy="198" r="8" fill="#FFFFFF"/>
-                        <circle class="drop d2" cx="348" cy="186" r="10" fill="#FFFFFF"/>
-                        <circle class="drop d3" cx="128" cy="138" r="6" fill="#FFFFFF"/>
-                        <circle class="drop d4" cx="312" cy="128" r="7" fill="#FFFFFF"/>
-                        <circle class="drop d5" cx="68" cy="248" r="5" fill="#FFFFFF"/>
-                        <circle class="drop d6" cx="374" cy="242" r="6" fill="#FFFFFF"/>
-                        <path class="drop d7" d="M158 175 C163 160, 171 168, 166 182 C162 190, 154 185, 158 175 Z" fill="#FFFFFF"/>
-                        <path class="drop d8" d="M282 165 C288 150, 296 158, 290 172 C286 180, 278 175, 282 165 Z" fill="#FFFFFF"/>
-                    </g>
-
-                    <!-- Front Flowing Milk Waves -->
-                    <path class="splash-wave-front" d="M52 332 C85 288, 128 296, 154 322 C182 348, 258 348, 286 322 C312 296, 355 288, 388 332 C356 374, 294 394, 220 394 C146 394, 84 374, 52 332 Z" fill="url(#milkHighlight)"/>
-                    <ellipse cx="220" cy="368" rx="145" ry="22" fill="#E5DAC5" opacity="0.45"/>
+                    <!-- Left & Right Curling Side Liquid Arcs -->
+                    <path class="splash-wing-left" fill="url(#splashWingGrad)"
+                        d="M178 408 C120 392, 62 348, 46 276 C38 240, 64 218, 76 248 C88 280, 118 326, 184 352 Z"/>
+                    <path class="splash-wing-right" fill="url(#splashWingGrad)"
+                        d="M462 408 C520 392, 578 348, 594 276 C602 240, 576 218, 564 248 C552 280, 522 326, 456 352 Z"/>
                 </svg>
 
-                <!-- Floating THULIRVA Branded Milk Bottle -->
+                <!-- LAYER 2: Realistic Bottle Ground Shadow -->
+                <div class="hero-bottle-shadow"></div>
+
+                <!-- LAYER 3: Large Photorealistic THULIRVA Milk Bottle -->
                 <div class="milk-bottle-float" id="heroBottleWrap">
-                    <img id="heroBottleCustomImg" src="" alt="THULIRVA Fresh Milk Bottle" class="hero-bottle-custom-img" style="display:none;">
-                    <div class="thulirva-glass-bottle" id="heroDefaultBottle">
-                        <div class="bottle-cap"></div>
-                        <div class="bottle-neck"></div>
-                        <div class="bottle-body">
-                            <div class="bottle-milk-fill"></div>
-                            <div class="bottle-glass-shine"></div>
-                            <div class="bottle-label">
-                                <img src="assets/images/logo/thulirva-logo-transparent.png" alt="THULIRVA" class="bottle-brand-logo" onerror="this.src='assets/images/thulirva-favicon-512.png'">
-                                <span class="bottle-label-title">THULIRVA</span>
-                                <span class="bottle-label-sub">PURE A2 FARM MILK</span>
-                            </div>
-                        </div>
-                    </div>
+                    <img id="heroBottleImg" src="assets/images/hero/thulirva_hero_milk_bottle.png" alt="THULIRVA Fresh A2 Cow Milk Bottle" class="hero-bottle-photo">
+                    <div class="bottle-sheen-overlay"></div>
                 </div>
+
+                <!-- LAYER 4: Front Wrapping Milk Wave + Flying Sculpted Droplets -->
+                <svg class="milk-splash-front-svg" viewBox="0 0 640 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="frontWaveGrad" x1="320" y1="365" x2="320" y2="535" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="60%" stop-color="#F7F2E7"/>
+                            <stop offset="100%" stop-color="#E3D9C4"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Front Wrapping Glossy Milk Wave -->
+                    <path fill="url(#frontWaveGrad)"
+                        d="M36 436 C78 378, 140 374, 198 412 C256 450, 384 450, 442 412 C500 374, 562 378, 604 436 C562 496, 458 532, 320 532 C182 532, 78 496, 36 436 Z">
+                        <animate attributeName="d" dur="4.2s" repeatCount="indefinite"
+                            values="M36 436 C78 378, 140 374, 198 412 C256 450, 384 450, 442 412 C500 374, 562 378, 604 436 C562 496, 458 532, 320 532 C182 532, 78 496, 36 436 Z;
+                                    M32 442 C84 366, 148 386, 210 420 C272 454, 368 446, 430 406 C492 366, 558 384, 608 442 C562 500, 458 534, 320 534 C182 534, 78 500, 32 442 Z;
+                                    M36 436 C78 378, 140 374, 198 412 C256 450, 384 450, 442 412 C500 374, 562 378, 604 436 C562 496, 458 532, 320 532 C182 532, 78 496, 36 436 Z"/>
+                    </path>
+
+                    <!-- Secondary Translucent Cream Crest -->
+                    <path class="front-crest-ribbon" fill="#FFFFFF" opacity="0.86"
+                        d="M116 446 C174 416, 238 456, 320 456 C402 456, 466 416, 524 446 C474 484, 404 504, 320 504 C236 504, 166 484, 116 446 Z"/>
+
+                    <!-- Flying Sculpted Teardrop & Splash Droplets -->
+                    <g class="splash-droplets">
+                        <path class="drop d1" fill="#FFFFFF" d="M84 202 C90 180, 106 196, 98 214 C92 226, 78 218, 84 202 Z"/>
+                        <path class="drop d2" fill="#FFFFFF" d="M556 194 C562 172, 544 186, 548 206 C552 220, 566 212, 556 194 Z"/>
+                        <path class="drop d3" fill="#FFFFFF" d="M138 144 C144 126, 158 140, 150 156 C144 166, 132 158, 138 144 Z"/>
+                        <path class="drop d4" fill="#FFFFFF" d="M502 138 C508 120, 492 134, 496 150 C500 162, 512 154, 502 138 Z"/>
+                        <path class="drop d5" fill="#FFFFFF" d="M44 298 C50 282, 64 294, 56 308 C50 318, 38 310, 44 298 Z"/>
+                        <path class="drop d6" fill="#FFFFFF" d="M594 290 C600 274, 584 286, 588 302 C592 312, 604 304, 594 290 Z"/>
+                        <path class="drop d7" fill="#FFFFFF" d="M188 188 C194 174, 204 186, 198 198 C192 206, 182 200, 188 188 Z"/>
+                        <path class="drop d8" fill="#FFFFFF" d="M452 184 C458 170, 446 182, 450 194 C454 202, 464 196, 452 184 Z"/>
+                        <circle class="drop d3" cx="114" cy="242" r="6" fill="#FFFFFF"/>
+                        <circle class="drop d4" cx="526" cy="236" r="6.5" fill="#FFFFFF"/>
+                        <circle class="drop d1" cx="72" cy="348" r="5" fill="#FFFFFF"/>
+                        <circle class="drop d2" cx="568" cy="342" r="5" fill="#FFFFFF"/>
+                    </g>
+                </svg>
             </div>
         </div>
     </div>

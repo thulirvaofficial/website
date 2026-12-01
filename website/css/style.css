@@ -4805,12 +4805,13 @@ html, body {
 
 .hero-premium {
     position: relative;
-    background: linear-gradient(135deg, #FAF6EE 0%, #F4EFE4 55%, #EBE4D4 100%);
-    padding: 48px 0 56px;
+    background: linear-gradient(128deg, #FAF5EA 0%, #F4ECE0 48%, #ECE2CF 100%);
+    padding: 36px 0 44px;
     overflow: hidden;
-    min-height: 540px;
+    min-height: 610px;
     display: flex;
     align-items: center;
+    animation: heroBgFade 0.6s ease-out both;
 }
 
 .hero-premium .hero-bg-layer {
@@ -4818,7 +4819,7 @@ html, body {
     inset: 0;
     background-size: cover;
     background-position: center;
-    opacity: 0.08;
+    opacity: 0.06;
     pointer-events: none;
 }
 
@@ -4826,36 +4827,45 @@ html, body {
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-columns: 1.12fr 0.88fr;
+    grid-template-columns: 0.96fr 1.04fr;
     align-items: center;
-    gap: 36px;
+    gap: 24px;
 }
 
 .hero-premium .hero-content {
-    max-width: 600px;
+    max-width: 560px;
     color: #1B4332;
+    position: relative;
+    z-index: 5;
 }
+
+.hero-seq-1 { animation: heroFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.hero-seq-2 { animation: heroFadeSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+.hero-seq-3 { animation: heroFadeSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+.hero-seq-4 { animation: heroFadeSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both; }
+.hero-seq-5 { animation: heroFadeSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both; }
 
 .hero-premium .hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(27, 67, 50, 0.08);
-    border: 1px solid rgba(27, 67, 50, 0.18);
+    background: rgba(27, 67, 50, 0.09);
+    border: 1px solid rgba(27, 67, 50, 0.2);
     color: #1B4332;
     padding: 7px 16px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.9px;
-    margin-bottom: 18px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
 }
 
 .hero-premium h1 {
-    font-size: clamp(2.1rem, 4.2vw, 3.55rem);
-    line-height: 1.1;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(2.35rem, 4.5vw, 3.85rem);
+    line-height: 1.07;
     font-weight: 800;
-    color: #143627;
+    color: #133324;
     margin: 0 0 16px;
     letter-spacing: -0.02em;
 }
@@ -4866,22 +4876,22 @@ html, body {
 }
 
 .hero-premium p {
-    font-size: clamp(1rem, 1.35vw, 1.16rem);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
     line-height: 1.65;
-    color: #415A4C;
+    color: #3B5547;
     margin: 0 0 26px;
-    max-width: 520px;
+    max-width: 500px;
 }
 
 .hero-premium .hero-buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    margin-bottom: 26px;
+    margin-bottom: 24px;
 }
 
 .btn-outline-forest {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.65);
     color: #1B4332;
     border: 2px solid #1B4332;
     border-radius: 12px;
@@ -4897,20 +4907,21 @@ html, body {
 .hero-premium .hero-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 18px;
+    gap: 10px 14px;
 }
 
 .hero-premium .hero-mini-badge {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     color: #1B4332;
-    background: rgba(255, 255, 255, 0.72);
-    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.82);
+    padding: 6px 13px;
     border-radius: 999px;
-    border: 1px solid rgba(27, 67, 50, 0.1);
+    border: 1px solid rgba(27, 67, 50, 0.12);
+    box-shadow: 0 2px 8px rgba(27, 67, 50, 0.05);
 }
 
 .hero-premium .hero-mini-badge .dot {
@@ -4942,57 +4953,93 @@ html, body {
     background: #1B4332;
 }
 
-/* Milk Bottle + Splash Composition */
+/* ==========================================================================
+   COMMERCIAL MILK BOTTLE + MULTI-LAYERED SVG SPLASH STAGE
+   ========================================================================== */
 .hero-visual {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 410px;
+    min-height: 540px;
 }
 
-.hero-glow-orb {
+/* Deep Forest Green Studio Aura so the white milk splash pops with high contrast */
+.hero-forest-aura {
+    position: absolute;
+    width: 540px;
+    height: 540px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 52%,
+        rgba(21, 56, 40, 0.92) 0%,
+        rgba(38, 92, 67, 0.78) 38%,
+        rgba(64, 130, 96, 0.26) 62%,
+        rgba(250, 245, 234, 0) 76%
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hero-rim-glow {
     position: absolute;
     width: 340px;
-    height: 340px;
+    height: 420px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(216,232,218,0.45) 55%, rgba(250,246,238,0) 75%);
+    background: radial-gradient(circle, rgba(255, 250, 235, 0.42) 0%, rgba(255, 255, 255, 0) 68%);
     pointer-events: none;
+    z-index: 1;
 }
 
 .milk-splash-stage {
     position: relative;
-    width: 390px;
+    width: 580px;
     max-width: 100%;
-    height: 400px;
+    height: 540px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.milk-splash-svg {
+.milk-splash-back-svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 3;
+    z-index: 2;
+    animation: splashRiseIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
 }
 
-.splash-crown-back {
-    transform-origin: 220px 330px;
-    animation: splashCrownPulse 4.6s ease-in-out infinite;
-    z-index: 1;
+.milk-splash-front-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+    animation: splashRiseIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both;
 }
 
-.splash-wave-front {
-    transform-origin: 220px 350px;
-    animation: splashWaveFlow 3.8s ease-in-out infinite;
+.splash-wing-left {
+    transform-origin: 180px 380px;
+    animation: wingCurlLeft 4.8s ease-in-out infinite;
+}
+
+.splash-wing-right {
+    transform-origin: 460px 380px;
+    animation: wingCurlRight 4.8s ease-in-out infinite;
+}
+
+.front-crest-ribbon {
+    transform-origin: 320px 460px;
+    animation: wavePulse 3.8s ease-in-out infinite;
 }
 
 .splash-droplets .drop {
-    animation: dropletFloat 3.6s ease-in-out infinite;
+    animation: dropletBurstFloat 3.8s ease-in-out infinite;
 }
+.splash-droplets .d1 { animation-delay: 0.1s; animation-duration: 3.6s; }
 .splash-droplets .d2 { animation-delay: 0.5s; animation-duration: 4.1s; }
 .splash-droplets .d3 { animation-delay: 0.9s; animation-duration: 3.4s; }
 .splash-droplets .d4 { animation-delay: 1.3s; animation-duration: 4.3s; }
@@ -5001,134 +5048,113 @@ html, body {
 .splash-droplets .d7 { animation-delay: 0.7s; animation-duration: 4.0s; }
 .splash-droplets .d8 { animation-delay: 1.5s; animation-duration: 3.5s; }
 
+.hero-bottle-shadow {
+    position: absolute;
+    bottom: 58px;
+    width: 200px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(10, 30, 20, 0.45) 0%, rgba(10, 30, 20, 0) 72%);
+    z-index: 2;
+    animation: shadowBreath 5.2s ease-in-out infinite;
+}
+
 .milk-bottle-float {
     position: relative;
-    z-index: 2;
-    animation: bottleFloat 4.8s ease-in-out infinite;
-    will-change: transform;
-}
-
-.hero-bottle-custom-img {
-    max-height: 310px;
-    width: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 18px 28px rgba(27, 67, 50, 0.18));
-}
-
-.thulirva-glass-bottle {
-    width: 146px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    filter: drop-shadow(0 20px 30px rgba(27, 67, 50, 0.18));
-}
-
-.bottle-cap {
-    width: 62px;
-    height: 22px;
-    background: linear-gradient(90deg, #1B4332 0%, #2D6A4F 50%, #1B4332 100%);
-    border-radius: 8px 8px 3px 3px;
-    border-bottom: 3px solid #D4A338;
-}
-
-.bottle-neck {
-    width: 54px;
-    height: 38px;
-    background: linear-gradient(90deg, rgba(255,255,255,0.85), #FAF6EE 45%, rgba(235,230,218,0.9));
-    border-left: 2px solid rgba(255,255,255,0.9);
-    border-right: 2px solid rgba(210,205,190,0.6);
-}
-
-.bottle-body {
-    position: relative;
-    width: 142px;
-    height: 215px;
-    border-radius: 42px 42px 24px 24px;
-    background: rgba(255, 255, 255, 0.6);
-    border: 2px solid rgba(255, 255, 255, 0.92);
-    overflow: hidden;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-top: -18px;
+    animation: bottleGlideIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both,
+               bottleCommercialFloat 5.2s ease-in-out 1.45s infinite;
+    will-change: transform;
 }
 
-.bottle-milk-fill {
-    position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 4px;
-    top: 22px;
-    border-radius: 34px 34px 20px 20px;
-    background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 70%, #EFE8D8 100%);
-}
-
-.bottle-glass-shine {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    width: 18px;
-    height: 175px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.08));
-    pointer-events: none;
-    z-index: 3;
-}
-
-.bottle-label {
-    position: relative;
-    z-index: 2;
-    width: 114px;
-    padding: 12px 8px;
-    background: linear-gradient(180deg, #FAF6EE 0%, #FFFFFF 100%);
-    border: 1.5px solid #2D6A4F;
-    border-radius: 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.1);
-}
-
-.bottle-brand-logo {
-    width: 44px;
-    height: 44px;
+.hero-bottle-photo {
+    height: 455px;
+    width: auto;
+    max-width: 100%;
     object-fit: contain;
-    margin-bottom: 4px;
+    filter: drop-shadow(0 22px 34px rgba(10, 30, 20, 0.38));
+    user-select: none;
+    pointer-events: none;
 }
 
-.bottle-label-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: #1B4332;
-    letter-spacing: 0.8px;
+.bottle-sheen-overlay {
+    position: absolute;
+    top: 12%;
+    left: 28%;
+    width: 24%;
+    height: 72%;
+    border-radius: 999px;
+    background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+    animation: bottleSheenSweep 6s ease-in-out infinite;
 }
 
-.bottle-label-sub {
-    font-size: 8.5px;
-    font-weight: 700;
-    color: #52796F;
-    letter-spacing: 0.5px;
-    margin-top: 2px;
+@keyframes heroBgFade {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
 }
 
-@keyframes bottleFloat {
-    0%, 100% { transform: translateY(0px) rotate(-1deg); }
-    50% { transform: translateY(-10px) rotate(1deg); }
+@keyframes heroFadeSlide {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes splashCrownPulse {
-    0%, 100% { transform: scaleY(1) scaleX(1); }
-    50% { transform: scaleY(1.06) scaleX(1.03); }
+@keyframes splashRiseIn {
+    from { opacity: 0; transform: translateY(28px) scale(0.92); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes splashWaveFlow {
+@keyframes bottleGlideIn {
+    from { opacity: 0; transform: translateY(34px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bottleCommercialFloat {
+    0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+    50% { transform: translateY(-11px) rotate(0.9deg); }
+}
+
+@keyframes shadowBreath {
+    0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.85; }
+    50% { transform: scaleX(0.88) scaleY(0.84); opacity: 0.55; }
+}
+
+@keyframes bottleSheenSweep {
+    0%, 100% { transform: translateX(-18px); opacity: 0.2; }
+    50% { transform: translateX(28px); opacity: 0.55; }
+}
+
+@keyframes wingCurlLeft {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(-3deg) scale(1.03); }
+}
+
+@keyframes wingCurlRight {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(3deg) scale(1.03); }
+}
+
+@keyframes wavePulse {
     0%, 100% { transform: translateY(0px) scaleX(1); }
-    50% { transform: translateY(-4px) scaleX(1.02); }
+    50% { transform: translateY(-4px) scaleX(1.025); }
 }
 
-@keyframes dropletFloat {
-    0%, 100% { transform: translateY(0px) scale(1); opacity: 0.92; }
-    50% { transform: translateY(-12px) scale(1.12); opacity: 1; }
+@keyframes dropletBurstFloat {
+    0%, 100% { transform: translateY(0px) scale(1); opacity: 0.9; }
+    50% { transform: translateY(-14px) scale(1.12); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-premium, .hero-seq-1, .hero-seq-2, .hero-seq-3, .hero-seq-4, .hero-seq-5,
+    .milk-splash-back-svg, .milk-splash-front-svg, .splash-wing-left, .splash-wing-right,
+    .front-crest-ribbon, .splash-droplets .drop, .hero-bottle-shadow,
+    .milk-bottle-float, .bottle-sheen-overlay {
+        animation: none !important;
+    }
 }
 
 /* ==========================================================================
@@ -5321,13 +5347,13 @@ html, body {
 
 @media (max-width: 900px) {
     .hero-premium {
-        padding: 28px 0 36px;
+        padding: 24px 0 32px;
         min-height: auto;
     }
     .hero-split {
         grid-template-columns: 1fr;
         text-align: center;
-        gap: 24px;
+        gap: 18px;
     }
     .hero-premium .hero-content {
         margin: 0 auto;
@@ -5341,14 +5367,22 @@ html, body {
         justify-content: center;
     }
     .hero-visual {
-        min-height: 290px;
+        min-height: 350px;
+    }
+    .hero-forest-aura {
+        width: 340px;
+        height: 340px;
     }
     .milk-splash-stage {
-        width: 300px;
+        width: 350px;
+        height: 350px;
+    }
+    .hero-bottle-photo {
         height: 300px;
     }
-    .thulirva-glass-bottle {
-        transform: scale(0.84);
+    .hero-bottle-shadow {
+        bottom: 36px;
+        width: 140px;
     }
 }
 
