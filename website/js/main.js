@@ -960,7 +960,10 @@ if (typeof io !== "undefined") {
         socket.on("announcement:deleted", () => loadActiveAnnouncements());
         socket.on("announcement:sync", () => loadActiveAnnouncements());
         socket.on("config:banner_updated", () => loadActiveAnnouncements());
-        socket.on("category:updated", () => loadDynamicHomepageCategories());
+        socket.on("category:updated", () => {
+            loadDynamicHomepageCategories();
+            loadProducts();
+        });
     } catch (_) {}
 }
 
