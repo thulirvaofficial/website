@@ -121,6 +121,12 @@
         panel.classList.toggle("active");
     }
 
+    window.openThulirvaAiChat = function () {
+        if (!document.getElementById("thulirvaAiPanel")) initAiWidget();
+        const panel = document.getElementById("thulirvaAiPanel");
+        if (panel) panel.classList.add("active");
+    };
+
     function appendMessage(role, text) {
         const msgBox = document.getElementById("aiChatMessages");
         if (!msgBox) return;
