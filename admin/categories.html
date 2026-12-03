@@ -202,6 +202,22 @@
                 </div>
             </div>
 
+            <!-- Market Fresh Vegetables (Friday & Sunday) Quick Control -->
+            <div class="panel-card" id="marketFreshControlCard" style="margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-left:4px solid var(--thulirva-forest, #173F2D);">
+                <div>
+                    <div style="font-size:15px; font-weight:700; color:var(--thulirva-forest-deep, #173F2D);">
+                        🥬 Market Fresh Vegetables (Friday &amp; Sunday Only)
+                    </div>
+                    <div id="marketFreshScheduleNote" style="font-size:12.5px; color:var(--thulirva-text-muted); margin-top:3px;">
+                        Checking schedule and category status...
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="marketFreshBadge" class="badge badge-neutral">Loading</span>
+                    <button type="button" id="marketFreshToggleBtn" class="btn btn-primary btn-sm" onclick="toggleMarketFreshCategory()">Toggle ON / OFF</button>
+                </div>
+            </div>
+
             <!-- Main Panel -->
             <div class="panel-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
@@ -395,7 +411,63 @@ async function loadCategories() {
 
     document.getElementById("totalCategoriesCount").textContent = categories.length;
     document.getElementById("activeCategoriesCount").textContent = categories.filter(c => c.is_active !== false).length;
+    updateMarketFreshControlCard();
     filterCategories();
+}
+
+function updateMarketFreshControlCard() {
+    const mf = categories.find(c => String(c.name || "").toLowerCase() === "market fresh" || c.slug === "market-fresh");
+    const badge = document.getElementById("marketFreshBadge");
+    const note = document.getElementById("marketFreshScheduleNote");
+    const btn = document.getElementById("marketFreshToggleBtn");
+    if (!mf) {
+        if (badge) badge.textContent = "Not Found";
+        if (note) note.textContent = "Add a category named 'Market Fresh' to manage Friday & Sunday vegetable visibility.";
+        if (btn) btn.style.display = "none";
+        return;
+    }
+    const adminOn = mf.is_active !== false;
+    const isMarketDay = mf.is_market_fresh_day === true;
+    const effectiveOn = adminOn && isMarketDay;
+
+    if (badge) {
+        badge.className = "badge " + (effectiveOn ? "badge-active" : "badge-danger");
+        badge.textContent = effectiveOn ? "ON (Visible Now)" : (adminOn && !isMarketDay ? "Auto-Hidden (Not Fri/Sun)" : "OFF (Hidden)");
+    }
+    if (note) {
+        note.textContent = isMarketDay
+            ? (adminOn ? "Today is a Market Day (Friday/Sunday) and Market Fresh is ON for Website & App." : "Today is a Market Day (Friday/Sunday). Turn ON when fresh vegetables are ready.")
+            : "Outside Friday & Sunday: automatically hidden from customers. Admin toggle: " + (adminOn ? "ON" : "OFF") + ".";
+    }
+    if (btn) {
+        btn.style.display = "inline-flex";
+        btn.textContent = adminOn ? "Turn OFF" : "Turn ON";
+        btn.className = adminOn ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
+    }
+}
+
+async function toggleMarketFreshCategory() {
+    const mf = categories.find(c => String(c.name || "").toLowerCase() === "market fresh" || c.slug === "market-fresh");
+    if (!mf) return;
+    await toggleCategoryActive(mf.id, mf.is_active === false);
+}
+
+async function toggleCategoryActive(id, nextActive) {
+    try {
+        const res = await apiFetch(`/categories/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({ is_active: Boolean(nextActive) })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            if (typeof showToast === "function") showToast(`Category ${nextActive ? "enabled" : "disabled"}!`);
+            await fetchCategories();
+        } else {
+            alert(data.message || "Failed to update category visibility");
+        }
+    } catch (e) {
+        alert(e.message || "Error updating category visibility");
+    }
 }
 
 function filterCategories() {
@@ -446,6 +518,7 @@ function renderCategoriesTable() {
             </td>
             <td style="text-align:right;">
                 <div style="display:flex; justify-content:flex-end; gap:6px;">
+                    <button class="btn ${isActive ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleCategoryActive(${c.id}, ${!isActive})">${isActive ? 'Turn OFF' : 'Turn ON'}</button>
                     <button class="btn btn-secondary btn-sm" onclick="openEditModal(${c.id})">✎ Edit</button>
                     <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id}, '${encodeURIComponent(c.name)}')">✕</button>
                 </div>
