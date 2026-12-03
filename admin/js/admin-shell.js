@@ -47,7 +47,9 @@ const NAV_GROUPS = [
             { key: "delivery-charges", label: "Delivery Charge Management", url: "delivery-charges.html", icon: "truck" },
             { key: "products", label: "Products Catalog", url: "products.html", icon: "package" },
             { key: "categories", label: "Categories", url: "categories.html", icon: "tags" },
-            { key: "customers", label: "Customer Directory", url: "customers.html", icon: "users" }
+            { key: "customers", label: "Customer Directory", url: "customers.html", icon: "users" },
+            { key: "rewards", label: "Rewards, Wallet & AI", url: "rewards.html", icon: "gift" },
+            { key: "market-fresh", label: "Market Fresh & Pickup", url: "market-fresh-pickup.html", icon: "shopping-bag" }
         ]
     },
     {

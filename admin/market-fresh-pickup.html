@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THULIRVA Admin — Market Fresh &amp; Prepaid Pickup Orders</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .mf-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:18px; }
+        .mf-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .mf-table th, .mf-table td { padding:10px 12px; border-bottom:1px solid #edf4e7; text-align:left; }
+        .mf-table th { font-size:11.5px; text-transform:uppercase; color:#627054; background:#faf6ea; }
+        .mf-pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+        .mf-pill-on { background:#e8f5e9; color:#1b5e20; }
+        .mf-pill-off { background:#ffebee; color:#b71c1c; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+
+        <div class="page-container">
+            <div class="page-header flex-between">
+                <div>
+                    <h1 class="page-title">Market Fresh &amp; Prepaid Pickup Management</h1>
+                    <p class="page-subtitle">Control Market Fresh category visibility, verify Pickup IDs, and manage prepaid pickup collections</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a href="products.html?category=Market%20Fresh" class="btn btn-outline">🥬 Manage Market Fresh Products</a>
+                    <button class="btn btn-primary" onclick="loadMarketFreshAdmin()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <!-- Category ON/OFF & Pickup ID Scanner -->
+            <div class="mf-grid">
+                <div class="card p-4">
+                    <h3 style="margin-bottom:8px;">Market Fresh Category Visibility</h3>
+                    <p style="font-size:12.5px; color:#627054; margin-bottom:12px;">Controls visibility on both the Website and Android App via backend API.</p>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                        <span id="mfStatusPill" class="mf-pill mf-pill-on">Loading...</span>
+                        <button id="mfToggleBtn" class="btn btn-primary" onclick="toggleMarketFresh()">Toggle ON / OFF</button>
+                    </div>
+                </div>
+
+                <div class="card p-4">
+                    <h3 style="margin-bottom:8px;">Verify &amp; Collect Pickup ID</h3>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="pickupVerifyInput" placeholder="Enter Pickup ID (e.g. PKP-...)" style="flex:1; padding:9px 12px; border:1px solid #c8dbbf; border-radius:8px;">
+                        <button class="btn btn-primary" onclick="verifyPickupCode()">Verify</button>
+                    </div>
+                    <div id="pickupVerifyResult" style="margin-top:10px; font-size:12.5px;"></div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card p-4" style="margin-bottom:16px;">
+                <div class="mf-grid" style="margin-bottom:0;">
+                    <div><label style="font-size:11.5px; font-weight:700;">Status Filter</label><select id="fltStatus" onchange="loadPickupOrders()" style="width:100%; padding:8px; border:1px solid #c8dbbf; border-radius:8px;"><option value="all">All Pickup Orders</option><option value="pending_pickup">Pending Pickup</option><option value="collected">Collected</option><option value="cancelled">Cancelled</option></select></div>
+                    <div><label style="font-size:11.5px; font-weight:700;">Date</label><input type="date" id="fltDate" onchange="loadPickupOrders()" style="width:100%; padding:8px; border:1px solid #c8dbbf; border-radius:8px;"></div>
+                    <div><label style="font-size:11.5px; font-weight:700;">Customer</label><input type="text" id="fltCust" oninput="loadPickupOrders()" placeholder="Name, phone or email" style="width:100%; padding:8px; border:1px solid #c8dbbf; border-radius:8px;"></div>
+                    <div><label style="font-size:11.5px; font-weight:700;">Pickup ID / Order #</label><input type="text" id="fltPickupId" oninput="loadPickupOrders()" placeholder="PKP-... or ORD-..." style="width:100%; padding:8px; border:1px solid #c8dbbf; border-radius:8px;"></div>
+                </div>
+            </div>
+
+            <!-- Pickup Orders Table -->
+            <div class="card p-4">
+                <h3 style="margin-bottom:10px;">Prepaid &amp; Store Pickup Orders</h3>
+                <div style="overflow-x:auto;">
+                    <table class="mf-table" id="pickupOrdersTable">
+                        <thead>
+                            <tr><th>Order #</th><th>Pickup ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Pickup Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js"></script>
+<script>
+let mfActive = true;
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.initAdminShell === "function") window.initAdminShell({ activePage: "market-fresh" });
+    loadMarketFreshAdmin();
+});
+
+function adminHeaders() {
+    const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("admin_token") || localStorage.getItem("thulirva_token") || "";
+    return { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+}
+
+async function loadMarketFreshAdmin() {
+    await Promise.all([loadMfStatus(), loadPickupOrders()]);
+}
+
+async function loadMfStatus() {
+    const res = await fetch("/api/pickup/market-fresh/status");
+    const d = await res.json();
+    mfActive = Boolean(d.is_active);
+    const pill = document.getElementById("mfStatusPill");
+    const btn = document.getElementById("mfToggleBtn");
+    pill.textContent = mfActive ? "ACTIVE (Visible on Web & App)" : "DISABLED (Hidden on Web & App)";
+    pill.className = "mf-pill " + (mfActive ? "mf-pill-on" : "mf-pill-off");
+    btn.textContent = mfActive ? "Turn OFF Market Fresh" : "Turn ON Market Fresh";
+}
+
+async function toggleMarketFresh() {
+    const res = await fetch("/api/pickup/market-fresh/toggle", {
+        method: "PUT", headers: adminHeaders(),
+        body: JSON.stringify({ is_active: !mfActive })
+    });
+    const d = await res.json();
+    if (d.success) loadMfStatus();
+    else alert(d.message || "Toggle failed");
+}
+
+async function loadPickupOrders() {
+    const qs = new URLSearchParams({
+        status: document.getElementById("fltStatus").value,
+        date: document.getElementById("fltDate").value,
+        customer: document.getElementById("fltCust").value,
+        pickup_id: document.getElementById("fltPickupId").value
+    });
+    const res = await fetch("/api/pickup/orders?" + qs.toString(), { headers: adminHeaders() });
+    const d = await res.json();
+    const tbody = document.querySelector("#pickupOrdersTable tbody");
+    const list = d.orders || [];
+    tbody.innerHTML = list.map(o => {
+        const itemsText = (o.items || []).map(i => `${i.name || i.product_name} × ${i.quantity}`).join(", ");
+        const paid = String(o.payment_status || "").toLowerCase() === "verified";
+        const collected = String(o.order_status || "").toLowerCase() === "collected";
+        return `
+            <tr>
+                <td><strong>${o.order_number || o.id}</strong></td>
+                <td><code>${o.pickup_id || "Pending Payment"}</code></td>
+                <td>${o.customer_name || ""}<br><small>${o.customer_phone || ""}</small></td>
+                <td>${itemsText || "-"}</td>
+                <td>₹${Number(o.total || o.total_amount || 0).toFixed(2)}</td>
+                <td>${o.payment_status || "Pending"}</td>
+                <td><strong>${o.order_status || "pending"}</strong></td>
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${!paid ? `<button class="btn btn-outline btn-sm" onclick="verifyOrderPay(${o.id})">Verify Payment</button>` : ""}
+                    ${paid && !collected && o.order_status !== "cancelled" ? `<button class="btn btn-primary btn-sm" onclick="collectOrder('${o.pickup_id || o.id}')">Mark Collected</button>` : ""}
+                </td>
+            </tr>
+        `;
+    }).join("") || "<tr><td colspan='8'>No pickup orders match filters.</td></tr>";
+}
+
+async function verifyOrderPay(orderId) {
+    const res = await fetch(`/api/orders/${orderId}/verify-payment`, { method: "PUT", headers: adminHeaders(), body: JSON.stringify({}) });
+    const d = await res.json();
+    alert(d.success ? `Payment verified! Pickup ID: ${d.order?.pickup_id || "Generated"}` : d.message);
+    loadPickupOrders();
+}
+
+async function verifyPickupCode() {
+    const code = document.getElementById("pickupVerifyInput").value.trim();
+    if (!code) return;
+    const res = await fetch(`/api/pickup/verify/${encodeURIComponent(code)}`, { headers: adminHeaders() });
+    const d = await res.json();
+    const box = document.getElementById("pickupVerifyResult");
+    if (!d.success) { box.innerHTML = `<span style="color:#b71c1c;">${d.message}</span>`; return; }
+    const o = d.order;
+    box.innerHTML = `
+        <div style="background:#faf6ea; border:1px solid #d8bc7a; border-radius:8px; padding:10px;">
+            <strong>${o.order_number || o.id}</strong> • <code>${o.pickup_id || "-"}</code><br>
+            Customer: ${o.customer_name} (${o.customer_phone}) • Total: ₹${o.total}<br>
+            Payment: <strong>${o.payment_status}</strong> • Status: <strong>${o.order_status}</strong><br>
+            ${d.can_collect ? `<button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="collectOrder('${o.pickup_id}')">Confirm &amp; Mark Collected</button>` : `<span style="color:#b71c1c;">Not eligible for collection</span>`}
+        </div>
+    `;
+}
+
+async function collectOrder(key) {
+    const res = await fetch("/api/pickup/collect", {
+        method: "POST", headers: adminHeaders(),
+        body: JSON.stringify({ pickup_id: key })
+    });
+    const d = await res.json();
+    alert(d.success ? "Order marked as Collected!" : d.message);
+    loadPickupOrders();
+    if (document.getElementById("pickupVerifyInput").value.trim()) verifyPickupCode();
+}
+</script>
+</body>
+</html>
+

@@ -942,6 +942,13 @@ document.addEventListener("DOMContentLoaded", () => {
     initOffersDrawer();
     loadActiveAnnouncements();
     loadDynamicHomepageCategories();
+    if (!document.getElementById("thulirvaAiScript")) {
+        const s = document.createElement("script");
+        s.id = "thulirvaAiScript";
+        const isPages = window.location.pathname.includes("/pages/");
+        s.src = (isPages ? "../js/ai-assistant.js?v=20261203" : "js/ai-assistant.js?v=20261203");
+        document.body.appendChild(s);
+    }
 });
 
 // Real-time synchronization

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THULIRVA Admin — Rewards, Loyalty, Wallet &amp; AI</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .rw-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+        .rw-tab { padding:9px 16px; border-radius:999px; border:1px solid #d5e2d0; background:#fff; color:#173f2d; font-weight:700; font-size:13px; cursor:pointer; }
+        .rw-tab.active { background:#173f2d; color:#f4de93; border-color:#173f2d; }
+        .rw-panel { display:none; }
+        .rw-panel.active { display:block; }
+        .rw-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; }
+        .rw-field label { display:block; font-size:12px; font-weight:700; color:#3d4f32; margin-bottom:5px; }
+        .rw-field input, .rw-field select, .rw-field textarea { width:100%; padding:9px 12px; border:1px solid #c8dbbf; border-radius:8px; font-size:13px; background:#fff; }
+        .rw-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .rw-table th, .rw-table td { padding:10px 12px; border-bottom:1px solid #edf4e7; text-align:left; }
+        .rw-table th { font-size:11.5px; text-transform:uppercase; color:#627054; background:#faf6ea; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+
+        <div class="page-container">
+            <div class="page-header flex-between">
+                <div>
+                    <h1 class="page-title">Rewards, Loyalty, Wallet &amp; AI Control Center</h1>
+                    <p class="page-subtitle">Configure Loyalty Points, Cashback, Bottle Deposit Rewards, Wallet Adjustments, Customer 360 &amp; Bilingual AI Support</p>
+                </div>
+                <button class="btn btn-outline" onclick="loadAllAdminRewards()">🔄 Refresh All</button>
+            </div>
+
+            <div class="rw-tabs">
+                <button class="rw-tab active" onclick="showRwTab('loyalty', this)">A. Loyalty Management</button>
+                <button class="rw-tab" onclick="showRwTab('cashback', this)">B. Cashback Management</button>
+                <button class="rw-tab" onclick="showRwTab('deposit', this)">C. Deposit Rewards</button>
+                <button class="rw-tab" onclick="showRwTab('wallet', this)">D. Wallet &amp; Audit</button>
+                <button class="rw-tab" onclick="showRwTab('ai', this)">E. AI Assistant</button>
+                <button class="rw-tab" onclick="showRwTab('customer', this)">F. Customer 360</button>
+            </div>
+
+            <!-- A. LOYALTY MANAGEMENT -->
+            <div id="panel-loyalty" class="rw-panel active card p-4">
+                <h2 style="margin-bottom:12px;">A. Loyalty Points Configuration (Default: Disabled / 0 Points)</h2>
+                <div class="rw-grid">
+                    <div class="rw-field"><label>Enable Loyalty System</label><select id="loyEnabled"><option value="false">Disabled (0 pts awarded)</option><option value="true">Enabled</option></select></div>
+                    <div class="rw-field"><label>Earn Rate (Points)</label><input type="number" id="loyRatePts" min="0" step="1"></div>
+                    <div class="rw-field"><label>Per Purchase Amount (₹)</label><input type="number" id="loyPerAmt" min="1" step="1"></div>
+                    <div class="rw-field"><label>Min Order Amount (₹)</label><input type="number" id="loyMinOrder" min="0" step="1"></div>
+                    <div class="rw-field"><label>Max Points Per Order (0 = Unlimited)</label><input type="number" id="loyMaxOrder" min="0" step="1"></div>
+                    <div class="rw-field"><label>Points Expiry (Days)</label><input type="number" id="loyExpiry" min="0" step="1"></div>
+                    <div class="rw-field"><label>Min Redemption Points</label><input type="number" id="loyMinRedeem" min="0" step="1"></div>
+                    <div class="rw-field"><label>Redemption Value (₹ per Point)</label><input type="number" id="loyValPerPt" min="0.01" step="0.05"></div>
+                    <div class="rw-field"><label>Max Redemption Per Order (Pts, 0 = Unlimited)</label><input type="number" id="loyMaxRedeem" min="0" step="1"></div>
+                    <div class="rw-field"><label>Audit Reason</label><input type="text" id="loyReason" placeholder="Reason for config change"></div>
+                </div>
+                <div style="margin-top:16px;"><button class="btn btn-primary" onclick="saveLoyaltyCfg()">Save Loyalty Configuration</button></div>
+            </div>
+
+            <!-- B. CASHBACK MANAGEMENT -->
+            <div id="panel-cashback" class="rw-panel card p-4">
+                <h2 style="margin-bottom:12px;">B. Cashback / Cash Step Rewards Configuration</h2>
+                <div class="rw-grid">
+                    <div class="rw-field"><label>Enable Cashback</label><select id="cbEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></div>
+                    <div class="rw-field"><label>Mode</label><select id="cbMode"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed Amount (₹)</option></select></div>
+                    <div class="rw-field"><label>Cashback Percentage (%)</label><input type="number" id="cbPct" min="0" max="100" step="0.5"></div>
+                    <div class="rw-field"><label>Fixed Cashback (₹)</label><input type="number" id="cbFixed" min="0" step="1"></div>
+                    <div class="rw-field"><label>Min Purchase Amount (₹)</label><input type="number" id="cbMinPurchase" min="0" step="1"></div>
+                    <div class="rw-field"><label>Max Cashback Cap (₹, 0 = Unlimited)</label><input type="number" id="cbMaxCap" min="0" step="1"></div>
+                    <div class="rw-field"><label>Cashback Expiry (Days)</label><input type="number" id="cbExpiry" min="0" step="1"></div>
+                    <div class="rw-field"><label>Activation Rule</label><select id="cbRule"><option value="on_payment">On Payment Verification</option><option value="on_delivery">On Order Delivery</option></select></div>
+                    <div class="rw-field"><label>Eligible Product IDs (comma-separated, empty = all)</label><input type="text" id="cbProdIds" placeholder="e.g. 1,2,5"></div>
+                    <div class="rw-field"><label>Audit Reason</label><input type="text" id="cbReason" placeholder="Reason for cashback update"></div>
+                </div>
+                <div style="margin-top:16px;"><button class="btn btn-primary" onclick="saveCashbackCfg()">Save Cashback Configuration</button></div>
+            </div>
+
+            <!-- C. DEPOSIT REWARDS -->
+            <div id="panel-deposit" class="rw-panel card p-4">
+                <h2 style="margin-bottom:12px;">C. Bottle / Milk Can Deposit Reward Management</h2>
+                <div class="rw-grid">
+                    <div class="rw-field"><label>Enable Deposit Rewards</label><select id="depEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></div>
+                    <div class="rw-field"><label>Default Reward Amount (₹)</label><input type="number" id="depDefault" min="0" step="1"></div>
+                    <div class="rw-field"><label>1L Glass Bottle Reward (₹)</label><input type="number" id="dep1L" min="0" step="1"></div>
+                    <div class="rw-field"><label>500ml Glass Bottle Reward (₹)</label><input type="number" id="dep500" min="0" step="1"></div>
+                    <div class="rw-field"><label>Milk Can Reward (₹)</label><input type="number" id="depCan" min="0" step="1"></div>
+                    <div class="rw-field"><label>Claim Condition</label><select id="depCond"><option value="on_payment">On Payment</option><option value="on_delivery">On Delivery</option><option value="immediate">Immediate</option></select></div>
+                </div>
+                <div style="margin-top:14px; margin-bottom:22px;"><button class="btn btn-primary" onclick="saveDepositCfg()">Save Deposit Configuration</button></div>
+
+                <hr style="border:none; border-top:1px solid #edf4e7; margin:18px 0;">
+                <h3 style="margin-bottom:10px;">Record Customer Container Deposit</h3>
+                <div class="rw-grid">
+                    <div class="rw-field"><label>Customer User ID</label><input type="number" id="newDepUserId" placeholder="e.g. 1"></div>
+                    <div class="rw-field"><label>Container Type</label><select id="newDepType"><option value="glass_bottle_1l">1L Glass Bottle</option><option value="glass_bottle_500ml">500ml Glass Bottle</option><option value="milk_can">Milk Can</option></select></div>
+                    <div class="rw-field"><label>Deposit Paid (₹)</label><input type="number" id="newDepPaid" value="100"></div>
+                    <div class="rw-field"><label>Eligible Wallet Reward (₹)</label><input type="number" id="newDepReward" value="100"></div>
+                    <div class="rw-field"><label>Notes</label><input type="text" id="newDepNotes" placeholder="e.g. 1L bottle deposit"></div>
+                </div>
+                <div style="margin-top:12px; margin-bottom:20px;"><button class="btn btn-primary" onclick="createAdminDeposit()">Record Eligible Deposit</button></div>
+
+                <h3 style="margin-bottom:8px;">Recent Deposit Records</h3>
+                <div style="overflow-x:auto;"><table class="rw-table" id="depositsTable"><thead><tr><th>ID</th><th>User</th><th>Ref</th><th>Container</th><th>Paid</th><th>Reward</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <!-- D. WALLET & AUDIT -->
+            <div id="panel-wallet" class="rw-panel card p-4">
+                <h2 style="margin-bottom:12px;">D. Manual Wallet Credit / Debit (Audited)</h2>
+                <div class="rw-grid">
+                    <div class="rw-field"><label>Customer User ID</label><input type="number" id="walUserId" placeholder="User ID"></div>
+                    <div class="rw-field"><label>Operation</label><select id="walType"><option value="credit">Credit (+)</option><option value="debit">Debit (-)</option></select></div>
+                    <div class="rw-field"><label>Amount (₹)</label><input type="number" id="walAmt" min="1" step="0.01"></div>
+                    <div class="rw-field"><label>Mandatory Audit Reason</label><input type="text" id="walReason" placeholder="e.g. Goodwill credit / damaged bottle"></div>
+                </div>
+                <div style="margin-top:12px; margin-bottom:20px;"><button class="btn btn-primary" onclick="adjustCustomerWallet()">Execute Wallet Adjustment</button></div>
+
+                <h3 style="margin-bottom:8px;">Admin Financial &amp; Configuration Audit Logs</h3>
+                <div style="overflow-x:auto;"><table class="rw-table" id="auditLogsTable"><thead><tr><th>Time</th><th>Admin</th><th>Module</th><th>Action</th><th>Target User</th><th>Reason</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <!-- E. AI ASSISTANT MANAGEMENT -->
+            <div id="panel-ai" class="rw-panel card p-4">
+                <h2 style="margin-bottom:12px;">E. Bilingual AI Support Assistant Configuration</h2>
+                <div class="rw-grid">
+                    <div class="rw-field"><label>Enable AI Support</label><select id="aiEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+                    <div class="rw-field"><label>Human Support Phone</label><input type="text" id="aiPhone"></div>
+                    <div class="rw-field"><label>Human Support Email</label><input type="email" id="aiEmail"></div>
+                    <div class="rw-field"><label>Welcome Message (English)</label><input type="text" id="aiWelcomeEn"></div>
+                    <div class="rw-field"><label>Welcome Message (Tamil)</label><input type="text" id="aiWelcomeTa"></div>
+                    <div class="rw-field"><label>Custom Support Policy Note</label><input type="text" id="aiKnowledge"></div>
+                </div>
+                <div style="margin-top:12px; margin-bottom:20px;"><button class="btn btn-primary" onclick="saveAiCfg()">Save AI Assistant Settings</button></div>
+
+                <h3 style="margin-bottom:8px;">Recent AI Conversations</h3>
+                <div style="overflow-x:auto;"><table class="rw-table" id="aiConvsTable"><thead><tr><th>Session</th><th>User ID</th><th>Lang</th><th>Messages</th><th>Escalated</th><th>Ticket</th><th>Updated</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <!-- F. CUSTOMER 360 -->
+            <div id="panel-customer" class="rw-panel card p-4">
+                <h2 style="margin-bottom:12px;">F. Customer 360° Unified Account Inspector</h2>
+                <div style="display:flex; gap:10px; max-width:420px; margin-bottom:16px;">
+                    <input type="number" id="custSearchId" placeholder="Enter Customer User ID (e.g. 1)" style="flex:1; padding:9px 12px; border:1px solid #c8dbbf; border-radius:8px;">
+                    <button class="btn btn-primary" onclick="lookupCustomer360()">Inspect Customer</button>
+                </div>
+                <div id="customer360Result"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.initAdminShell === "function") {
+        window.initAdminShell({ activePage: "rewards" });
+    }
+    loadAllAdminRewards();
+});
+
+function showRwTab(name, btn) {
+    document.querySelectorAll(".rw-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".rw-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + name).classList.add("active");
+}
+
+function adminHeaders() {
+    const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("admin_token") || localStorage.getItem("thulirva_token") || "";
+    return { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+}
+
+async function loadAllAdminRewards() {
+    try {
+        const [cfgRes, depRes, audRes, aiCfgRes, aiConvRes] = await Promise.all([
+            fetch("/api/admin/rewards/configs", { headers: adminHeaders() }),
+            fetch("/api/admin/rewards/deposits", { headers: adminHeaders() }),
+            fetch("/api/admin/rewards/audit-logs", { headers: adminHeaders() }),
+            fetch("/api/admin/ai/config", { headers: adminHeaders() }),
+            fetch("/api/admin/ai/conversations", { headers: adminHeaders() })
+        ]);
+        if (cfgRes.ok) {
+            const d = await cfgRes.json();
+            const l = d.loyalty || {};
+            document.getElementById("loyEnabled").value = String(Boolean(l.is_enabled));
+            document.getElementById("loyRatePts").value = l.earn_rate_points ?? 0;
+            document.getElementById("loyPerAmt").value = l.earn_per_amount ?? 100;
+            document.getElementById("loyMinOrder").value = l.min_order_amount ?? 0;
+            document.getElementById("loyMaxOrder").value = l.max_points_per_order ?? 0;
+            document.getElementById("loyExpiry").value = l.points_expiry_days ?? 365;
+            document.getElementById("loyMinRedeem").value = l.min_redemption_points ?? 0;
+            document.getElementById("loyValPerPt").value = l.redemption_value_per_point ?? 1;
+            document.getElementById("loyMaxRedeem").value = l.max_redemption_per_order ?? 0;
+
+            const c = d.cashback || {};
+            document.getElementById("cbEnabled").value = String(Boolean(c.is_enabled));
+            document.getElementById("cbMode").value = c.mode || "percentage";
+            document.getElementById("cbPct").value = c.cashback_percentage ?? 0;
+            document.getElementById("cbFixed").value = c.fixed_cashback_amount ?? 0;
+            document.getElementById("cbMinPurchase").value = c.min_purchase_amount ?? 0;
+            document.getElementById("cbMaxCap").value = c.max_cashback_amount ?? 0;
+            document.getElementById("cbExpiry").value = c.expiry_days ?? 90;
+            document.getElementById("cbRule").value = c.activation_rule || "on_payment";
+            document.getElementById("cbProdIds").value = (c.eligible_product_ids || []).join(",");
+
+            const dep = d.deposit || {};
+            document.getElementById("depEnabled").value = String(Boolean(dep.is_enabled));
+            document.getElementById("depDefault").value = dep.default_reward_amount ?? 0;
+            document.getElementById("dep1L").value = dep.container_rules?.glass_bottle_1l ?? 100;
+            document.getElementById("dep500").value = dep.container_rules?.glass_bottle_500ml ?? 50;
+            document.getElementById("depCan").value = dep.container_rules?.milk_can ?? 200;
+            document.getElementById("depCond").value = dep.claim_condition || "on_payment";
+        }
+        if (depRes.ok) {
+            const dd = await depRes.json();
+            const tbody = document.querySelector("#depositsTable tbody");
+            tbody.innerHTML = (dd.records || []).map(r => `
+                <tr>
+                    <td>${r.id}</td><td>${r.user_id}</td><td><code>${r.reference_code}</code></td>
+                    <td>${r.container_type}</td><td>₹${r.deposit_amount_paid}</td><td>₹${r.eligible_reward_amount}</td>
+                    <td><strong>${r.status}</strong></td>
+                    <td>${r.status !== "claimed" ? `<button class="btn btn-outline btn-sm" onclick="markDepositEligible(${r.id})">Mark Eligible</button>` : "Claimed"}</td>
+                </tr>
+            `).join("") || "<tr><td colspan='8'>No deposit records yet.</td></tr>";
+        }
+        if (audRes.ok) {
+            const ad = await audRes.json();
+            const tbody = document.querySelector("#auditLogsTable tbody");
+            tbody.innerHTML = (ad.logs || []).slice(0, 40).map(l => `
+                <tr><td>${new Date(l.created_at).toLocaleString("en-IN")}</td><td>${l.admin_email}</td><td>${l.module}</td><td>${l.action}</td><td>${l.target_user_id || "-"}</td><td>${l.reason}</td></tr>
+            `).join("") || "<tr><td colspan='6'>No audit logs yet.</td></tr>";
+        }
+        if (aiCfgRes.ok) {
+            const ac = (await aiCfgRes.json()).config || {};
+            document.getElementById("aiEnabled").value = String(Boolean(ac.is_enabled));
+            document.getElementById("aiPhone").value = ac.human_escalation_phone || "";
+            document.getElementById("aiEmail").value = ac.human_escalation_email || "";
+            document.getElementById("aiWelcomeEn").value = ac.welcome_message_en || "";
+            document.getElementById("aiWelcomeTa").value = ac.welcome_message_ta || "";
+            document.getElementById("aiKnowledge").value = ac.custom_knowledge || "";
+        }
+        if (aiConvRes.ok) {
+            const acv = await aiConvRes.json();
+            const tbody = document.querySelector("#aiConvsTable tbody");
+            tbody.innerHTML = (acv.conversations || []).map(c => `
+                <tr><td><code>${c.session_id}</code></td><td>${c.user_id || "Guest"}</td><td>${c.language}</td><td>${c.message_count}</td><td>${c.escalated_to_human ? "Yes" : "No"}</td><td>${c.ticket_id || "-"}</td><td>${new Date(c.updated_at).toLocaleString("en-IN")}</td></tr>
+            `).join("") || "<tr><td colspan='7'>No AI conversations yet.</td></tr>";
+        }
+    } catch (e) { console.error(e); }
+}
+
+async function saveLoyaltyCfg() {
+    const res = await fetch("/api/admin/rewards/loyalty/config", {
+        method: "PUT", headers: adminHeaders(),
+        body: JSON.stringify({
+            is_enabled: document.getElementById("loyEnabled").value === "true",
+            earn_rate_points: Number(document.getElementById("loyRatePts").value),
+            earn_per_amount: Number(document.getElementById("loyPerAmt").value),
+            min_order_amount: Number(document.getElementById("loyMinOrder").value),
+            max_points_per_order: Number(document.getElementById("loyMaxOrder").value),
+            points_expiry_days: Number(document.getElementById("loyExpiry").value),
+            min_redemption_points: Number(document.getElementById("loyMinRedeem").value),
+            redemption_value_per_point: Number(document.getElementById("loyValPerPt").value),
+            max_redemption_per_order: Number(document.getElementById("loyMaxRedeem").value),
+            reason: document.getElementById("loyReason").value || "Updated loyalty config"
+        })
+    });
+    const d = await res.json();
+    alert(d.success ? "Loyalty configuration saved!" : d.message);
+    loadAllAdminRewards();
+}
+
+async function saveCashbackCfg() {
+    const rawIds = document.getElementById("cbProdIds").value.split(",").map(s => s.trim()).filter(Boolean);
+    const res = await fetch("/api/admin/rewards/cashback/config", {
+        method: "PUT", headers: adminHeaders(),
+        body: JSON.stringify({
+            is_enabled: document.getElementById("cbEnabled").value === "true",
+            mode: document.getElementById("cbMode").value,
+            cashback_percentage: Number(document.getElementById("cbPct").value),
+            fixed_cashback_amount: Number(document.getElementById("cbFixed").value),
+            min_purchase_amount: Number(document.getElementById("cbMinPurchase").value),
+            max_cashback_amount: Number(document.getElementById("cbMaxCap").value),
+            expiry_days: Number(document.getElementById("cbExpiry").value),
+            activation_rule: document.getElementById("cbRule").value,
+            eligible_product_ids: rawIds,
+            reason: document.getElementById("cbReason").value || "Updated cashback config"
+        })
+    });
+    const d = await res.json();
+    alert(d.success ? "Cashback configuration saved!" : d.message);
+    loadAllAdminRewards();
+}
+
+async function saveDepositCfg() {
+    const res = await fetch("/api/admin/rewards/deposit/config", {
+        method: "PUT", headers: adminHeaders(),
+        body: JSON.stringify({
+            is_enabled: document.getElementById("depEnabled").value === "true",
+            default_reward_amount: Number(document.getElementById("depDefault").value),
+            container_rules: {
+                glass_bottle_1l: Number(document.getElementById("dep1L").value),
+                glass_bottle_500ml: Number(document.getElementById("dep500").value),
+                milk_can: Number(document.getElementById("depCan").value)
+            },
+            claim_condition: document.getElementById("depCond").value
+        })
+    });
+    const d = await res.json();
+    alert(d.success ? "Deposit configuration saved!" : d.message);
+    loadAllAdminRewards();
+}
+
+async function createAdminDeposit() {
+    const res = await fetch("/api/admin/rewards/deposits/record", {
+        method: "POST", headers: adminHeaders(),
+        body: JSON.stringify({
+            user_id: Number(document.getElementById("newDepUserId").value),
+            container_type: document.getElementById("newDepType").value,
+            deposit_amount_paid: Number(document.getElementById("newDepPaid").value),
+            eligible_reward_amount: Number(document.getElementById("newDepReward").value),
+            status: "eligible",
+            notes: document.getElementById("newDepNotes").value
+        })
+    });
+    const d = await res.json();
+    alert(d.success ? "Deposit recorded!" : d.message);
+    loadAllAdminRewards();
+}
+
+async function markDepositEligible(id) {
+    await fetch(`/api/admin/rewards/deposits/${id}/adjust`, {
+        method: "POST", headers: adminHeaders(),
+        body: JSON.stringify({ status: "eligible", notes: "Marked eligible by admin" })
+    });
+    loadAllAdminRewards();
+}
+
+async function adjustCustomerWallet() {
+    const res = await fetch("/api/admin/rewards/wallet/adjust", {
+        method: "POST", headers: adminHeaders(),
+        body: JSON.stringify({
+            user_id: Number(document.getElementById("walUserId").value),
+            type: document.getElementById("walType").value,
+            amount: Number(document.getElementById("walAmt").value),
+            reason: document.getElementById("walReason").value
+        })
+    });
+    const d = await res.json();
+    alert(d.success ? `Wallet updated! New balance: ₹${d.account.available_balance}` : d.message);
+    loadAllAdminRewards();
+}
+
+async function saveAiCfg() {
+    const res = await fetch("/api/admin/ai/config", {
+        method: "PUT", headers: adminHeaders(),
+        body: JSON.stringify({
+            is_enabled: document.getElementById("aiEnabled").value === "true",
+            human_escalation_phone: document.getElementById("aiPhone").value,
+            human_escalation_email: document.getElementById("aiEmail").value,
+            welcome_message_en: document.getElementById("aiWelcomeEn").value,
+            welcome_message_ta: document.getElementById("aiWelcomeTa").value,
+            custom_knowledge: document.getElementById("aiKnowledge").value
+        })
+    });
+    const d = await res.json();
+    alert(d.success ? "AI Assistant configuration saved!" : d.message);
+    loadAllAdminRewards();
+}
+
+async function lookupCustomer360() {
+    const id = document.getElementById("custSearchId").value;
+    if (!id) return;
+    const res = await fetch(`/api/admin/rewards/customers/${id}`, { headers: adminHeaders() });
+    const d = await res.json();
+    const box = document.getElementById("customer360Result");
+    if (!d.success) { box.innerHTML = `<p style="color:#b42318;">${d.message}</p>`; return; }
+    box.innerHTML = `
+        <div class="rw-grid">
+            <div class="card p-3"><strong>Profile</strong><br>${d.profile?.name || "Unknown"}<br>${d.profile?.email || ""}<br>${d.profile?.phone || ""}</div>
+            <div class="card p-3"><strong>Wallet</strong><br>Balance: ₹${d.wallet?.available_balance || 0}<br>Credits: ₹${d.wallet?.total_credits || 0}</div>
+            <div class="card p-3"><strong>Loyalty Points</strong><br>Available: ${d.loyalty?.available_points || 0} pts<br>Redeemed: ${d.loyalty?.total_redeemed || 0}</div>
+            <div class="card p-3"><strong>Cashback &amp; Deposits</strong><br>Cashback: ₹${d.cashback?.available_cashback || 0}<br>Deposit Rewards: ₹${d.deposits?.eligible_rewards || 0}</div>
+        </div>
+        <p style="margin-top:12px; font-size:13px;">Orders: ${(d.orders || []).length} &bull; Subscriptions: ${(d.subscriptions || []).length}</p>
+    `;
+}
+</script>
+</body>
+</html>
+

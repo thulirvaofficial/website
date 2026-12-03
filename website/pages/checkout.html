@@ -407,6 +407,20 @@
                     <div id="checkoutOffersPills" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;"></div>
                 </div>
 
+                <!-- THULIRVA Wallet & Loyalty Points -->
+                <div style="margin-bottom:14px; background:#FAF6EA; border:1px solid #D8BC7A; border-radius:12px; padding:12px;">
+                    <div style="font-size:12.5px; font-weight:700; color:#173F2D; margin-bottom:8px;">🪙 Wallet &amp; Loyalty Points</div>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#1E2A18; cursor:pointer; margin-bottom:8px;">
+                        <input type="checkbox" id="useWalletCheckbox" onchange="toggleCheckoutWallet()">
+                        <span>Use Wallet Balance (Available: <strong id="checkoutAvailWallet">₹0.00</strong>)</span>
+                    </label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="number" id="checkoutLoyaltyInput" min="0" placeholder="Redeem pts (Avail: 0)" style="flex:1; padding:7px 10px; border:1.5px solid #C8DBBF; border-radius:6px; font-size:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="applyCheckoutLoyalty()" style="padding:7px 12px; font-size:11.5px; font-weight:700; white-space:nowrap;">Redeem</button>
+                    </div>
+                    <div id="checkoutRewardsMsg" style="font-size:11px; margin-top:5px; color:#2E7D32; display:none;"></div>
+                </div>
+
                 <div class="checkout-totals">
                     <div class="summary-row">
                         <span>Subtotal</span>
@@ -415,6 +429,14 @@
                     <div class="summary-row" id="checkoutDiscountRow" style="display:none; color:#2e7d32; font-weight:700;">
                         <span>Promo Discount (<span id="appliedPromoBadge"></span>)</span>
                         <span id="checkoutDiscount">-₹0</span>
+                    </div>
+                    <div class="summary-row" id="checkoutLoyaltyRow" style="display:none; color:#2e7d32; font-weight:700;">
+                        <span>Loyalty Points Discount</span>
+                        <span id="checkoutLoyaltyDiscount">-₹0</span>
+                    </div>
+                    <div class="summary-row" id="checkoutWalletRow" style="display:none; color:#173F2D; font-weight:700;">
+                        <span>Wallet Used</span>
+                        <span id="checkoutWalletUsed">-₹0</span>
                     </div>
                     <div class="summary-row">
                         <span>Delivery Charge</span>

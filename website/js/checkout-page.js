@@ -205,6 +205,87 @@ function onDeliveryLocationChange(locName) {
     fetchAuthoritativeDeliveryCharge();
 }
 
+let checkoutWalletAvail = 0;
+let checkoutWalletUsed = 0;
+let checkoutLoyaltyAvail = 0;
+let checkoutLoyaltyPointsUsed = 0;
+let checkoutLoyaltyDiscount = 0;
+
+async function loadCheckoutRewardsSummary() {
+    const token = localStorage.getItem("thulirva_token") || localStorage.getItem("token");
+    if (!token) return;
+    try {
+        const res = await fetch("/api/rewards/summary", {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+        checkoutWalletAvail = Number(data.wallet?.available_balance || 0);
+        checkoutLoyaltyAvail = Number(data.loyalty?.available_points || 0);
+        const wEl = document.getElementById("checkoutAvailWallet");
+        if (wEl) wEl.textContent = `₹${checkoutWalletAvail.toFixed(2)}`;
+        const lIn = document.getElementById("checkoutLoyaltyInput");
+        if (lIn) {
+            lIn.max = checkoutLoyaltyAvail;
+            lIn.placeholder = `Redeem pts (Avail: ${checkoutLoyaltyAvail})`;
+        }
+    } catch (_) {}
+}
+
+window.toggleCheckoutWallet = function () {
+    const cb = document.getElementById("useWalletCheckbox");
+    if (cb && cb.checked && checkoutWalletAvail > 0) {
+        const base = Math.max(0, subtotal - checkoutDiscount - checkoutLoyaltyDiscount + deliveryCharge);
+        checkoutWalletUsed = Math.round(Math.min(checkoutWalletAvail, base) * 100) / 100;
+    } else {
+        checkoutWalletUsed = 0;
+    }
+    updateCheckoutTotalsDisplay();
+};
+
+window.applyCheckoutLoyalty = async function () {
+    const token = localStorage.getItem("thulirva_token") || localStorage.getItem("token");
+    const msg = document.getElementById("checkoutRewardsMsg");
+    const pts = parseInt(document.getElementById("checkoutLoyaltyInput")?.value || "0", 10);
+    if (!token || !pts || pts <= 0) {
+        checkoutLoyaltyPointsUsed = 0;
+        checkoutLoyaltyDiscount = 0;
+        updateCheckoutTotalsDisplay();
+        return;
+    }
+    try {
+        const base = Math.max(0, subtotal - checkoutDiscount + deliveryCharge);
+        const res = await fetch("/api/rewards/loyalty/preview-redeem", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+            body: JSON.stringify({ points: pts, order_total: base })
+        });
+        const data = await res.json();
+        if (data.eligible) {
+            checkoutLoyaltyPointsUsed = data.points;
+            checkoutLoyaltyDiscount = Number(data.discount_amount || 0);
+            if (msg) {
+                msg.style.display = "block";
+                msg.style.color = "#2e7d32";
+                msg.textContent = `✓ ${data.points} points applied (-₹${checkoutLoyaltyDiscount.toFixed(2)})`;
+            }
+        } else {
+            checkoutLoyaltyPointsUsed = 0;
+            checkoutLoyaltyDiscount = 0;
+            if (msg) {
+                msg.style.display = "block";
+                msg.style.color = "#b42318";
+                msg.textContent = data.reason || "Cannot redeem points";
+            }
+        }
+    } catch (_) {}
+    if (document.getElementById("useWalletCheckbox")?.checked) window.toggleCheckoutWallet();
+    else updateCheckoutTotalsDisplay();
+};
+
+document.addEventListener("DOMContentLoaded", loadCheckoutRewardsSummary);
+
 function updateCheckoutTotalsDisplay() {
     const subtotalEl = document.getElementById("checkoutSubtotal");
     const discountRow = document.getElementById("checkoutDiscountRow");
@@ -217,7 +298,28 @@ function updateCheckoutTotalsDisplay() {
     if (isPickupMode) {
         deliveryCharge = 0;
     }
-    grandTotal = Math.max(0, subtotal - checkoutDiscount + deliveryCharge);
+    grandTotal = Math.max(0, subtotal - checkoutDiscount - checkoutLoyaltyDiscount - checkoutWalletUsed + deliveryCharge);
+
+    const lRow = document.getElementById("checkoutLoyaltyRow");
+    const lDisc = document.getElementById("checkoutLoyaltyDiscount");
+    if (lRow && lDisc) {
+        if (checkoutLoyaltyDiscount > 0) {
+            lRow.style.display = "flex";
+            lDisc.textContent = `-₹${checkoutLoyaltyDiscount.toFixed(2)}`;
+        } else {
+            lRow.style.display = "none";
+        }
+    }
+    const wRow = document.getElementById("checkoutWalletRow");
+    const wUsed = document.getElementById("checkoutWalletUsed");
+    if (wRow && wUsed) {
+        if (checkoutWalletUsed > 0) {
+            wRow.style.display = "flex";
+            wUsed.textContent = `-₹${checkoutWalletUsed.toFixed(2)}`;
+        } else {
+            wRow.style.display = "none";
+        }
+    }
 
     if (subtotalEl) subtotalEl.textContent = `₹${subtotal.toFixed(2)}`;
     if (checkoutDiscount > 0 && appliedCheckoutPromo) {
@@ -694,12 +796,15 @@ async function placeOrder() {
         items: [...cart],
         order_type: isPickupMode ? "pickup" : "delivery",
         is_pickup: isPickupMode,
+        is_prepaid_pickup: isPickupMode,
         delivery_charge: deliveryCharge,
         payment_method: `UPI QR (${activePaymentQr.upi_id || '7904880944@superyes'})`,
         transaction_id: transactionId,
         payment_proof: orderProofBase64,
         promo_code: appliedCheckoutPromo || null,
         discount_amount: checkoutDiscount || 0,
+        redeem_loyalty_points: checkoutLoyaltyPointsUsed || 0,
+        use_wallet_amount: checkoutWalletUsed || 0,
         total: grandTotal,
         total_price: grandTotal,
         order_status: "pending"

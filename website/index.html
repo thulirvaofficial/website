@@ -97,7 +97,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20261129">
+    <link rel="stylesheet" href="css/style.css?v=20261203e">
 </head>
 <body>
 
@@ -156,23 +156,55 @@
 
 <div id="announcementHeroBanner"></div>
 
-<section class="hero">
-    <img src="assets/images/thulirva_banner.jpg" alt="THULIRVA Farm Products" class="hero-bg-img">
-    <div class="hero-overlay"></div>
-    <div class="container hero-container">
-        <div class="hero-content">
-            <div class="hero-badge">🌿 THULIRVA &bull; AGRO &amp; DAIRY</div>
-            <h1>Pure Goodness<br>from Our <em>Farms</em></h1>
-            <p>Fresh, Natural and Healthy Dairy &amp; Agro Products delivered straight from our farms to your home.</p>
-            <div class="hero-buttons">
-                <a href="pages/shop.html" class="btn btn-primary btn-lg">Shop Now &rarr;</a>
-                <a href="pages/about.html" class="btn btn-outline btn-lg">Our Story</a>
-            </div>
-            <div class="hero-badges">
-                <div class="hero-mini-badge"><div class="dot"></div>100% Natural</div>
-                <div class="hero-mini-badge"><div class="dot"></div>No Preservatives</div>
-                <div class="hero-mini-badge"><div class="dot"></div>Farm Fresh</div>
-                <div class="hero-mini-badge"><div class="dot"></div>Doorstep Delivery</div>
+<section class="hero" aria-label="THULIRVA Farm-to-Home Dairy & Agro">
+    <div class="container hero-shell-container">
+        <div class="hero-champagne-frame">
+            <div class="hero-canvas">
+                <!-- Cohesive Farm & Cows Landscape Backdrop -->
+                <div class="hero-landscape-layer" aria-hidden="true">
+                    <img src="assets/images/farm_cows.jpg" alt="" class="hero-landscape-img">
+                    <div class="hero-landscape-fade"></div>
+                </div>
+
+                <div class="hero-cohesive-grid">
+                    <!-- LEFT SIDE: Editorial Headline & CTAs -->
+                    <div class="hero-editorial-left">
+                        <div class="hero-badge">🌿 THULIRVA &bull; AGRO &amp; DAIRY</div>
+                        <h1 class="hero-headline">
+                            Pure Goodness<br>from Our <em>Farms</em>
+                        </h1>
+                        <div class="hero-gold-flourish" aria-hidden="true">
+                            <span class="flourish-line"></span>
+                            <span class="flourish-leaf">✦</span>
+                            <span class="flourish-line"></span>
+                        </div>
+                        <p class="hero-lead">
+                            Fresh, Natural and Healthy Dairy &amp; Agro Products delivered straight from our farms to your home.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a href="pages/shop.html" class="btn btn-primary hero-btn-primary">🛒 Shop Now &rarr;</a>
+                            <a href="pages/about.html" class="btn btn-outline hero-btn-secondary">▶ Our Story</a>
+                            <button type="button" class="btn btn-gold hero-btn-offers" onclick="if(typeof toggleOffersDrawer==='function'){toggleOffersDrawer();}">🎁 View Offers</button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT SIDE: Milk Bottle & Natural Splash -->
+                    <div class="hero-product-stage">
+                        <img src="assets/images/hero/thulirva_milk_splash_back.png" alt="" class="hero-stage-splash-back" aria-hidden="true">
+
+                        <div class="hero-stage-bottle-wrap">
+                            <div class="hero-stage-shadow" aria-hidden="true"></div>
+                            <img
+                                src="assets/images/hero/thulirva_banner_bottle.png"
+                                alt="THULIRVA Fresh Cow Milk"
+                                class="hero-stage-bottle"
+                                fetchpriority="high"
+                            >
+                        </div>
+
+                        <img src="assets/images/hero/thulirva_milk_wave_front.png" alt="" class="hero-stage-splash-front" aria-hidden="true">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -182,19 +214,27 @@
     <div class="container">
         <div class="benefits-strip-grid">
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">🌾</div>
+                <div class="benefit-strip-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                </div>
                 <div class="benefit-strip-text"><h4>Farm Fresh</h4><p>Sourced from healthy cows.</p></div>
             </div>
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">✕</div>
+                <div class="benefit-strip-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
                 <div class="benefit-strip-text"><h4>Chemical Free</h4><p>No preservatives or additives.</p></div>
             </div>
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">🏭</div>
+                <div class="benefit-strip-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m5 8 7-5 7 5"/><path d="M5 12h14"/><path d="M7 21h10"/></svg>
+                </div>
                 <div class="benefit-strip-text"><h4>Hygienic Processing</h4><p>Quality checked for purity.</p></div>
             </div>
             <div class="benefit-strip-item">
-                <div class="benefit-strip-icon">🚚</div>
+                <div class="benefit-strip-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </div>
                 <div class="benefit-strip-text"><h4>Doorstep Delivery</h4><p>Freshness at your doorstep.</p></div>
             </div>
         </div>

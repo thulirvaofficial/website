@@ -525,106 +525,312 @@ section { padding: 84px 0; }
    HERO
 ========================================================= */
 
-.hero {
-    min-height: 640px;
-    position: relative;
-    overflow: hidden;
-    background: var(--cream);
+@keyframes heroFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.hero-bg-img {
+.hero {
+    position: relative;
+    background: linear-gradient(180deg, #FCF8EC 0%, #FFFDF7 100%);
+    padding: 22px 0 26px;
+    overflow-x: clip;
+}
+
+.hero-shell-container {
+    width: min(calc(100% - 32px), 1320px);
+    margin: 0 auto;
+}
+
+/* Subtle champagne-gold frame with rounded corners */
+.hero-champagne-frame {
+    padding: 2px;
+    border-radius: 22px;
+    background: linear-gradient(
+        135deg,
+        rgba(205, 173, 104, 0.72) 0%,
+        rgba(238, 217, 158, 0.92) 35%,
+        rgba(198, 163, 92, 0.65) 70%,
+        rgba(233, 210, 149, 0.85) 100%
+    );
+    box-shadow:
+        0 18px 42px rgba(23, 63, 45, 0.09),
+        0 4px 12px rgba(181, 136, 43, 0.08);
+    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-canvas {
+    position: relative;
+    border-radius: 20px;
+    background: #FCF8EC;
+    border: 1px solid rgba(255, 253, 248, 0.9);
+    padding: 46px 46px 48px;
+    overflow: hidden;
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+}
+
+/* Wide Cohesive Farm & Cows Landscape Backdrop */
+.hero-landscape-layer {
     position: absolute;
     inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.hero-landscape-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: right center;
-    transition: transform 0.5s ease;
+    object-position: 78% 58%;
+    opacity: 0.92;
 }
 
-.hero-overlay {
+.hero-landscape-fade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        105deg,
-        rgba(253,248,237,.97) 0%,
-        rgba(253,248,237,.88) 30%,
-        rgba(253,248,237,.55) 55%,
-        rgba(253,248,237,.05) 100%
-    );
+    background:
+        linear-gradient(
+            90deg,
+            #FCF8EC 0%,
+            #FCF8EC 32%,
+            rgba(252, 248, 236, 0.93) 45%,
+            rgba(252, 248, 236, 0.45) 64%,
+            rgba(252, 248, 236, 0.06) 85%,
+            rgba(252, 248, 236, 0.0) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(252, 248, 236, 0.32) 0%,
+            rgba(252, 248, 236, 0) 32%,
+            rgba(252, 248, 236, 0.08) 82%,
+            rgba(252, 248, 236, 0.42) 100%
+        );
 }
 
-.hero-container {
-    min-height: 640px;
-    display: flex;
-    align-items: center;
+.hero-cohesive-grid {
     position: relative;
     z-index: 2;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center;
+    gap: 24px;
 }
 
-.hero-content { max-width: 580px; }
+/* LEFT COLUMN */
+.hero-editorial-left {
+    min-width: 0;
+    max-width: 540px;
+}
 
 .hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: var(--pale-green);
-    border: 1px solid var(--soft-green);
-    color: var(--natural-green);
+    gap: 7px;
+    background: rgba(255, 253, 245, 0.94);
+    border: 1px solid rgba(201, 157, 61, 0.45);
+    color: var(--forest-green);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
-    padding: 6px 14px;
+    padding: 5px 14px;
     border-radius: var(--radius-pill);
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
-.hero h1 {
+.hero-headline {
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(46px, 6vw, 74px);
-    line-height: .96;
+    font-size: clamp(38px, 4vw, 58px);
+    line-height: 1.04;
     color: var(--forest-green);
-    margin-bottom: 22px;
     font-weight: 800;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
 }
 
-.hero h1 em {
+.hero-headline em {
     font-style: italic;
-    color: var(--natural-green);
+    color: #2E7D32;
+    font-weight: 700;
 }
 
-.hero p {
-    max-width: 460px;
-    font-size: 17px;
-    color: var(--text-mid);
-    line-height: 1.7;
-    margin-bottom: 32px;
-}
-
-.hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
-
-.hero-badges {
+.hero-gold-flourish {
     display: flex;
-    gap: 24px;
-    margin-top: 40px;
+    align-items: center;
+    gap: 10px;
+    max-width: 270px;
+    margin-bottom: 14px;
+}
+
+.flourish-line {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(201, 157, 61, 0.12), #C99D3D, rgba(201, 157, 61, 0.12));
+}
+
+.flourish-leaf {
+    color: #9A7A30;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.hero-lead {
+    max-width: 450px;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: var(--text-mid);
+    margin-bottom: 24px;
+}
+
+.hero-cta-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
 }
 
-.hero-mini-badge {
-    display: flex;
+.hero-btn-primary,
+.hero-btn-secondary,
+.hero-btn-offers {
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    color: var(--text-light);
-    font-weight: 500;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: var(--transition);
 }
 
-.hero-mini-badge .dot {
-    width: 8px; height: 8px;
-    background: var(--natural-green);
+.hero-btn-primary {
+    box-shadow: 0 6px 16px rgba(23, 63, 45, 0.16);
+}
+
+.hero-btn-secondary {
+    background: rgba(255, 253, 245, 0.94);
+    border: 1.5px solid rgba(23, 63, 45, 0.28);
+    color: var(--forest-green);
+}
+
+.hero-btn-secondary:hover {
+    border-color: #C89D3C;
+    background: #FFF9E9;
+}
+
+.hero-btn-offers {
+    background: linear-gradient(135deg, #F6E29B 0%, #E6B943 100%);
+    color: #173F2D !important;
+    border: 1px solid rgba(181, 136, 43, 0.45);
+    box-shadow: 0 6px 16px rgba(212, 161, 48, 0.16);
+}
+
+.hero-btn-offers:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(212, 161, 48, 0.24);
+}
+
+/* RIGHT SIDE: Milk Bottle, Natural Splash & Dairy Accent */
+.hero-product-stage {
+    position: relative;
+    height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.hero-stage-splash-back {
+    position: absolute;
+    width: 82%;
+    max-width: 390px;
+    height: auto;
+    object-fit: contain;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.95;
+}
+
+.hero-stage-bottle-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+    .hero-product-stage:hover .hero-stage-bottle-wrap {
+        transform: translateY(-4px);
+    }
+}
+
+.hero-stage-bottle {
+    height: 356px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 26px rgba(17, 49, 34, 0.22));
+}
+
+.hero-stage-shadow {
+    position: absolute;
+    bottom: 12px;
+    width: 148px;
+    height: 22px;
     border-radius: 50%;
-    flex-shrink: 0;
+    background: radial-gradient(ellipse at center, rgba(17, 49, 34, 0.26) 0%, transparent 72%);
+}
+
+.hero-stage-splash-front {
+    position: absolute;
+    width: 96%;
+    max-width: 460px;
+    height: auto;
+    object-fit: contain;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+    .hero-canvas {
+        padding: 36px 28px 38px;
+        min-height: 410px;
+    }
+    .hero-product-stage {
+        height: 340px;
+    }
+    .hero-stage-bottle {
+        height: 310px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-champagne-frame {
+        animation: none;
+    }
+    .hero-stage-bottle-wrap {
+        transition: none;
+    }
 }
 
 
@@ -633,8 +839,10 @@ section { padding: 84px 0; }
 ========================================================= */
 
 .benefits-strip {
-    background: var(--forest-green);
-    padding: 28px 0;
+    background: linear-gradient(180deg, #FAF5E6 0%, #FDFBF3 100%);
+    border-top: 1px solid rgba(201, 157, 61, 0.35);
+    border-bottom: 1px solid rgba(201, 157, 61, 0.35);
+    padding: 22px 0;
 }
 
 .benefits-strip-grid {
@@ -647,32 +855,39 @@ section { padding: 84px 0; }
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 20px;
-    border-right: 1px solid rgba(255,255,255,.12);
+    padding: 12px 18px;
+    border-right: 1px solid rgba(201, 157, 61, 0.32);
 }
 
 .benefit-strip-item:last-child { border-right: none; }
 
 .benefit-strip-icon {
-    width: 46px; height: 46px;
-    background: rgba(255,255,255,.12);
+    width: 44px;
+    height: 44px;
+    background: #E8F0E2;
+    border: 1px solid #C8DBBF;
+    color: #2D5A3C;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    font-size: 22px;
     flex-shrink: 0;
+}
+
+.benefit-strip-icon svg {
+    width: 20px;
+    height: 20px;
 }
 
 .benefit-strip-text h4 {
     font-size: 14px;
     font-weight: 700;
-    color: white;
+    color: #173F2D;
     margin-bottom: 2px;
 }
 
 .benefit-strip-text p {
-    font-size: 11px;
-    color: rgba(255,255,255,.65);
+    font-size: 11.5px;
+    color: #4A5D4F;
     line-height: 1.4;
 }
 
@@ -703,7 +918,7 @@ section { padding: 84px 0; }
 .category-card:hover {
     transform: translateY(-6px);
     box-shadow: var(--shadow-lg);
-    border-color: var(--soft-green);
+    border-color: rgba(201, 157, 61, 0.65);
 }
 
 .category-image {
@@ -1174,6 +1389,7 @@ section { padding: 84px 0; }
 
 .quote-banner {
     background: linear-gradient(135deg, var(--forest-green) 0%, var(--deep-green) 100%);
+    border-top: 2px solid rgba(212, 175, 55, 0.32);
     padding: 60px 0;
     position: relative;
     overflow: hidden;
@@ -2961,7 +3177,9 @@ section { padding: 84px 0; }
    SUBSCRIPTION HIGHLIGHT SECTION
 ========================================================= */
 .sub-highlight-section {
-    background: linear-gradient(135deg, #1A4A2E 0%, #0D2818 100%);
+    background: linear-gradient(135deg, #173F2D 0%, #0D2818 100%);
+    border-top: 2px solid rgba(212, 175, 55, 0.32);
+    border-bottom: 2px solid rgba(212, 175, 55, 0.32);
     color: white;
     padding: 55px 0;
 }
@@ -3622,88 +3840,105 @@ body.mobile-nav-open {
 
     /* Hero Section */
     .hero {
-        min-height: auto !important;
-        padding: 36px 0 28px !important;
-        position: relative;
+        padding: 14px 0 18px !important;
     }
-    .hero-container {
-        min-height: auto !important;
+    .hero-shell-container {
+        width: calc(100% - 24px);
     }
-    .hero-bg-img {
-        object-fit: cover !important;
-        object-position: 70% center !important;
+    .hero-champagne-frame {
+        border-radius: 16px;
     }
-    .hero-overlay {
-        background: linear-gradient(180deg, rgba(250, 248, 239, 0.94) 0%, rgba(250, 248, 239, 0.88) 50%, rgba(250, 248, 239, 0.96) 100%) !important;
+    .hero-canvas {
+        padding: 22px 16px 18px;
+        border-radius: 14px;
+        min-height: auto;
     }
-    .hero-content {
+    .hero-landscape-img {
+        object-position: center bottom;
+        opacity: 0.35;
+    }
+    .hero-landscape-fade {
+        background: linear-gradient(180deg, #FCF8EC 0%, rgba(252, 248, 236, 0.92) 55%, rgba(252, 248, 236, 0.45) 100%);
+    }
+    .hero-cohesive-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .hero-editorial-left {
         text-align: center;
-        max-width: 100%;
     }
     .hero-badge {
-        font-size: 10.5px;
-        padding: 4px 12px;
-        margin: 0 auto 12px;
-        display: inline-block;
+        font-size: 10px;
+        padding: 4px 11px;
+        margin: 0 auto 10px;
     }
-    .hero h1 {
-        font-size: clamp(26px, 7vw, 34px) !important;
-        line-height: 1.15 !important;
-        margin-bottom: 12px;
+    .hero-headline {
+        font-size: clamp(26px, 7.2vw, 34px);
+        margin-bottom: 10px;
     }
-    .hero p {
+    .hero-gold-flourish {
+        margin: 0 auto 10px;
+        max-width: 200px;
+    }
+    .hero-lead {
         font-size: 13.5px;
         line-height: 1.55;
-        margin: 0 auto 18px;
-        max-width: 95%;
-        color: #3A4C40;
+        margin: 0 auto 16px;
+        max-width: 100%;
     }
-    .hero-buttons {
-        display: flex;
-        width: 100%;
-        gap: 10px;
-    }
-    .hero-buttons .btn {
-        flex: 1;
+    .hero-cta-group {
         justify-content: center;
-        min-height: 44px;
-        padding: 10px 14px;
-        font-size: 13.5px;
+        gap: 8px;
     }
-    .hero-badges {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 16px;
+    .hero-btn-primary,
+    .hero-btn-secondary,
+    .hero-btn-offers {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 12.5px;
     }
-    .hero-mini-badge {
-        font-size: 11px;
-        padding: 4px 10px;
-        background: rgba(18, 63, 43, 0.06);
-        border: 1px solid rgba(18, 63, 43, 0.1);
-        border-radius: 20px;
+    .hero-product-stage {
+        height: 255px;
+    }
+    .hero-stage-bottle {
+        height: 225px;
+    }
+    .hero-stage-splash-back {
+        width: 78%;
+        bottom: 18px;
+    }
+    .hero-stage-splash-front {
+        width: 92%;
+        bottom: -6px;
     }
 
-    /* Benefits Strip */
-    .benefits-strip { padding: 16px 0; }
+    /* Benefits Strip — Warm Ivory Mobile */
+    .benefits-strip { padding: 14px 0; }
     .benefits-strip-grid {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 8px !important;
     }
     .benefit-strip-item {
         border-right: none !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(201, 157, 61, 0.35) !important;
+        background: rgba(255, 253, 246, 0.85) !important;
         border-radius: 10px !important;
-        padding: 8px 10px !important;
+        padding: 9px 10px !important;
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    .benefit-strip-icon { font-size: 18px; flex-shrink: 0; }
-    .benefit-strip-text h4 { font-size: 12.5px; font-weight: 700; color: #FAF8EF; margin-bottom: 1px; }
-    .benefit-strip-text p { font-size: 10px; color: #C8DBBF; line-height: 1.3; }
+    .benefit-strip-icon {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+    }
+    .benefit-strip-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+    .benefit-strip-text h4 { font-size: 12px; font-weight: 700; color: #173F2D; margin-bottom: 1px; }
+    .benefit-strip-text p { font-size: 10px; color: #4A5D4F; line-height: 1.3; }
 
     /* Category Grid */
     .category-grid {
@@ -4465,10 +4700,8 @@ body.mobile-nav-open {
         padding: 0 7px;
         font-size: 12px;
     }
-    .hero h1 { font-size: 25px !important; }
-    .hero-buttons {
-        flex-direction: column;
-    }
+    .hero-headline { font-size: 25px; }
+    .hero-cta-group { flex-wrap: wrap; }
     .product-grid, .shop-product-grid {
         gap: 6px !important;
         grid-template-columns: repeat(2, 1fr) !important;
@@ -4792,5 +5025,184 @@ body.mobile-nav-open {
 .thulirva-pill-search::placeholder {
     color: #8A9A7A !important;
     font-weight: 400 !important;
+}
+
+/* ============================================================
+   AI CUSTOMER SUPPORT ASSISTANT (BILINGUAL EN / TA)
+   ============================================================ */
+.ai-floating-btn {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 998;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #173F2D 0%, #0F2B1D 100%);
+    color: #F4DE93;
+    border: 1.5px solid rgba(212, 175, 55, 0.7);
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(15, 43, 29, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ai-floating-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(15, 43, 29, 0.36);
+}
+.ai-chat-panel {
+    position: fixed;
+    left: 20px;
+    bottom: 76px;
+    width: min(370px, calc(100vw - 28px));
+    height: min(520px, calc(100vh - 110px));
+    background: #FFFDF6;
+    border: 1.5px solid #D8BC7A;
+    border-radius: 18px;
+    box-shadow: 0 22px 54px rgba(15, 43, 29, 0.24);
+    z-index: 1002;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+.ai-chat-panel.active {
+    display: flex;
+}
+.ai-chat-header {
+    background: linear-gradient(135deg, #173F2D 0%, #0F2B1D 100%);
+    color: #FFFDF6;
+    padding: 13px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.ai-chat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #F4DE93;
+}
+.ai-chat-sub {
+    font-size: 11px;
+    color: #C8DBBF;
+}
+.ai-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ai-lang-btn {
+    background: rgba(230, 185, 67, 0.2);
+    border: 1px solid rgba(230, 185, 67, 0.55);
+    color: #F4DE93;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.ai-close-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 14px;
+}
+.ai-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #FAF6EA;
+}
+.ai-msg {
+    max-width: 86%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+.ai-msg-assistant {
+    align-self: flex-start;
+    background: #FFFFFF;
+    color: #1E2A18;
+    border: 1px solid #DDE8D5;
+}
+.ai-msg-user {
+    align-self: flex-end;
+    background: #173F2D;
+    color: #FFFDF6;
+}
+.ai-quick-chips {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    background: #FFFDF6;
+    border-top: 1px solid #EDF4E7;
+}
+.ai-chip {
+    flex-shrink: 0;
+    background: #E8F0E2;
+    color: #173F2D;
+    border: 1px solid #C8DBBF;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+.ai-escalate-bar {
+    padding: 6px 12px;
+    background: #FAF5E6;
+    border-top: 1px solid rgba(201, 157, 61, 0.25);
+    text-align: center;
+}
+.ai-escalate-btn {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #9A7A30;
+}
+.ai-chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border-top: 1px solid #DDE8D5;
+}
+.ai-chat-input-row input {
+    flex: 1;
+    border: 1.5px solid #C8DBBF;
+    border-radius: 24px;
+    padding: 8px 14px;
+    font-size: 13px;
+    outline: none;
+}
+.ai-chat-input-row button {
+    background: #173F2D;
+    color: #F4DE93;
+    border-radius: 24px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+}
+@media (max-width: 640px) {
+    .ai-floating-btn {
+        left: 12px;
+        bottom: 14px;
+        padding: 9px 14px;
+        font-size: 12.5px;
+    }
+    .ai-chat-panel {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        bottom: 64px;
+    }
 }
 
