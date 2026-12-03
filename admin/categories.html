@@ -391,7 +391,7 @@ let filteredCategories = [];
 async function loadCategories() {
     try {
         const timestamp = Date.now();
-        const res = await fetch(`/api/admin/categories?t=${timestamp}`, {
+        const res = await fetch(`/api/admin/categories?all=true&t=${timestamp}`, {
             cache: "no-store",
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
@@ -461,7 +461,7 @@ async function toggleCategoryActive(id, nextActive) {
         const data = await res.json();
         if (res.ok && data.success) {
             if (typeof showToast === "function") showToast(`Category ${nextActive ? "enabled" : "disabled"}!`);
-            await fetchCategories();
+            await loadCategories();
         } else {
             alert(data.message || "Failed to update category visibility");
         }
