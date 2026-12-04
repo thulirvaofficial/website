@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css?v=20261129">
+    <link rel="stylesheet" href="../css/style.css?v=20261204m">
     <style>
         .fp-step { display: none; }
         .fp-step.active { display: block; animation: fadeIn 0.25s ease; }
@@ -1085,7 +1085,7 @@ async function handleAuthSubmit(e, type) {
     function showError(msg) {
         const errDiv = document.createElement('div');
         errDiv.id = 'authErrorNotice';
-        errDiv.style.cssText = 'background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; border-radius:8px; padding:12px; margin-bottom:16px; font-size:13.5px; font-weight:600; text-align:center;';
+        errDiv.style.css?v=20261204mText = 'background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; border-radius:8px; padding:12px; margin-bottom:16px; font-size:13.5px; font-weight:600; text-align:center;';
         errDiv.innerHTML = msg;
         form.insertBefore(errDiv, form.firstChild);
 

@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css?v=20261129">
+    <link rel="stylesheet" href="../css/style.css?v=20261204m">
     <style>
         .sub-plan-card {
             background: white;
@@ -728,7 +728,7 @@ function openBuySubModal(planId) {
             btn.type = "button";
             btn.className = "qty-chip";
             const isSelected = (opt.quantity === currentSubQuantity);
-            btn.style.cssText = `padding:8px 16px; border-radius:20px; font-weight:700; font-size:13px; cursor:pointer; border:1.5px solid ${isSelected ? 'var(--forest-green)' : 'var(--border)'}; background:${isSelected ? 'var(--forest-green)' : 'white'}; color:${isSelected ? 'white' : 'var(--text-dark)'}; transition:all 0.2s;`;
+            btn.style.css?v=20261204mText = `padding:8px 16px; border-radius:20px; font-weight:700; font-size:13px; cursor:pointer; border:1.5px solid ${isSelected ? 'var(--forest-green)' : 'var(--border)'}; background:${isSelected ? 'var(--forest-green)' : 'white'}; color:${isSelected ? 'white' : 'var(--text-dark)'}; transition:all 0.2s;`;
             btn.textContent = opt.label || `${opt.quantity} ${qConfig.unit || 'Pack'}`;
             btn.onclick = () => {
                 currentSubQuantity = opt.quantity;
