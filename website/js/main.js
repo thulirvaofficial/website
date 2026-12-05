@@ -407,23 +407,26 @@ async function loadProducts() {
         });
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
-        allProducts = (data && data.products && data.products.length > 0) ? data.products : (typeof getSampleProducts === 'function' ? getSampleProducts() : []);
-        renderProductGrid(allProducts.slice(0, 16), grid);
-        setupFilterTabs();
-    } catch (err) {
-        console.warn("Product loading error, using sample fallback:", err);
-        allProducts = typeof getSampleProducts === 'function' ? getSampleProducts() : [];
+        allProducts = (data && Array.isArray(data.products)) ? data.products : [];
         if (allProducts.length > 0) {
-            renderProductGrid(allProducts.slice(0, 16), grid);
-            setupFilterTabs();
+            renderProductGrid(allProducts, grid);
         } else {
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
                 <div class="empty-icon">🌾</div>
-                <h3>Unable to load products right now</h3>
-                <p>Please check your connection or retry.</p>
-                <button class="btn btn-secondary mt-2" onclick="initProducts()" style="padding:8px 20px; font-weight:700;">🔄 Retry</button>
+                <h3>No products available right now</h3>
+                <p>Check back soon for fresh farm produce.</p>
             </div>`;
         }
+        setupFilterTabs();
+    } catch (err) {
+        console.warn("Product loading error:", err);
+        allProducts = [];
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">🌾</div>
+            <h3>Unable to load products right now</h3>
+            <p>Please check your connection and try again.</p>
+            <button class="btn btn-secondary mt-2" onclick="loadProducts()" style="padding:8px 20px; font-weight:700;">🔄 Retry</button>
+        </div>`;
     }
 }
 
@@ -442,18 +445,24 @@ function renderProductGrid(products, grid) {
 
 function setupFilterTabs() {
     document.querySelectorAll(".filter-tab").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.onclick = () => {
             document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
             const filter = (btn.dataset.filter || "").toLowerCase().trim();
+            const filterId = btn.dataset.catId ? String(btn.dataset.catId) : "";
             const filtered = filter === "all"
-                ? allProducts.slice(0, 16)
+                ? allProducts
                 : allProducts.filter(p => {
-                    const cat = (p.category || p.category_name || "").toLowerCase().trim();
-                    return cat === filter || cat.includes(filter) || filter.includes(cat);
-                }).slice(0, 16);
+                    if (filterId && p.category_id !== undefined && p.category_id !== null && String(p.category_id) === filterId) {
+                        return true;
+                    }
+                    const candidates = [p.category, p.category_name, p.category_display_name, p.category_slug, p.category_key]
+                        .filter(Boolean)
+                        .map(v => String(v).toLowerCase().trim());
+                    return candidates.some(c => c === filter || c.includes(filter) || filter.includes(c));
+                });
             renderProductGrid(filtered, document.getElementById("productGrid"));
-        });
+        };
     });
 }
 
@@ -853,7 +862,22 @@ async function loadDynamicHomepageCategories() {
         if (!data || !data.categories || !data.categories.length) return;
 
         const activeCats = data.categories.filter(c => c.is_active !== false);
-        if (!activeCats.length) return;
+        if (!activeCats.length) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>No categories available right now.</p></div>`;
+            return;
+        }
+
+        const filterTabsWrap = document.querySelector(".product-filter-tabs");
+        if (filterTabsWrap) {
+            filterTabsWrap.innerHTML = `<button class="filter-tab active" data-filter="all">All</button>` +
+                activeCats.map(c => {
+                    const title = c.displayName || c.display_name || c.name;
+                    const catId = c.id || c.category_id || "";
+                    const safeName = String(c.name || "").replace(/"/g, "&quot;");
+                    return `<button class="filter-tab" data-filter="${safeName}" data-cat-id="${catId}">${title}</button>`;
+                }).join("");
+            setupFilterTabs();
+        }
 
         const isPages = window.location.pathname.includes("/pages/");
         const shopPrefix = isPages ? "shop.html" : "pages/shop.html";

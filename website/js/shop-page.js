@@ -7,35 +7,34 @@ let shopFilteredProducts = [];
 let currentCat = "all";
 let shopCategories = [];
 
-function getDefaultCategories() {
-    return [
-        { id: 1, name: "Milk", displayName: "Fresh Cow Milk", emoji: "🥛" },
-        { id: 2, name: "Ghee", displayName: "Fresh Cow Ghee", emoji: "🧈" },
-        { id: 8, name: "Vegetables", displayName: "Fresh Vegetables", emoji: "🥕" },
-        { id: 9, name: "Leafy Greens", displayName: "Leafy Greens / Keerai", emoji: "🥬" },
-        { id: 10, name: "Fresh Fruits", displayName: "Fresh Fruits", emoji: "🍎" },
-        { id: 11, name: "Groceries", displayName: "Essential Groceries", emoji: "🌾" },
-        { id: 12, name: "Daily Essentials", displayName: "Daily Essentials", emoji: "🍞" }
-    ];
-}
-
 async function initShop() {
+    const grid = document.getElementById("shopProductGrid");
     try {
         const [prodRes, catRes] = await Promise.all([
             fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" }),
             fetch(`/api/categories?t=${Date.now()}`, { cache: "no-store" })
         ]);
+        if (!prodRes.ok || !catRes.ok) {
+            throw new Error("Failed to fetch catalog from server");
+        }
         const prodData = await prodRes.json();
         const catData = await catRes.json();
-        shopAllProducts = (prodData && prodData.products && prodData.products.length > 0) 
-            ? prodData.products 
-            : (typeof getSampleProducts === 'function' ? getSampleProducts() : []);
-        shopCategories = (catData && catData.categories && catData.categories.length > 0) 
-            ? catData.categories 
-            : getDefaultCategories();
-    } catch {
-        shopAllProducts = typeof getSampleProducts === 'function' ? getSampleProducts() : [];
-        shopCategories = getDefaultCategories();
+        shopAllProducts = (prodData && Array.isArray(prodData.products)) ? prodData.products : [];
+        shopCategories = (catData && Array.isArray(catData.categories))
+            ? catData.categories.filter(c => c.is_active !== false)
+            : [];
+    } catch (err) {
+        console.error("Shop catalog load failed:", err);
+        shopAllProducts = [];
+        shopCategories = [];
+        if (grid) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+                <div class="empty-icon">🌾</div>
+                <h3>Unable to load products right now</h3>
+                <p>Please check your connection and try again.</p>
+                <button class="btn btn-primary mt-2" onclick="initShop()">🔄 Retry</button>
+            </div>`;
+        }
     }
 
     renderCategorySidebar();
@@ -49,41 +48,65 @@ async function initShop() {
     updateCounts();
 }
 
-function countProductsForCat(catKey) {
+function matchesCategory(product, targetCat, catObj = null) {
+    if (!targetCat || targetCat === "all") return true;
+    if (catObj && catObj.id !== undefined && product.category_id !== undefined && product.category_id !== null) {
+        if (String(product.category_id) === String(catObj.id)) return true;
+    }
+    const target = String(targetCat).toLowerCase().trim();
+    const candidates = [
+        product.category,
+        product.category_name,
+        product.category_display_name,
+        product.category_slug,
+        product.category_key
+    ].filter(Boolean).map(v => String(v).toLowerCase().trim());
+
+    if (catObj) {
+        const catNames = [catObj.name, catObj.displayName, catObj.display_name, catObj.slug, catObj.category_key]
+            .filter(Boolean).map(v => String(v).toLowerCase().trim());
+        if (candidates.some(c => catNames.includes(c))) return true;
+    }
+    return candidates.some(c => c === target || c.includes(target) || target.includes(c));
+}
+
+function countProductsForCat(catKey, catObj = null) {
     if (!shopAllProducts || !shopAllProducts.length) return 0;
-    const target = (catKey || "").toLowerCase().trim();
-    return shopAllProducts.filter(p => {
-        const pCat = ((p.category || p.category_name || '') + '').toLowerCase().trim();
-        const pName = ((p.name || '') + '').toLowerCase();
-        return pCat === target || pCat.includes(target) || target.includes(pCat) || pName.includes(target);
-    }).length;
+    return shopAllProducts.filter(p => matchesCategory(p, catKey, catObj)).length;
 }
 
 function renderCategorySidebar() {
     const container = document.getElementById("shopCategoriesList");
-    if (!container || !shopCategories.length) return;
+    if (!container) return;
 
-    let html = `<div class="sidebar-category ${currentCat === 'all' ? 'active' : ''}" data-cat="all" onclick="filterShop('all')">🛒 All Products <span id="cnt-all">${shopAllProducts.length}</span></div>`;
+    let html = `<div class="sidebar-category ${currentCat === 'all' ? 'active' : ''}" data-cat="all">🛒 All Products <span id="cnt-all">${shopAllProducts.length}</span></div>`;
 
     shopCategories.forEach(c => {
         const catKey = c.name;
-        const count = countProductsForCat(catKey);
-        const emoji = c.emoji || "🌾";
-        const title = c.displayName || c.name;
-        html += `<div class="sidebar-category ${currentCat === catKey ? 'active' : ''}" data-cat="${catKey}" onclick="filterShop('${catKey}')">${emoji} ${title} <span id="cnt-${catKey}">${count}</span></div>`;
+        const count = countProductsForCat(catKey, c);
+        const emoji = c.emoji || c.category_icon || "🌾";
+        const title = c.displayName || c.display_name || c.name;
+        const safeKey = String(catKey || "").replace(/"/g, "&quot;");
+        html += `<div class="sidebar-category ${currentCat === catKey ? 'active' : ''}" data-cat="${safeKey}">${emoji} ${title} <span data-cat-count="${safeKey}">${count}</span></div>`;
     });
 
     container.innerHTML = html;
+    container.querySelectorAll(".sidebar-category").forEach(el => {
+        el.addEventListener("click", () => filterShop(el.dataset.cat));
+    });
 }
 
 function updateCounts() {
     const allEl = document.getElementById("cnt-all");
     if (allEl) allEl.textContent = shopAllProducts.length;
 
+    const container = document.getElementById("shopCategoriesList");
+    if (!container) return;
     shopCategories.forEach(c => {
-        const el = document.getElementById("cnt-" + c.name);
-        if (el) {
-            el.textContent = countProductsForCat(c.name);
+        const badge = Array.from(container.querySelectorAll("[data-cat-count]"))
+            .find(el => el.dataset.catCount === c.name);
+        if (badge) {
+            badge.textContent = countProductsForCat(c.name, c);
         }
     });
 }
@@ -93,12 +116,12 @@ function filterShop(cat) {
     if (cat === "all") {
         shopFilteredProducts = [...shopAllProducts];
     } else {
-        const target = (cat || "").toLowerCase().trim();
-        shopFilteredProducts = shopAllProducts.filter(p => {
-            const pCat = ((p.category || p.category_name || '') + '').toLowerCase().trim();
-            const pName = ((p.name || '') + '').toLowerCase();
-            return pCat === target || pCat.includes(target) || target.includes(pCat) || pName.includes(target);
-        });
+        const catObj = shopCategories.find(c =>
+            String(c.name || "").toLowerCase() === String(cat).toLowerCase() ||
+            String(c.displayName || c.display_name || "").toLowerCase() === String(cat).toLowerCase() ||
+            String(c.slug || c.category_key || "").toLowerCase() === String(cat).toLowerCase()
+        ) || null;
+        shopFilteredProducts = shopAllProducts.filter(p => matchesCategory(p, cat, catObj));
     }
 
     // Update sidebar active state

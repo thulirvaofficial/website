@@ -9,7 +9,8 @@ async function loadProductDetail() {
     const params = new URLSearchParams(window.location.search);
     const id = parseInt(params.get("id")) || 3;
 
-    let product;
+    let product = null;
+    let loadError = false;
     try {
         const res = await fetch(`/api/products/${id}?_t=${Date.now()}`, {
             cache: "no-store",
@@ -17,19 +18,13 @@ async function loadProductDetail() {
         });
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
-        product = data.product;
+        product = data.product || null;
     } catch {
-        const samples = typeof getSampleProducts === 'function' ? getSampleProducts() : [];
-        product = samples.find(p => p.id === id) || samples[2];
-    }
-
-    if (!product && typeof getSampleProducts === 'function') {
-        const samples = getSampleProducts();
-        product = samples.find(p => p.id === id) || samples[0];
+        loadError = true;
     }
 
     if (!product) {
-        container.innerHTML = `<div class="empty-state"><h3>Product not found</h3><a href="shop.html" class="btn btn-primary">Back to Shop</a></div>`;
+        container.innerHTML = `<div class="empty-state"><h3>${loadError ? "Unable to load product" : "Product not found"}</h3><p>Please check your connection or browse our catalog.</p><a href="shop.html" class="btn btn-primary">Back to Shop</a></div>`;
         return;
     }
 
@@ -374,13 +369,30 @@ function switchTab(name, el) {
     if (tc) tc.classList.add("active");
 }
 
-function loadRelated(category, currentId) {
+async function loadRelated(category, currentId) {
     const grid = document.getElementById("relatedProducts");
     if (!grid) return;
-    const related = getSampleProducts().filter(p => p.category === category && p.id !== currentId).slice(0, 4);
-    if (!related.length) { grid.closest("section").style.display = "none"; return; }
-    grid.innerHTML = "";
-    related.forEach(p => grid.appendChild(buildProductCard(p)));
+    try {
+        const res = await fetch(`/api/products?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("API status " + res.status);
+        const data = await res.json();
+        const products = (data && Array.isArray(data.products)) ? data.products : [];
+        const catLower = String(category || "").toLowerCase().trim();
+        const related = products.filter(p => {
+            const pCat = String(p.category || p.category_name || "").toLowerCase().trim();
+            return p.id !== currentId && (!catLower || pCat === catLower);
+        }).slice(0, 4);
+        if (!related.length) {
+            const sec = grid.closest("section");
+            if (sec) sec.style.display = "none";
+            return;
+        }
+        grid.innerHTML = "";
+        related.forEach(p => grid.appendChild(buildProductCard(p)));
+    } catch {
+        const sec = grid.closest("section");
+        if (sec) sec.style.display = "none";
+    }
 }
 
 /* =========================================================
