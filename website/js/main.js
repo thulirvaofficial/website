@@ -281,7 +281,7 @@ function saveCart(cart) {
 
 function updateCartCount() {
     const count = getCart().reduce((s, i) => s + Number(i.quantity), 0);
-    document.querySelectorAll("#cartCount, #drawerCartCount, #mobileNavCartCount").forEach(el => el.textContent = count);
+    document.querySelectorAll("#cartCount, #drawerCartCount, #mobileNavCartCount, #mobileFloatingCartCount").forEach(el => el.textContent = count);
 }
 
 function addToCart(product, qty = 1) {
@@ -558,7 +558,7 @@ async function initOffersDrawer() {
     // Only inject if not already present
     if (document.getElementById("offersFloatingBtn")) return;
 
-    // 1. Floating Button
+    // 1. Floating Offers Button (Desktop) & Mobile Floating Cart Button (Bottom-Right)
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "offers-floating-btn";
@@ -566,6 +566,19 @@ async function initOffersDrawer() {
     btn.onclick = toggleOffersDrawer;
     btn.innerHTML = `🎟️ Offers <span class="offers-badge-pulse">NEW</span>`;
     document.body.appendChild(btn);
+
+    if (!document.getElementById("mobileFloatingCartBtn")) {
+        const isPages = window.location.pathname.includes("/pages/");
+        const cartHref = isPages ? "cart.html" : "pages/cart.html";
+        const mCart = document.createElement("a");
+        mCart.href = cartHref;
+        mCart.className = "mobile-floating-cart-btn";
+        mCart.id = "mobileFloatingCartBtn";
+        mCart.setAttribute("aria-label", "Go to Cart");
+        mCart.innerHTML = `🛒 <span>Cart</span> <span class="mobile-floating-cart-count" id="mobileFloatingCartCount">0</span>`;
+        document.body.appendChild(mCart);
+        updateCartCount();
+    }
 
     // 2. Backdrop & Drawer
     const backdrop = document.createElement("div");
@@ -1125,6 +1138,7 @@ if (typeof io !== "undefined") {
         });
         socket.on("notification:new", () => loadCustomerNotifications());
         socket.on("order:updated", () => loadCustomerNotifications());
+        socket.on("offers:updated", () => loadOffersDrawerCoupons());
     } catch (_) {}
 }
 
