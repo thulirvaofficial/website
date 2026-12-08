@@ -4743,6 +4743,9 @@ body.mobile-nav-open {
     .mobile-get-app-btn span {
         display: none;
     }
+    #headerAiBtn {
+        display: none;
+    }
     .product-grid, .shop-product-grid {
         gap: 8px !important;
         grid-template-columns: repeat(2, 1fr) !important;
