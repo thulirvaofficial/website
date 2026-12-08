@@ -956,6 +956,140 @@ function initContinuousMarquee() {
 }
 
 /* =========================================================
+   WEBSITE NOTIFICATION CENTER (Bell + Dropdown + Real-time)
+========================================================= */
+let thulirvaNotifs = [];
+
+function getLoggedInNotifIdentifier() {
+    try {
+        const raw = localStorage.getItem("thulirva_user") || localStorage.getItem("user");
+        if (!raw) return null;
+        const u = JSON.parse(raw);
+        return u.id || u.email || u.phone || u.mobile || null;
+    } catch {
+        return null;
+    }
+}
+
+function initNotificationCenter() {
+    const actions = document.querySelector(".header-actions");
+    if (!actions || document.getElementById("notifBellWrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "notifBellWrap";
+    wrap.className = "notif-bell-wrap";
+    wrap.innerHTML = `
+        <button type="button" class="header-icon notif-bell-btn" id="notifBellBtn" title="Notifications" aria-label="Notifications">
+            🔔<span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown" style="display:none;">
+            <div class="notif-dropdown-header">
+                <strong>Notifications</strong>
+                <button type="button" class="notif-mark-all-btn" id="notifMarkAllBtn">Mark all read</button>
+            </div>
+            <div class="notif-dropdown-list" id="notifDropdownList">
+                <div class="notif-empty">Loading notifications...</div>
+            </div>
+            <div class="notif-dropdown-footer">
+                <a href="${window.location.pathname.includes("/pages/") ? "account.html#notifications" : "pages/account.html#notifications"}">View All in Account &rarr;</a>
+            </div>
+        </div>
+    `;
+
+    const cartBtn = actions.querySelector(".cart-button");
+    if (cartBtn) actions.insertBefore(wrap, cartBtn);
+    else actions.appendChild(wrap);
+
+    const btn = document.getElementById("notifBellBtn");
+    const dd = document.getElementById("notifDropdown");
+    const markAll = document.getElementById("notifMarkAllBtn");
+
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = dd.style.display === "block";
+        dd.style.display = isOpen ? "none" : "block";
+        if (!isOpen) loadCustomerNotifications();
+    });
+
+    markAll.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await markAllNotificationsRead();
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) dd.style.display = "none";
+    });
+
+    loadCustomerNotifications();
+}
+
+async function loadCustomerNotifications() {
+    const listEl = document.getElementById("notifDropdownList");
+    const badgeEl = document.getElementById("notifBadge");
+    if (!listEl || !badgeEl) return;
+
+    const identifier = getLoggedInNotifIdentifier();
+    if (!identifier) {
+        badgeEl.style.display = "none";
+        const loginHref = window.location.pathname.includes("/pages/") ? "login.html" : "pages/login.html";
+        listEl.innerHTML = `<div class="notif-empty">Please <a href="${loginHref}" style="color:var(--forest-green);font-weight:700;">sign in</a> to view your order and subscription notifications.</div>`;
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API}/notifications/user/${encodeURIComponent(identifier)}?_t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        thulirvaNotifs = Array.isArray(data.notifications) ? data.notifications : [];
+        const unread = thulirvaNotifs.filter(n => !n.is_read).length;
+        if (unread > 0) {
+            badgeEl.textContent = unread > 99 ? "99+" : String(unread);
+            badgeEl.style.display = "inline-flex";
+        } else {
+            badgeEl.style.display = "none";
+        }
+
+        if (!thulirvaNotifs.length) {
+            listEl.innerHTML = `<div class="notif-empty">No notifications yet.</div>`;
+            return;
+        }
+
+        const isPages = window.location.pathname.includes("/pages/");
+        listEl.innerHTML = thulirvaNotifs.slice(0, 15).map(n => {
+            const when = n.created_at ? new Date(n.created_at).toLocaleString() : "";
+            const isSub = String(n.type || "").includes("sub");
+            const href = isSub
+                ? (isPages ? "subscriptions.html" : "pages/subscriptions.html")
+                : (isPages ? "account.html#orders" : "pages/account.html#orders");
+            return `
+                <a href="${href}" class="notif-item ${n.is_read ? "" : "unread"}" data-notif-id="${n.id}">
+                    <div class="notif-item-title">${n.title || "THULIRVA Update"}</div>
+                    <div class="notif-item-msg">${n.message || ""}</div>
+                    ${when ? `<div class="notif-item-time">${when}</div>` : ""}
+                </a>
+            `;
+        }).join("");
+
+        listEl.querySelectorAll(".notif-item").forEach(el => {
+            el.addEventListener("click", () => {
+                const nid = el.dataset.notifId;
+                if (nid) fetch(`${API}/notifications/${encodeURIComponent(nid)}/read`, { method: "PUT" }).catch(() => {});
+            });
+        });
+    } catch {
+        listEl.innerHTML = `<div class="notif-empty">Unable to load notifications right now.</div>`;
+    }
+}
+
+async function markAllNotificationsRead() {
+    const identifier = getLoggedInNotifIdentifier();
+    if (!identifier) return;
+    try {
+        await fetch(`${API}/notifications/user/${encodeURIComponent(identifier)}/read-all`, { method: "PUT" });
+        await loadCustomerNotifications();
+    } catch (_) {}
+}
+
+/* =========================================================
    INIT & EVENT LISTENERS
 ========================================================= */
 updateCartCount();
@@ -964,6 +1098,7 @@ initContinuousMarquee();
 document.addEventListener("DOMContentLoaded", () => {
     initContinuousMarquee();
     initOffersDrawer();
+    initNotificationCenter();
     loadActiveAnnouncements();
     loadDynamicHomepageCategories();
     if (!document.getElementById("thulirvaAiScript")) {
@@ -988,11 +1123,14 @@ if (typeof io !== "undefined") {
             loadDynamicHomepageCategories();
             loadProducts();
         });
+        socket.on("notification:new", () => loadCustomerNotifications());
+        socket.on("order:updated", () => loadCustomerNotifications());
     } catch (_) {}
 }
 
 // Window visibility and focus listeners
 document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadCustomerNotifications();
     if (!document.hidden) {
         loadActiveAnnouncements();
         loadDynamicHomepageCategories();

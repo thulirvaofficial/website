@@ -728,7 +728,7 @@ function openBuySubModal(planId) {
             btn.type = "button";
             btn.className = "qty-chip";
             const isSelected = (opt.quantity === currentSubQuantity);
-            btn.style.css?v=20261204mText = `padding:8px 16px; border-radius:20px; font-weight:700; font-size:13px; cursor:pointer; border:1.5px solid ${isSelected ? 'var(--forest-green)' : 'var(--border)'}; background:${isSelected ? 'var(--forest-green)' : 'white'}; color:${isSelected ? 'white' : 'var(--text-dark)'}; transition:all 0.2s;`;
+            btn.style.cssText = `padding:8px 16px; border-radius:20px; font-weight:700; font-size:13px; cursor:pointer; border:1.5px solid ${isSelected ? 'var(--forest-green)' : 'var(--border)'}; background:${isSelected ? 'var(--forest-green)' : 'white'}; color:${isSelected ? 'white' : 'var(--text-dark)'}; transition:all 0.2s;`;
             btn.textContent = opt.label || `${opt.quantity} ${qConfig.unit || 'Pack'}`;
             btn.onclick = () => {
                 currentSubQuantity = opt.quantity;
