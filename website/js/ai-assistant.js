@@ -94,8 +94,8 @@
         }
 
         const chips = aiLang === "ta"
-            ? ["பால் விலை என்ன?", "என் ஆர்டர் நிலை", "வாலட் & புள்ளிகள்", "டெலிவரி பகுதிகள்", "சந்தா திட்டங்கள்"]
-            : ["Milk & Ghee Prices", "Check Order Status", "Wallet & Loyalty Points", "Delivery Areas", "Subscription Plans"];
+            ? ["என் ஆர்டர் நிலை & விவரம்", "பால் & பொருள் விலைகள்", "வாலட் & புள்ளிகள்", "டெலிவரி பகுதிகள்", "சந்தா திட்டங்கள்"]
+            : ["Order Status & Details", "Milk & Product Prices", "Wallet & Loyalty Points", "Delivery Areas", "Subscription Plans"];
 
         chipsBox.innerHTML = chips.map(c => `<button type="button" class="ai-chip">${c}</button>`).join("");
         chipsBox.querySelectorAll(".ai-chip").forEach(btn => {
@@ -127,12 +127,40 @@
         if (panel) panel.classList.add("active");
     };
 
-    function appendMessage(role, text) {
+    function appendMessage(role, text, actions = []) {
         const msgBox = document.getElementById("aiChatMessages");
         if (!msgBox) return;
         const div = document.createElement("div");
         div.className = `ai-msg ai-msg-${role}`;
-        div.textContent = text;
+        div.style.whiteSpace = "pre-line";
+        div.textContent = (text !== undefined && text !== null && String(text).trim()) ? String(text) : "No response available right now.";
+
+        if (Array.isArray(actions) && actions.length > 0 && role === "assistant") {
+            const actWrap = document.createElement("div");
+            actWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;";
+            const isPages = window.location.pathname.includes("/pages/");
+            const routeMap = {
+                login: isPages ? "login.html" : "pages/login.html",
+                orders: isPages ? "account.html#orders" : "pages/account.html#orders",
+                rewards: isPages ? "account.html#rewards" : "pages/account.html#rewards",
+                subscriptions: isPages ? "subscriptions.html" : "pages/subscriptions.html",
+                shop: isPages ? "shop.html" : "pages/shop.html"
+            };
+            actions.forEach(a => {
+                if (!a || !a.label) return;
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "ai-chip";
+                b.textContent = a.label;
+                b.onclick = () => {
+                    const target = routeMap[a.action];
+                    if (target) window.location.href = target;
+                };
+                actWrap.appendChild(b);
+            });
+            div.appendChild(actWrap);
+        }
+
         msgBox.appendChild(div);
         msgBox.scrollTop = msgBox.scrollHeight;
     }
@@ -152,12 +180,15 @@
                     session_id: aiSessionId
                 })
             });
-            const data = await res.json();
-            if (data.session_id) {
+            const data = await res.json().catch(() => ({}));
+            if (data && data.session_id) {
                 aiSessionId = data.session_id;
                 localStorage.setItem("thulirva_ai_session", aiSessionId);
             }
-            appendMessage("assistant", data.reply || "Sorry, I could not process that request.");
+            const replyText = (data && data.reply)
+                ? data.reply
+                : ((data && data.message) ? data.message : "Sorry, I could not process that request right now.");
+            appendMessage("assistant", replyText, (data && data.quick_actions) || []);
         } catch (err) {
             appendMessage("assistant", aiLang === "ta"
                 ? "சர்வருடன் இணைக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்."
