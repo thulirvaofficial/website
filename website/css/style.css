@@ -245,8 +245,12 @@ ul, ol { list-style: none; }
 .brand-logo-wrap img {
     width: 44px;
     height: 44px;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     object-fit: contain;
+    object-position: center;
+    padding: 2px;
+    box-sizing: border-box;
     display: block;
     border: 1.5px solid var(--gold);
     background: #fff;
@@ -3662,8 +3666,12 @@ body.mobile-nav-open {
     .brand-logo-img {
         width: 34px;
         height: 34px;
+        aspect-ratio: 1 / 1;
         border-radius: 50%;
         object-fit: contain;
+        object-position: center;
+        padding: 2px;
+        box-sizing: border-box;
         flex-shrink: 0;
     }
     .brand-text {

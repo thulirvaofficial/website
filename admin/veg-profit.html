@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THULIRVA Admin — Vegetable Shop Profit &amp; Loss</title>
+    <link rel="icon" type="image/png" href="/assets/images/thulirva-favicon-512.png">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .kpi-card { background: #fff; border: 1px solid #E2DCCD; border-radius: 14px; padding: 14px 16px; }
+        .kpi-label { font-size: 11.5px; color: #5D7064; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-val { font-size: 22px; font-weight: 800; color: #173F2D; margin-top: 6px; }
+        .kpi-val.pos { color: #1B5E20; }
+        .kpi-val.neg { color: #C62828; }
+        .panel-card { background: #fff; border: 1px solid #E2DCCD; border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+        .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+        .bar-label { width: 130px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bar-track { flex: 1; height: 14px; background: #EDF4E7; border-radius: 999px; overflow: hidden; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #173F2D, #2E7D32); border-radius: 999px; }
+        .bar-fill.neg { background: #C62828; }
+        @media print { .no-print, .admin-sidebar, .admin-topbar { display: none !important; } }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <main class="admin-main" id="adminMain">
+        <div class="page-header no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+            <div>
+                <h1 class="page-title">Vegetable Shop Profit &amp; Loss Management</h1>
+                <p class="page-subtitle">Accurate COGS, purchase cost, operating expenses, wastage &amp; net profit analytics</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <input type="date" id="filterFrom" class="form-control" style="width:140px;">
+                <input type="date" id="filterTo" class="form-control" style="width:140px;">
+                <button class="btn btn-primary" onclick="loadDashboard()">Filter</button>
+                <button class="btn btn-secondary" onclick="downloadCsv('summary')">Excel (Summary)</button>
+                <button class="btn btn-secondary" onclick="downloadCsv('vegetables')">Excel (Veg Profit)</button>
+                <button class="btn btn-secondary" onclick="window.print()">Print / PDF</button>
+            </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:20px;">
+            <div class="panel-card">
+                <h3 style="margin:0 0 12px;color:#173F2D;">Vegetable-wise Profit Comparison</h3>
+                <div id="vegChart">Loading...</div>
+            </div>
+            <div class="panel-card">
+                <h3 style="margin:0 0 12px;color:#173F2D;">Expense &amp; Wastage Breakdown</h3>
+                <div id="expenseChart">Loading...</div>
+            </div>
+        </div>
+
+        <div class="panel-card no-print">
+            <h3 style="margin:0 0 12px;color:#173F2D;">Record Purchase (Updates Stock &amp; Avg Cost)</h3>
+            <form class="form-grid" onsubmit="submitPurchase(event)">
+                <div><label class="form-label">Vegetable Name *</label><input id="purVeg" class="form-control" required placeholder="e.g. Tomato"></div>
+                <div><label class="form-label">Supplier</label><input id="purSup" class="form-control" placeholder="e.g. Kanchipuram Mandi"></div>
+                <div><label class="form-label">Qty (kg) *</label><input id="purQty" type="number" step="0.01" min="0.01" class="form-control" required oninput="calcPurTotal()"></div>
+                <div><label class="form-label">Price / kg (₹) *</label><input id="purPrice" type="number" step="0.01" min="0" class="form-control" required oninput="calcPurTotal()"></div>
+                <div><label class="form-label">Total Cost (₹)</label><input id="purTotal" class="form-control" readonly></div>
+                <div><label class="form-label">Date</label><input id="purDate" type="date" class="form-control"></div>
+                <button type="submit" class="btn btn-primary">Save Purchase</button>
+            </form>
+        </div>
+
+        <div class="panel-card no-print">
+            <h3 style="margin:0 0 12px;color:#173F2D;">Record Sale / Expense / Wastage</h3>
+            <form class="form-grid" onsubmit="submitSale(event)" style="margin-bottom:14px;">
+                <div><label class="form-label">Sale Vegetable *</label><input id="saleVeg" class="form-control" required placeholder="e.g. Tomato"></div>
+                <div><label class="form-label">Qty Sold (kg) *</label><input id="saleQty" type="number" step="0.01" min="0.01" class="form-control" required></div>
+                <div><label class="form-label">Sell Price / kg (₹) *</label><input id="salePrice" type="number" step="0.01" min="0" class="form-control" required></div>
+                <div><label class="form-label">Date</label><input id="saleDate" type="date" class="form-control"></div>
+                <button type="submit" class="btn btn-primary">Record Sale</button>
+            </form>
+            <form class="form-grid" onsubmit="submitExpense(event)" style="margin-bottom:14px;">
+                <div><label class="form-label">Expense Category</label>
+                    <select id="expCat" class="form-control">
+                        <option value="transport">Transportation</option>
+                        <option value="labour">Labour</option>
+                        <option value="rent">Shop Rent</option>
+                        <option value="electricity">Electricity</option>
+                        <option value="packaging">Packaging</option>
+                        <option value="misc">Miscellaneous</option>
+                    </select>
+                </div>
+                <div><label class="form-label">Amount (₹) *</label><input id="expAmt" type="number" step="0.01" min="1" class="form-control" required></div>
+                <div><label class="form-label">Description</label><input id="expDesc" class="form-control" placeholder="Details"></div>
+                <div><label class="form-label">Date</label><input id="expDate" type="date" class="form-control"></div>
+                <button type="submit" class="btn btn-secondary">Add Expense</button>
+            </form>
+            <form class="form-grid" onsubmit="submitWastage(event)">
+                <div><label class="form-label">Wasted Vegetable *</label><input id="wstVeg" class="form-control" required placeholder="e.g. Spinach"></div>
+                <div><label class="form-label">Wasted Qty (kg) *</label><input id="wstQty" type="number" step="0.01" min="0.01" class="form-control" required></div>
+                <div><label class="form-label">Loss Value (₹) *</label><input id="wstCost" type="number" step="0.01" min="0" class="form-control" required></div>
+                <div><label class="form-label">Reason</label><input id="wstReason" class="form-control" placeholder="Spoilage / Damaged"></div>
+                <button type="submit" class="btn btn-secondary">Record Wastage</button>
+            </form>
+        </div>
+
+        <div class="panel-card">
+            <h3 style="margin:0 0 12px;color:#173F2D;">Vegetable-wise Profit Report</h3>
+            <div style="overflow-x:auto;">
+                <table class="table" style="width:100%;">
+                    <thead><tr><th>Vegetable</th><th>Sold (kg)</th><th>Sales (₹)</th><th>COGS (₹)</th><th>Gross Profit (₹)</th><th>Margin %</th></tr></thead>
+                    <tbody id="vegTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="js/admin-shell.js"></script>
+<script>
+const token = localStorage.getItem("thulirva_admin_token") || "";
+function apiBase() { return (typeof getApiBaseUrl === "function" && getApiBaseUrl()) ? getApiBaseUrl() : ""; }
+function calcPurTotal() {
+    const q = Number(document.getElementById("purQty").value || 0);
+    const p = Number(document.getElementById("purPrice").value || 0);
+    document.getElementById("purTotal").value = (q * p).toFixed(2);
+}
+async function postJson(path, body) {
+    const res = await fetch(`${apiBase()}/api/veg-pos/profit/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+    });
+    const d = await res.json();
+    if (!d.success) throw new Error(d.message || "Request failed");
+    return d;
+}
+async function submitPurchase(e) {
+    e.preventDefault();
+    try {
+        await postJson("purchases", {
+            product_name: document.getElementById("purVeg").value,
+            supplier_name: document.getElementById("purSup").value,
+            quantity_kg: Number(document.getElementById("purQty").value),
+            purchase_price_per_kg: Number(document.getElementById("purPrice").value),
+            purchase_date: document.getElementById("purDate").value || undefined
+        });
+        e.target.reset();
+        loadDashboard();
+    } catch (err) { alert(err.message); }
+}
+async function submitSale(e) {
+    e.preventDefault();
+    try {
+        await postJson("sales", {
+            product_name: document.getElementById("saleVeg").value,
+            quantity_kg: Number(document.getElementById("saleQty").value),
+            selling_price_per_kg: Number(document.getElementById("salePrice").value),
+            sale_date: document.getElementById("saleDate").value || undefined
+        });
+        e.target.reset();
+        loadDashboard();
+    } catch (err) { alert(err.message); }
+}
+async function submitExpense(e) {
+    e.preventDefault();
+    try {
+        await postJson("expenses", {
+            category: document.getElementById("expCat").value,
+            amount: Number(document.getElementById("expAmt").value),
+            description: document.getElementById("expDesc").value,
+            expense_date: document.getElementById("expDate").value || undefined
+        });
+        e.target.reset();
+        loadDashboard();
+    } catch (err) { alert(err.message); }
+}
+async function submitWastage(e) {
+    e.preventDefault();
+    try {
+        await postJson("wastage", {
+            product_name: document.getElementById("wstVeg").value,
+            quantity_kg: Number(document.getElementById("wstQty").value),
+            estimated_cost: Number(document.getElementById("wstCost").value),
+            reason: document.getElementById("wstReason").value
+        });
+        e.target.reset();
+        loadDashboard();
+    } catch (err) { alert(err.message); }
+}
+function downloadCsv(type) {
+    const q = new URLSearchParams({ type });
+    const f = document.getElementById("filterFrom").value;
+    const t = document.getElementById("filterTo").value;
+    if (f) q.set("from", f);
+    if (t) q.set("to", t);
+    fetch(`${apiBase()}/api/veg-pos/profit/export.csv?${q}`, { headers: { Authorization: `Bearer ${token}` } })
+        .then(r => r.blob())
+        .then(blob => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `thulirva-veg-${type}-report.csv`;
+            a.click();
+        });
+}
+async function loadDashboard() {
+    const q = new URLSearchParams();
+    const f = document.getElementById("filterFrom").value;
+    const t = document.getElementById("filterTo").value;
+    if (f) q.set("from", f);
+    if (t) q.set("to", t);
+    const res = await fetch(`${apiBase()}/api/veg-pos/profit/dashboard?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+    const json = await res.json();
+    if (!json.success) return;
+    const { summary: s, byVegetable, expenseBreakdown } = json.data;
+    const cards = [
+        ["Total Sales", `₹${s.totalSales.toFixed(2)}`],
+        ["COGS", `₹${s.cogs.toFixed(2)}`],
+        ["Gross Profit", `₹${s.grossProfit.toFixed(2)}`, s.grossProfit >= 0 ? "pos" : "neg"],
+        ["Operating Expenses", `₹${s.totalExpenses.toFixed(2)}`],
+        ["Total Wastage", `₹${s.totalWastage.toFixed(2)}`],
+        ["Net Profit", `₹${s.netProfit.toFixed(2)} (${s.profitMarginPct}%)`, s.netProfit >= 0 ? "pos" : "neg"],
+        ["Total Purchases", `₹${s.totalPurchases.toFixed(2)}`],
+        ["Inventory Value", `₹${s.inventoryValue.toFixed(2)}`],
+        ["Today's Profit", `₹${s.todayProfit.toFixed(2)}`, s.todayProfit >= 0 ? "pos" : "neg"],
+        ["Monthly Profit", `₹${s.monthlyProfit.toFixed(2)}`, s.monthlyProfit >= 0 ? "pos" : "neg"]
+    ];
+    document.getElementById("kpiGrid").innerHTML = cards.map(([l, v, cls]) => `<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-val ${cls || ""}">${v}</div></div>`).join("");
+    const maxP = Math.max(1, ...byVegetable.map(v => Math.abs(v.gross_profit)));
+    document.getElementById("vegChart").innerHTML = byVegetable.length ? byVegetable.slice(0, 8).map(v => `<div class="bar-row"><div class="bar-label">${v.name}</div><div class="bar-track"><div class="bar-fill ${v.gross_profit < 0 ? "neg" : ""}" style="width:${Math.min(100, Math.round(Math.abs(v.gross_profit) / maxP * 100))}%"></div></div><strong>₹${v.gross_profit.toFixed(0)}</strong></div>`).join("") : "<p>No sales data yet.</p>";
+    const expEntries = Object.entries(expenseBreakdown);
+    const maxE = Math.max(1, ...expEntries.map(([, a]) => a));
+    document.getElementById("expenseChart").innerHTML = expEntries.length ? expEntries.map(([k, a]) => `<div class="bar-row"><div class="bar-label">${k.toUpperCase()}</div><div class="bar-track"><div class="bar-fill neg" style="width:${Math.min(100, Math.round(a / maxE * 100))}%"></div></div><strong>₹${Number(a).toFixed(0)}</strong></div>`).join("") : "<p>No expenses recorded yet.</p>";
+    document.getElementById("vegTableBody").innerHTML = byVegetable.map(v => `<tr><td>${v.name}</td><td>${v.qty_sold_kg}</td><td>₹${v.sales.toFixed(2)}</td><td>₹${v.cogs.toFixed(2)}</td><td>₹${v.gross_profit.toFixed(2)}</td><td>${v.margin_pct}%</td></tr>`).join("") || "<tr><td colspan='6'>No records found.</td></tr>";
+}
+document.addEventListener("DOMContentLoaded", loadDashboard);
+</script>
+</body>
+</html>
+

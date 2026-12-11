@@ -34,7 +34,8 @@ const NAV_GROUPS = [
         title: "Overview",
         items: [
             { key: "dashboard", label: "Dashboard", url: "dashboard.html", icon: "layout-dashboard" },
-            { key: "reports", label: "Reports & Analytics", url: "reports.html", icon: "bar-chart-3" }
+            { key: "reports", label: "Reports & Analytics", url: "reports.html", icon: "bar-chart-3" },
+            { key: "veg-profit", label: "Veg Profit & Loss", url: "veg-profit.html", icon: "bar-chart-3" }
         ]
     },
     {
