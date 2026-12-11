@@ -3332,7 +3332,8 @@ body.mobile-nav-open {
 .mobile-navigation {
     position: fixed;
     top: 0;
-    left: 0;
+    right: 0;
+    left: auto;
     bottom: 0;
     width: 310px;
     max-width: 86vw;
@@ -3340,10 +3341,10 @@ body.mobile-nav-open {
     height: 100dvh;
     background: #FAF8EF;
     z-index: 9999;
-    box-shadow: 8px 0 35px rgba(0, 0, 0, 0.28);
+    box-shadow: -8px 0 35px rgba(0, 0, 0, 0.28);
     display: flex !important;
     flex-direction: column;
-    transform: translateX(-100%);
+    transform: translateX(100%);
     transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     will-change: transform;
     overflow: hidden;
@@ -4482,7 +4483,22 @@ body.mobile-nav-open {
 
     /* Mobile Floating Cart Button (replaces Offers on mobile bottom-right) */
     body {
-        padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 0;
+    }
+    .footer-top {
+        padding: 36px 0 28px !important;
+    }
+    .footer-bottom {
+        padding: 18px 0 calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .footer-bottom-content {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+    .footer-bottom-links {
+        flex-wrap: wrap !important;
+        gap: 10px 16px !important;
     }
     .offers-floating-btn {
         display: none !important;
@@ -4693,11 +4709,15 @@ body.mobile-nav-open {
         display: flex !important;
         flex-direction: column !important;
         gap: 8px !important;
+        border: none !important;
+        overflow: visible !important;
     }
     .footer-newsletter .newsletter-input {
         width: 100% !important;
+        border: 1px solid rgba(255,255,255,.25) !important;
         border-radius: 8px !important;
         height: 42px !important;
+        box-sizing: border-box !important;
     }
     .footer-newsletter .newsletter-btn {
         width: 100% !important;

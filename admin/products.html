@@ -906,9 +906,10 @@
             document.getElementById("prodId").value = "";
             document.getElementById("productForm").reset();
             populateProductCategorySelect(null, false);
-            currentUploadedImageBase64 = "/assets/images/products/fresh_cow_milk.jpg";
-            document.getElementById("imagePreview").src = currentUploadedImageBase64;
-            document.getElementById("previewLabel").textContent = "Supported: JPG, PNG, WEBP (Max 5MB). Direct server preview enabled.";
+            currentUploadedImageBase64 = "";
+            document.getElementById("imagePreview").src = "";
+            if (document.getElementById("prodCustomImage")) document.getElementById("prodCustomImage").value = "";
+            document.getElementById("previewLabel").textContent = "Upload product image: JPG, PNG, WEBP (Max 5MB).";
 
             renderFeatureBadges([
                 { icon: "🌿", text: "100% Pure & Raw", enabled: true },

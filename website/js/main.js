@@ -159,6 +159,8 @@ function initMobileNavigationDrawer() {
         mobileNav.classList.add("open");
         backdrop.classList.add("active");
         document.body.classList.add("mobile-nav-open");
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
         if (menuBtn) {
             menuBtn.setAttribute("aria-expanded", "true");
             menuBtn.textContent = "✕";
@@ -170,6 +172,8 @@ function initMobileNavigationDrawer() {
         mobileNav.classList.remove("open");
         backdrop.classList.remove("active");
         document.body.classList.remove("mobile-nav-open");
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
         if (menuBtn) {
             menuBtn.setAttribute("aria-expanded", "false");
             menuBtn.textContent = "☰";
@@ -327,9 +331,12 @@ const EMOJIS = {
 function buildProductCard(product, isShop = false) {
     const isPagesDir = window.location.pathname.includes('/pages/') || isShop;
     const productHref = isPagesDir ? `product.html?id=${product.id}` : `pages/product.html?id=${product.id}`;
-    let imgSrc = product.image;
-    if (imgSrc && !imgSrc.startsWith('http') && !imgSrc.startsWith('/')) {
+    let imgSrc = (product.image || product.image_url || "").trim();
+    if (imgSrc && !imgSrc.startsWith('http') && !imgSrc.startsWith('/') && !imgSrc.startsWith('data:')) {
         imgSrc = isPagesDir && !imgSrc.startsWith('../') ? '../' + imgSrc : imgSrc;
+    }
+    if (imgSrc && imgSrc.startsWith('/uploads/') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '5500') {
+        imgSrc = `${window.location.protocol}//${window.location.hostname}:5500${imgSrc}`;
     }
     if (imgSrc && !imgSrc.startsWith('data:')) {
         const v = product.updated_at ? new Date(product.updated_at).getTime() : (product.id ? `p${product.id}` : '');
@@ -337,8 +344,7 @@ function buildProductCard(product, isShop = false) {
             imgSrc = `${imgSrc}?v=${v}`;
         }
     }
-    const defaultFallback = isPagesDir ? '../assets/images/products/fresh_cow_milk.jpg' : '/assets/images/products/fresh_cow_milk.jpg';
-    const emoji = product.emoji || EMOJIS[product.category] || "🛒";
+    const emoji = product.emoji || EMOJIS[product.category] || "🌿";
     const card = document.createElement("div");
     card.className = "product-card";
     card.dataset.category = product.category || "";
@@ -351,7 +357,7 @@ function buildProductCard(product, isShop = false) {
         <button class="product-wishlist" title="Add to Wishlist" onclick="toggleWishlist(this)" type="button">♡</button>
         <a href="${productHref}" class="product-image">
             ${imgSrc
-                ? `<img src="${imgSrc}" alt="${product.name}" loading="lazy" onerror="this.onerror=null;this.src='${defaultFallback}';">`
+                ? `<img src="${imgSrc}" alt="${product.name}" loading="lazy" onerror="this.onerror=null;var d=document.createElement('div');d.className='product-emoji';d.textContent='${emoji}';this.replaceWith(d);">`
                 : `<div class="product-emoji">${emoji}</div>`}
         </a>
         <div class="product-info">

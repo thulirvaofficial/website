@@ -52,7 +52,7 @@ async function loadProductDetail() {
         <div class="product-gallery">
             <div class="product-main-image" id="mainImage">
                 ${detailImgSrc
-                    ? `<img src="${detailImgSrc}" alt="${product.name}" id="mainImg" onerror="this.onerror=null;this.src='../assets/images/products/fresh_cow_milk.jpg';">`
+                    ? `<img src="${detailImgSrc}" alt="${product.name}" id="mainImg" onerror="this.onerror=null;var d=document.createElement('div');d.style.fontSize='120px';d.textContent='${emoji}';this.replaceWith(d);">`
                     : `<div style="font-size:120px">${emoji}</div>`}
             </div>
         </div>
