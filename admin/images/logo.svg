@@ -14,7 +14,7 @@
   <!-- Circular Emblem -->
   <g transform="translate(10, 5)">
     <!-- Gold Arc Ring -->
-    <circle cx="45" cy="45" r="40" fill="none" stroke="url(#goldRing)" stroke-width="4" stroke-dasharray="190, 60" transform="rotate(-40 45 45)" />
+    <circle cx="45" cy="45" r="40" fill="none" stroke="url(#goldRing)" stroke-width="4" />
     
     <!-- Curved Field Base -->
     <path d="M 22 72 Q 45 80 68 72 Q 45 86 22 72 Z" fill="#1B4D3E" />
