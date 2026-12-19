@@ -147,6 +147,11 @@ function initMobileNavigationDrawer() {
         </div>
     `;
 
+    // Portal mobileNav directly under document.body so sticky header stacking contexts never trap fixed positioning
+    if (mobileNav.parentElement !== document.body) {
+        document.body.appendChild(mobileNav);
+    }
+
     // Ensure backdrop element exists
     let backdrop = document.querySelector(".mobile-nav-backdrop");
     if (!backdrop) {
@@ -155,12 +160,19 @@ function initMobileNavigationDrawer() {
         document.body.appendChild(backdrop);
     }
 
+    let drawerPushedState = false;
     function openMobileDrawer() {
         mobileNav.classList.add("open");
         backdrop.classList.add("active");
         document.body.classList.add("mobile-nav-open");
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
+        if (!drawerPushedState && window.history && typeof window.history.pushState === "function") {
+            try {
+                window.history.pushState({ thulirvaDrawer: true }, "");
+                drawerPushedState = true;
+            } catch (_) {}
+        }
         if (menuBtn) {
             menuBtn.setAttribute("aria-expanded", "true");
             menuBtn.textContent = "✕";
@@ -168,17 +180,30 @@ function initMobileNavigationDrawer() {
         updateDrawerCartCount();
     }
 
-    function closeMobileDrawer() {
+    function closeMobileDrawer(fromPopState = false) {
+        const wasOpen = mobileNav.classList.contains("open");
         mobileNav.classList.remove("open");
         backdrop.classList.remove("active");
         document.body.classList.remove("mobile-nav-open");
         document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
+        if (wasOpen && drawerPushedState && !fromPopState && window.history && typeof window.history.back === "function") {
+            drawerPushedState = false;
+            try { window.history.back(); } catch (_) {}
+        } else {
+            drawerPushedState = false;
+        }
         if (menuBtn) {
             menuBtn.setAttribute("aria-expanded", "false");
             menuBtn.textContent = "☰";
         }
     }
+
+    window.addEventListener("popstate", () => {
+        if (mobileNav.classList.contains("open")) {
+            closeMobileDrawer(true);
+        }
+    });
 
     function updateDrawerCartCount() {
         const count = getCart().reduce((s, i) => s + Number(i.quantity), 0);
@@ -205,7 +230,7 @@ function initMobileNavigationDrawer() {
         };
     }
 
-    backdrop.onclick = closeMobileDrawer;
+    backdrop.onclick = () => closeMobileDrawer(false);
 
     // Close when tapping links
     mobileNav.querySelectorAll(".mobile-nav-link").forEach(link => {
