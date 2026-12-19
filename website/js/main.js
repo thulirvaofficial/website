@@ -377,7 +377,7 @@ function buildProductCard(product, isShop = false) {
                     </a>
                 ` : `
                     <div class="sub-card-tag">
-                        <span class="sub-card-tag-icon">🌿</span> Farm Fresh Direct
+                        <span class="sub-card-tag-icon">🌿</span> Fresh Cow Milk
                     </div>
                 `}
             </div>
