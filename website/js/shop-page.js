@@ -8,7 +8,7 @@ let currentCat = "all";
 let shopCategories = [];
 
 async function initShop() {
-    const grid = document.getElementById("shopProductGrid");
+    const grid = document.getElementById("shopGrid");
     try {
         const [prodRes, catRes] = await Promise.all([
             fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" }),
@@ -79,15 +79,27 @@ function renderCategorySidebar() {
     const container = document.getElementById("shopCategoriesList");
     if (!container) return;
 
-    let html = `<div class="sidebar-category ${currentCat === 'all' ? 'active' : ''}" data-cat="all">🛒 All Products <span id="cnt-all">${shopAllProducts.length}</span></div>`;
+    let html = `<div class="sidebar-category ${currentCat === 'all' ? 'active' : ''}" data-cat="all">
+        <div class="sidebar-cat-thumb">🛒</div>
+        <span class="sidebar-cat-name">All Products</span>
+        <span class="sidebar-cat-count" id="cnt-all">${shopAllProducts.length}</span>
+    </div>`;
 
     shopCategories.forEach(c => {
         const catKey = c.name;
         const count = countProductsForCat(catKey, c);
         const emoji = c.emoji || c.category_icon || "🌾";
+        const imgUrl = (c.image || c.image_url || "").trim();
         const title = c.displayName || c.display_name || c.name;
         const safeKey = String(catKey || "").replace(/"/g, "&quot;");
-        html += `<div class="sidebar-category ${currentCat === catKey ? 'active' : ''}" data-cat="${safeKey}">${emoji} ${title} <span data-cat-count="${safeKey}">${count}</span></div>`;
+        const thumbHtml = imgUrl
+            ? `<img src="${imgUrl}" alt="${title}" loading="lazy" onerror="this.parentElement.textContent='${emoji}';">`
+            : emoji;
+        html += `<div class="sidebar-category ${currentCat === catKey ? 'active' : ''}" data-cat="${safeKey}">
+            <div class="sidebar-cat-thumb">${thumbHtml}</div>
+            <span class="sidebar-cat-name">${title}</span>
+            <span class="sidebar-cat-count" data-cat-count="${safeKey}">${count}</span>
+        </div>`;
     });
 
     container.innerHTML = html;

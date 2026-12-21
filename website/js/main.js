@@ -392,7 +392,9 @@ function buildProductCard(product, isShop = false) {
             <div class="product-weight">${product.weight || "Standard Pack"}</div>
             <div class="product-price-row">
                 <span class="product-price">₹${product.price}</span>
-                ${product.mrp ? `<span class="product-old-price">₹${product.mrp}</span>` : ""}
+                ${product.mrp && Number(product.mrp) > Number(product.price)
+                    ? `<span class="product-old-price">₹${product.mrp}</span><span class="product-discount-badge">${Math.round(((Number(product.mrp) - Number(product.price)) / Number(product.mrp)) * 100)}% OFF</span>`
+                    : (product.mrp ? `<span class="product-old-price">₹${product.mrp}</span>` : "")}
             </div>
             <div class="product-actions">
                 <button class="add-to-cart" id="btn-${product.id}" type="button">Add to Cart</button>
