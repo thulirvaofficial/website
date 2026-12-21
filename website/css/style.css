@@ -3768,10 +3768,38 @@ body.mobile-nav-open {
         margin-left: 2px;
     }
 
+    .page-hero {
+        padding: 26px 0 22px !important;
+    }
+    .page-hero .breadcrumb {
+        margin-bottom: 8px !important;
+        font-size: 11.5px !important;
+    }
+    .page-hero h1 {
+        font-size: clamp(26px, 7vw, 34px) !important;
+        margin-bottom: 6px !important;
+    }
+    .page-hero p {
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+    }
+    section.shop-catalog-section {
+        padding: 16px 0 84px !important;
+    }
+    .shop-header {
+        flex-direction: column-reverse !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        margin-bottom: 12px !important;
+    }
+    .shop-search-wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
     .shop-layout {
         display: flex !important;
         flex-direction: column !important;
-        gap: 12px !important;
+        gap: 10px !important;
         width: 100%;
         max-width: 100%;
         min-width: 0;

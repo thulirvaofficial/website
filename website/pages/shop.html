@@ -371,7 +371,7 @@
     </div>
 </div>
 
-<section style="background:var(--light-cream)">
+<section class="shop-catalog-section" style="background:var(--light-cream)">
     <div class="container">
         <div class="shop-layout">
             <aside class="shop-sidebar">
@@ -401,7 +401,7 @@
             <main class="shop-main">
                 <div class="shop-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
                     <p id="shopResultCount" style="margin:0; font-size:14px; font-weight:600; color:var(--text-mid);">Loading products...</p>
-                    <div style="position:relative; width:100%; max-width:320px;">
+                    <div class="shop-search-wrap" style="position:relative; width:100%; max-width:320px;">
                         <input type="text" id="shopSearchInput" class="thulirva-pill-search" placeholder="Search products..." oninput="handleShopSearch(this.value)">
                         <span style="position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--forest-green); pointer-events: none;">🔍</span>
                     </div>
