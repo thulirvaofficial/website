@@ -119,11 +119,18 @@
         .qr-section {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 16px;
             background: rgba(0, 0, 0, 0.25);
             padding: 16px;
             border-radius: 14px;
             margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 600px) {
+            .download-hero { padding: 36px 0 48px; }
+            .download-card { padding: 18px; }
+            .btn-download-apk { font-size: 15px; padding: 14px 18px; }
+            .qr-section { justify-content: center; text-align: center; gap: 12px; }
         }
         .qr-img {
             width: 90px;
@@ -131,6 +138,7 @@
             background: #ffffff;
             padding: 6px;
             border-radius: 10px;
+            flex-shrink: 0;
         }
         .step-card {
             background: #ffffff;
@@ -191,11 +199,22 @@
 </head>
 <body>
 
+<div id="announcementTopBar"></div>
+<div class="announcement-bar">
+    <div class="container announcement-content">
+        <span>🌿 Pure by Nature, Made for You!</span>
+        <span>🌾 Farm Fresh</span>
+        <span>✕ No Preservatives</span>
+        <span>🚚 Home Delivery</span>
+        <span>📞 93606 71533</span>
+    </div>
+</div>
+
 <header class="site-header">
     <div class="container header-container">
         <a href="../index.html" class="brand">
             <div class="brand-logo-wrap">
-                <img src="../assets/images/thulirva-favicon-512.png" alt="THULIRVA" class="brand-logo-img" width="44" height="44">
+                <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA – Rooted in Nature" class="brand-logo-img" width="44" height="44">
                 <div class="brand-text">
                     <span class="brand-name">THULIRVA</span>
                     <span class="brand-tagline">ROOTED IN NATURE</span>
@@ -213,10 +232,13 @@
             <a href="download-app.html" class="nav-link active" style="color:#E6B943; font-weight:700;">Get App 📲</a>
         </nav>
         <div class="header-actions">
+            <button class="header-icon" id="headerAiBtn" title="AI Support (EN / தமிழ்)" onclick="if(window.openThulirvaAiChat)window.openThulirvaAiChat()">🤖</button>
+            <button class="header-icon" id="searchBtn" title="Search">🔍</button>
+            <a href="account.html" class="header-icon" title="Account">👤</a>
             <a href="cart.html" class="cart-button" title="Cart">
                 🛒<span class="cart-count" id="cartCount">0</span>
             </a>
-            <button class="mobile-menu-button" id="mobileMenuButton">☰</button>
+            <button class="mobile-menu-button" id="mobileMenuButton" aria-label="Open menu">☰</button>
         </div>
     </div>
     <nav class="mobile-navigation" id="mobileNavigation">
@@ -268,7 +290,7 @@
             <div>
                 <div class="download-card">
                     <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
-                        <img src="../assets/images/thulirva-favicon-512.png" alt="THULIRVA App Icon" style="width: 58px; height: 58px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                        <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA App Icon" style="width: 58px; height: 58px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
                         <div>
                             <h3 style="font-size: 18px; font-weight: 800; color: #ffffff; margin-bottom: 2px;">THULIRVA Customer App</h3>
                             <div style="font-size: 12px; color: #F7D97B;" id="releaseVersionBadge">Checking latest version...</div>
@@ -398,28 +420,87 @@
 </section>
 
 <!-- Footer -->
-<footer style="background: #0a2518; color: #FFF9E9; padding: 40px 0; text-align: center; font-size: 13px;">
-    <div class="container">
-        <div style="margin-bottom: 12px; font-weight: 700; color: #E6B943; font-size: 16px;">THULIRVA — Rooted in Nature</div>
-        <p style="opacity: 0.7; max-width: 500px; margin: 0 auto 16px;">Pure Cow Milk, Paneer, Cow Ghee, Curd & Cold-Pressed Natural Agro Products delivered fresh every morning.</p>
-        <div style="opacity: 0.5;">&copy; 2026 THULIRVA. All rights reserved.</div>
+<footer class="site-footer">
+    <div class="footer-top">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="brand-logo-wrap">
+                    <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA – Rooted in Nature" class="brand-logo-img" width="44" height="44">
+                    <div class="brand-text">
+                        <span class="brand-name" style="color:#e5c97a;">THULIRVA</span>
+                        <span class="brand-tagline" style="color:#c8dbbf;">ROOTED IN NATURE</span>
+                    </div>
+                </div>
+                <p class="footer-tagline">Pure by Nature, Made for You! Fresh agro and dairy products from our farms to your table.</p>
+                <div class="footer-social">
+                    <a href="#" class="social-icon" title="Instagram">📷</a>
+                    <a href="#" class="social-icon" title="Facebook">📘</a>
+                    <a href="#" class="social-icon" title="YouTube">▶️</a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Shop</h3>
+                <a href="shop.html">Milk</a>
+                <a href="shop.html">Curd</a>
+                <a href="shop.html">Paneer</a>
+                <a href="shop.html">Ghee &amp; Butter</a>
+                <a href="shop.html">Oils</a>
+                <a href="shop.html">Masalas</a>
+            </div>
+            <div class="footer-column">
+                <h3>Company</h3>
+                <a href="about.html">About Us</a>
+                <a href="farms.html">Our Farms</a>
+                <a href="recipes.html">Recipes</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="download-app.html" style="color:#E6B943; font-weight:700;">Download Android App</a>
+            </div>
+            <div class="footer-column">
+                <h3>Help</h3>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return &amp; Refund</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms &amp; Conditions</a>
+                <a href="#">FAQ</a>
+            </div>
+            <div class="footer-newsletter">
+                <h3>Subscribe to Newsletter</h3>
+                <p>Get updates on new products, offers and farm stories.</p>
+                <div class="newsletter-form">
+                    <input type="email" placeholder="Email Address" class="newsletter-input" id="newsletterEmail">
+                    <button class="newsletter-btn" id="newsletterBtn">Subscribe</button>
+                </div>
+                <div class="footer-column" style="margin-top:20px">
+                    <p>📞 93606 71533</p>
+                    <p>✉ support@thulirva.com</p>
+                    <p>📍 No 1, Mayana Salai, Thimmarajampettai, Kanchipuram - 631601, Tamil Nadu</p>
+                    <p>🕐 Mon-Sun: 6:00 AM - 8:00 PM (Fresh Morning Dispatch)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container footer-bottom-content">
+            <p>© 2026 THULIRVA. Pure by Nature, Made for You!</p>
+            <div class="footer-bottom-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Sitemap</a>
+            </div>
+        </div>
     </div>
 </footer>
+
+<div class="toast" id="toast"></div>
+<script src="../js/connectivity.js"></script>
+<script src="../js/main.js?v=20261203"></script>
+<script src="../js/ai-assistant.js?v=20261203"></script>
 
 <script>
 // Toggle FAQ
 function toggleFaq(el) {
     const parent = el.closest(".faq-item");
     parent.classList.toggle("active");
-}
-
-// Mobile navigation toggle
-const mobBtn = document.getElementById("mobileMenuButton");
-const mobNav = document.getElementById("mobileNavigation");
-if (mobBtn && mobNav) {
-    mobBtn.addEventListener("click", () => {
-        mobNav.classList.toggle("open");
-    });
 }
 
 // Fetch latest release details dynamically from backend

@@ -54,7 +54,7 @@ function initMobileNavigationDrawer() {
         <div class="mobile-nav-drawer-header">
             <div class="mobile-nav-drawer-brand">
                 <div class="mobile-nav-drawer-logo-wrap">
-                    <img src="${rootPrefix}assets/images/thulirva-favicon-512.png" alt="THULIRVA" class="mobile-nav-drawer-logo" onerror="this.onerror=null;this.src='${rootPrefix}assets/images/logo_circle_emblem.png';">
+                    <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA" class="mobile-nav-drawer-logo" onerror="this.onerror=null;this.src='${rootPrefix}assets/images/logo_circle_emblem.png';">
                 </div>
                 <div class="mobile-nav-drawer-brand-text">
                     <span class="mobile-nav-drawer-title">THULIRVA</span>
