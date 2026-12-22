@@ -524,7 +524,8 @@ async function loadProducts() {
     if (!grid) return;
 
     try {
-        const res = await fetch(`${API}/products?_t=${Date.now()}`, {
+        const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+        const res = await fetch(`${API}/products?service_type=${encodeURIComponent(activeSvc)}&_t=${Date.now()}`, {
             cache: "no-store",
             headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
         });
@@ -992,7 +993,8 @@ async function loadDynamicHomepageCategories() {
     if (!grid) return;
 
     try {
-        const res = await fetch(`/api/categories?t=${Date.now()}`, { cache: "no-store" });
+        const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+        const res = await fetch(`/api/categories?service_type=${encodeURIComponent(activeSvc)}&t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.categories || !data.categories.length) return;
@@ -1047,6 +1049,7 @@ async function loadDynamicHomepageCategories() {
                     <div class="category-content" style="padding:14px 16px;">
                         <h3>${title}</h3>
                         ${desc ? `<span>${desc}</span>` : `<span>Fresh &amp; Direct</span>`}
+                        ${Number(c.itemCount) > 0 ? `<small class="category-item-count">${c.itemCount} item${Number(c.itemCount) !== 1 ? "s" : ""}</small>` : ""}
                     </div>
                 </a>
             `;
@@ -1276,4 +1279,9 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", () => {
     loadActiveAnnouncements();
     loadDynamicHomepageCategories();
+});
+
+window.addEventListener("thulirva:serviceChanged", () => {
+    loadDynamicHomepageCategories();
+    loadProducts();
 });

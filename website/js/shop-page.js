@@ -66,23 +66,27 @@ window.addEventListener("thulirva:serviceChanged", () => {
     initShop();
 });
 
+function normalizeCatStr(v) {
+    return String(v || "").toLowerCase().replace(/_/g, " ").trim();
+}
+
 function matchesCategory(product, targetCat, catObj = null) {
     if (!targetCat || targetCat === "all") return true;
     if (catObj && catObj.id !== undefined && product.category_id !== undefined && product.category_id !== null) {
         if (String(product.category_id) === String(catObj.id)) return true;
     }
-    const target = String(targetCat).toLowerCase().trim();
+    const target = normalizeCatStr(targetCat);
     const candidates = [
         product.category,
         product.category_name,
         product.category_display_name,
         product.category_slug,
         product.category_key
-    ].filter(Boolean).map(v => String(v).toLowerCase().trim());
+    ].filter(Boolean).map(normalizeCatStr);
 
     if (catObj) {
         const catNames = [catObj.name, catObj.displayName, catObj.display_name, catObj.slug, catObj.category_key]
-            .filter(Boolean).map(v => String(v).toLowerCase().trim());
+            .filter(Boolean).map(normalizeCatStr);
         if (candidates.some(c => catNames.includes(c))) return true;
     }
     if (target === "meat") {

@@ -5936,5 +5936,233 @@ label {
     }
 }
 
+/* =========================================================
+   COMPLETE RESPONSIVE ARCHITECTURE (320px - 1440px+)
+   ========================================================= */
+
+/* Category Item Count & Uniform Card Layout */
+.category-item-count {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--forest-green);
+    background: var(--pale-green);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.product-card .product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-card .product-actions {
+    margin-top: auto;
+}
+
+/* Large Desktops (1440px+) */
+@media (min-width: 1440px) {
+    .container {
+        width: min(calc(100% - 64px), 1320px);
+    }
+    .shop-product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+/* Laptops (1024px - 1439px) */
+@media (min-width: 1024px) and (max-width: 1439px) {
+    .category-grid {
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 16px;
+    }
+    .shop-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+/* Tablets (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hero-canvas {
+        padding: 32px 24px !important;
+        min-height: 360px !important;
+    }
+    .hero-cohesive-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 20px;
+    }
+    .hero-product-stage {
+        height: 300px;
+    }
+    .hero-stage-bottle {
+        height: 270px;
+    }
+    .category-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    .shop-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    .footer-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 24px !important;
+    }
+}
+
+/* Large Mobile Phones & Mobile (<= 767px) */
+@media (max-width: 767px) {
+    /* Header */
+    .header-container {
+        gap: 6px;
+        min-height: 58px;
+    }
+    .header-actions {
+        gap: 6px;
+    }
+    .header-icon,
+    .mobile-menu-button {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+    }
+
+    /* Hero single-column compact layout */
+    .hero {
+        padding: 12px 0 18px !important;
+    }
+    .hero-canvas {
+        padding: 22px 16px 24px !important;
+        min-height: auto !important;
+    }
+    .hero-cohesive-grid {
+        grid-template-columns: 1fr !important;
+        gap: 18px !important;
+        text-align: center;
+    }
+    .hero-editorial-left {
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .hero-headline {
+        font-size: clamp(26px, 7.2vw, 34px) !important;
+        line-height: 1.14 !important;
+    }
+    .hero-lead {
+        font-size: 14px !important;
+        margin-bottom: 16px !important;
+    }
+    .hero-cta-group {
+        justify-content: center !important;
+        gap: 8px !important;
+    }
+    .hero-product-stage {
+        height: 220px !important;
+        margin-top: 4px;
+    }
+    .hero-stage-bottle {
+        height: 200px !important;
+        max-height: 200px !important;
+    }
+
+    /* Category Grid 2-col */
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+    .category-card-img-wrap,
+    .category-image {
+        height: 120px !important;
+    }
+
+    /* Shop Product Grid 2-col */
+    .shop-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    /* Subscription Section stacking */
+    .sub-grid,
+    .plans-grid,
+    .subscription-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+
+    /* Floating buttons & KC bottom bar harmony */
+    body[data-service="meat_seafood"].kc-has-cart .mobile-floating-cart-btn {
+        display: none !important;
+    }
+    .mobile-floating-cart-btn {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 940 !important;
+    }
+
+    /* Footer clean mobile stack */
+    .footer-top {
+        padding: 40px 0 28px !important;
+    }
+    .footer-grid {
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
+    }
+    .footer-brand .brand-name {
+        font-size: 24px !important;
+    }
+    .footer-tagline {
+        max-width: 100% !important;
+    }
+    .newsletter-form {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .newsletter-input,
+    .newsletter-btn {
+        width: 100%;
+    }
+}
+
+/* Narrow Mobile Phones (320px - 480px) */
+@media (max-width: 480px) {
+    .container {
+        width: calc(100% - 24px);
+    }
+    .hero-product-stage {
+        height: 190px !important;
+    }
+    .hero-stage-bottle {
+        height: 175px !important;
+        max-height: 175px !important;
+    }
+    .hero-btn-primary,
+    .hero-btn-secondary,
+    .hero-btn-offers {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 349px) {
+    .shop-product-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
 
 
