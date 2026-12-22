@@ -24,7 +24,18 @@
         package: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
         user: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
         cart: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
-        mapPin: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`
+        mapPin: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        chevronRight: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
+        edit: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+        bell: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+        shield: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+        fileText: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>`,
+        helpCircle: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>`,
+        logOut: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`,
+        clock: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+        trash: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+        close: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+        refresh: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>`
     };
 
     let _cachedProducts = null;
@@ -69,13 +80,18 @@
         `;
     }
 
-    function servicePillsHtml() {
+    function servicePillsHtml(activePage) {
+        const thHref = activePage === "account"
+            ? "/pages/account.html"
+            : activePage === "orders"
+                ? "/pages/account.html#orders"
+                : "/index.html";
         return `
-            <a href="/index.html" class="kc-sw-card">
+            <a href="${thHref}" class="kc-sw-card">
                 <img src="${C.THULIRVA_LOGO}" alt="Thulirva">
                 <span class="kc-sw-card-text"><strong>Thulirva</strong><small>Dairy &amp; Agro</small></span>
             </a>
-            <a href="/kc/index.html" class="kc-sw-card active" aria-current="true">
+            <a href="${activePage === "account" ? "/kc/account.html" : activePage === "orders" ? "/kc/orders.html" : "/kc/index.html"}" class="kc-sw-card active" aria-current="true">
                 <img src="${C.KC_LOGO}" alt="Kari &amp; Catch">
                 <span class="kc-sw-card-text"><strong>Kari &amp; Catch</strong><small>Meat &amp; Seafood</small></span>
             </a>
@@ -85,21 +101,32 @@
     function renderKCHeader(activePage) {
         const mount = document.getElementById("kcHeaderMount");
         if (!mount) return;
+        const isAccountShell = activePage === "account" || activePage === "orders";
+        document.body.classList.toggle("kc-account-shell", isAccountShell);
+
         const loc = C.esc(getSavedLocation());
-        const navItems = [
-            { id: "home", label: "Home", href: "/kc/index.html" },
-            { id: "shop", label: "All Products", href: "/kc/shop.html" },
-            { id: "meat", label: "Meat", href: "/kc/shop.html?category=Meat" },
-            { id: "seafood", label: "Seafood", href: "/kc/shop.html?category=Seafood" },
-            { id: "eggs", label: "Eggs", href: "/kc/shop.html?category=Eggs" },
-            { id: "about", label: "About", href: "/kc/about.html" },
-            { id: "checkout", label: "Pre-Order", href: "/kc/checkout.html" }
-        ];
+        const navItems = isAccountShell
+            ? [
+                { id: "home", label: "Home", href: "/kc/index.html" },
+                { id: "shop", label: "Shop Cuts", href: "/kc/shop.html" },
+                { id: "orders", label: "My Orders", href: "/kc/orders.html" },
+                { id: "account", label: "Account", href: "/kc/account.html" }
+            ]
+            : [
+                { id: "home", label: "Home", href: "/kc/index.html" },
+                { id: "shop", label: "All Products", href: "/kc/shop.html" },
+                { id: "meat", label: "Meat", href: "/kc/shop.html?category=Meat" },
+                { id: "seafood", label: "Seafood", href: "/kc/shop.html?category=Seafood" },
+                { id: "eggs", label: "Eggs", href: "/kc/shop.html?category=Eggs" },
+                { id: "about", label: "About", href: "/kc/about.html" },
+                { id: "checkout", label: "Pre-Order", href: "/kc/checkout.html" }
+            ];
 
         mount.innerHTML = `
             <div class="kc-top-svc-bar" role="navigation" aria-label="Switch Service">
-                <div class="kc-container kc-top-svc-inner">${servicePillsHtml()}</div>
+                <div class="kc-container kc-top-svc-inner">${servicePillsHtml(activePage)}</div>
             </div>
+            ${isAccountShell ? "" : `
             <div class="kc-announce">
                 <div class="kc-container kc-announce-inner">
                     <span>Fresh Cuts Prepared to Order</span>
@@ -107,8 +134,8 @@
                     <span>Scheduled Pre-Order Delivery</span>
                     <span>Support: 93606 71533</span>
                 </div>
-            </div>
-            <header class="kc-header">
+            </div>`}
+            <header class="kc-header ${isAccountShell ? "kc-header-compact" : ""}">
                 <div class="kc-container kc-header-inner">
                     <a href="/kc/index.html" class="kc-brand">
                         <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-brand-logo">
@@ -121,8 +148,8 @@
                         ${navItems.map(n => `<a href="${n.href}" class="kc-nav-link ${activePage === n.id ? "active" : ""}">${n.label}</a>`).join("")}
                     </nav>
                     <div class="kc-header-actions">
-                        <a href="/kc/shop.html#search" class="kc-icon-btn" title="Search Kari &amp; Catch" aria-label="Search">${KC_ICONS.search}</a>
-                        <a href="/kc/account.html" class="kc-icon-btn ${activePage === "account" ? "active" : ""}" title="Kari &amp; Catch Orders" aria-label="Account">${KC_ICONS.user}</a>
+                        ${isAccountShell ? "" : `<a href="/kc/shop.html#search" class="kc-icon-btn" title="Search Kari &amp; Catch" aria-label="Search">${KC_ICONS.search}</a>`}
+                        ${isAccountShell ? "" : `<a href="/kc/account.html" class="kc-icon-btn" title="Account" aria-label="Account">${KC_ICONS.user}</a>`}
                         <a href="/kc/cart.html" class="kc-cart-pill">
                             ${KC_ICONS.cart}
                             <span>Cart</span>
@@ -132,8 +159,8 @@
                 </div>
             </header>
 
-            <div class="kc-mob-shell">
-                <div class="kc-mob-sw-bar" role="navigation" aria-label="Switch Service">${servicePillsHtml()}</div>
+            <div class="kc-mob-shell ${isAccountShell ? "kc-mob-shell-compact" : ""}">
+                <div class="kc-mob-sw-bar" role="navigation" aria-label="Switch Service">${servicePillsHtml(activePage)}</div>
                 <div class="kc-mob-top">
                     <a href="/kc/index.html" class="kc-mob-left">
                         <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-mob-logo">
@@ -147,17 +174,17 @@
                         </div>
                     </a>
                     <div class="kc-mob-actions">
-                        <a href="/kc/account.html" class="kc-mob-icon" aria-label="Account">${KC_ICONS.user}</a>
                         <a href="/kc/cart.html" class="kc-mob-icon" aria-label="Kari &amp; Catch Cart">
                             ${KC_ICONS.cart}
                             <span class="kc-mob-badge kc-js-cart-count" data-hide-zero="true" style="display:none;">0</span>
                         </a>
                     </div>
                 </div>
+                ${isAccountShell ? "" : `
                 <div class="kc-mob-tabs" role="tablist" aria-label="Kari &amp; Catch Categories">
                     ${KC_TABS.map(t => `<button type="button" role="tab" class="kc-mob-tab" data-kc-tab="${C.esc(t.key)}">${C.esc(t.label)}</button>`).join("")}
                 </div>
-                <div class="kc-mob-search" id="kcMobSearchMount"></div>
+                <div class="kc-mob-search" id="kcMobSearchMount"></div>`}
             </div>
         `;
 
@@ -170,19 +197,20 @@
             });
         }
 
-        mount.querySelectorAll(".kc-mob-tab").forEach(tab => {
-            tab.addEventListener("click", () => {
-                const key = tab.dataset.kcTab;
-                if (typeof window.onKcSelectCategory === "function" && window.location.pathname.endsWith("/shop.html")) {
-                    window.onKcSelectCategory(key);
-                } else {
-                    const q = key && key !== "all" ? `?category=${encodeURIComponent(key)}` : "";
-                    window.location.href = `/kc/shop.html${q}`;
-                }
+        if (!isAccountShell) {
+            mount.querySelectorAll(".kc-mob-tab").forEach(tab => {
+                tab.addEventListener("click", () => {
+                    const key = tab.dataset.kcTab;
+                    if (typeof window.onKcSelectCategory === "function" && window.location.pathname.endsWith("/shop.html")) {
+                        window.onKcSelectCategory(key);
+                    } else {
+                        const q = key && key !== "all" ? `?category=${encodeURIComponent(key)}` : "";
+                        window.location.href = `/kc/shop.html${q}`;
+                    }
+                });
             });
-        });
-
-        renderKCSearch("kcMobSearchMount", { compact: true });
+            renderKCSearch("kcMobSearchMount", { compact: true });
+        }
 
         if (!document.getElementById("kcBottomBar")) {
             const bar = document.createElement("a");
@@ -203,12 +231,12 @@
             const bnav = document.createElement("nav");
             bnav.id = "kcMobBottomNav";
             bnav.className = "kc-mob-bottom-nav";
-            bnav.setAttribute("aria-label", "Kari &amp; Catch Mobile Navigation");
+            bnav.setAttribute("aria-label", "Kari & Catch Mobile Navigation");
             bnav.innerHTML = `
                 <a href="/kc/index.html" class="kc-bnav-item ${activePage === "home" ? "active" : ""}">${KC_ICONS.home}<span>Home</span></a>
                 <a href="/kc/shop.html" class="kc-bnav-item ${["shop", "meat", "seafood", "eggs"].includes(activePage) ? "active" : ""}">${KC_ICONS.layoutGrid}<span>Categories</span></a>
                 <button type="button" class="kc-bnav-item" id="kcBnavSearchBtn">${KC_ICONS.search}<span>Search</span></button>
-                <a href="/kc/account.html" class="kc-bnav-item ${activePage === "account" ? "active" : ""}">${KC_ICONS.package}<span>Orders</span></a>
+                <a href="/kc/orders.html" class="kc-bnav-item ${activePage === "orders" ? "active" : ""}">${KC_ICONS.package}<span>Orders</span></a>
                 <a href="/kc/account.html" class="kc-bnav-item ${activePage === "account" ? "active" : ""}">${KC_ICONS.user}<span>Account</span></a>
             `;
             document.body.appendChild(bnav);
@@ -259,7 +287,8 @@
                             <a href="/kc/shop.html">All Products</a>
                             <a href="/kc/cart.html">Cart</a>
                             <a href="/kc/checkout.html">Pre-Order Checkout</a>
-                            <a href="/kc/account.html">Order History</a>
+                            <a href="/kc/orders.html">My Orders</a>
+                            <a href="/kc/account.html">Account</a>
                         </div>
                         <div>
                             <h4>Other Services</h4>
@@ -772,7 +801,7 @@
                     icon: "✅",
                     title: "Kari &amp; Catch Pre-Order Confirmed!",
                     message: `Order ${data.order?.order_number || `#${data.order?.id || ""}`} is scheduled for ${document.getElementById("kcDate").value} (${selectedSlotLabel}).`,
-                    actionHref: "/kc/account.html",
+                    actionHref: "/kc/orders.html",
                     actionLabel: "Track Orders"
                 });
             } catch (err) {
@@ -783,62 +812,555 @@
         });
     }
 
-    async function renderKCOrderHistory(mountId) {
-        const mount = document.getElementById(mountId);
-        if (!mount) return;
+    function openKcModal(title, bodyHtml, width = 520) {
+        let bg = document.getElementById("kcUiModalBg");
+        if (!bg) {
+            bg = document.createElement("div");
+            bg.id = "kcUiModalBg";
+            bg.className = "kc-modal-bg";
+            bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+            document.body.appendChild(bg);
+        }
+        bg.innerHTML = `
+            <div class="kc-modal-card" style="max-width:${width}px;" role="dialog" aria-modal="true" aria-label="${C.esc(title)}">
+                <div class="kc-modal-head">
+                    <h3>${C.esc(title)}</h3>
+                    <button type="button" class="kc-modal-close" id="kcUiModalCloseBtn" aria-label="Close">${KC_ICONS.close}</button>
+                </div>
+                <div class="kc-modal-body">${bodyHtml}</div>
+            </div>
+        `;
+        bg.querySelector("#kcUiModalCloseBtn").onclick = () => bg.classList.remove("open");
+        bg.classList.add("open");
+        return bg;
+    }
+
+    function kcOrderStatusMeta(o) {
+        const raw = String(o.preparation_status || o.order_status || o.status || "confirmed").toLowerCase();
+        if (raw.includes("cancel") || raw.includes("reject")) return { step: 0, label: "Cancelled", cls: "cancelled" };
+        if (raw.includes("deliver") && !raw.includes("out")) return { step: 4, label: "Delivered", cls: "delivered" };
+        if (raw.includes("out") || raw.includes("ship") || raw.includes("dispatch") || raw.includes("transit")) return { step: 3, label: "Out for Delivery", cls: "transit" };
+        if (raw.includes("prep") || raw.includes("clean") || raw.includes("cut") || raw.includes("pack") || raw.includes("process")) return { step: 2, label: "Preparing Cuts", cls: "preparing" };
+        return { step: 1, label: "Confirmed", cls: "confirmed" };
+    }
+
+    function formatOrderDate(raw) {
+        if (!raw) return "Recently placed";
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return String(raw);
+        return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    async function fetchKcOrdersForUser() {
         const user = C.getUser();
         const identifier = user?.id || user?.email || user?.phone;
-        if (!identifier) {
+        if (!identifier) return { authRequired: true, orders: [] };
+        const headers = {};
+        const tok = C.getToken();
+        if (tok) headers["Authorization"] = `Bearer ${tok}`;
+        const res = await fetch(`/api/orders/user/${encodeURIComponent(identifier)}?service_type=${C.KC_SERVICE}`, { headers, cache: "no-store" });
+        const data = await res.json();
+        const orders = (data.orders || []).filter(o => String(o.service_type || "").toLowerCase() === C.KC_SERVICE);
+        return { authRequired: false, orders };
+    }
+
+    function showKcOrderDetailsModal(o) {
+        const meta = kcOrderStatusMeta(o);
+        const items = Array.isArray(o.items) ? o.items : [];
+        const payStatus = String(o.payment_status || (String(o.payment_method || "").toLowerCase() === "cod" ? "Cash on Delivery" : "Pending")).toUpperCase();
+        openKcModal(`Order ${o.order_number || `#${o.id}`}`, `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+                <span class="kc-status-pill ${meta.cls}">${C.esc(meta.label)}</span>
+                <span style="font-size:12px;color:var(--kc-muted);">${C.esc(formatOrderDate(o.created_at))}</span>
+            </div>
+            ${meta.step > 0 ? `
+                <div class="kc-track-steps" style="margin-bottom:14px;">
+                    ${["Confirmed", "Preparing", "On the Way", "Delivered"].map((lbl, idx) => `
+                        <div class="kc-track-step ${meta.step >= idx + 1 ? "done" : ""}">
+                            <span class="dot"></span>
+                            <span>${lbl}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            ` : ""}
+            <div class="kc-detail-block">
+                <div class="kc-detail-label">Scheduled Delivery</div>
+                <div><strong>${C.esc(o.scheduled_delivery_date || "Scheduled")}</strong> &bull; ${C.esc(o.scheduled_slot_label || "Standard Slot")}</div>
+            </div>
+            <div class="kc-detail-block">
+                <div class="kc-detail-label">Items (${items.length})</div>
+                ${items.map(it => `
+                    <div class="kc-detail-item-row">
+                        <div>
+                            <strong>${C.esc(it.product_name || it.name || "KC Cut")}</strong>
+                            <div style="font-size:11.5px;color:var(--kc-muted);">${[it.weight, it.cut_type, it.cleaning_option].filter(Boolean).map(C.esc).join(" • ") || "Standard prep"} &times; ${Number(it.quantity || 1)}</div>
+                        </div>
+                        <strong>₹${(Number(it.price || 0) * Number(it.quantity || 1)).toFixed(0)}</strong>
+                    </div>
+                `).join("")}
+            </div>
+            <div class="kc-detail-block">
+                <div class="kc-detail-label">Delivery Address</div>
+                <div style="font-size:13px;">${C.esc(o.address || "Saved address")}${o.city ? `, ${C.esc(o.city)}` : ""}${o.pincode ? ` - ${C.esc(o.pincode)}` : ""}</div>
+            </div>
+            <div class="kc-detail-block">
+                <div class="kc-detail-label">Payment &amp; Total</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="kc-pay-pill">${C.esc(o.payment_method || "Prepaid")} • ${C.esc(payStatus)}</span>
+                    <strong style="font-size:17px;color:#171717;">₹${Number(o.total || 0).toFixed(0)}</strong>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;">
+                <button type="button" class="kc-btn kc-btn-primary kc-btn-full" id="kcModalReorderBtn">${KC_ICONS.refresh} Reorder Items</button>
+            </div>
+        `);
+        document.getElementById("kcModalReorderBtn")?.addEventListener("click", () => {
+            reorderKcItems(o);
+        });
+    }
+
+    function reorderKcItems(o) {
+        const items = Array.isArray(o.items) ? o.items : [];
+        if (!items.length) return;
+        items.forEach(it => {
+            C.addToCart({
+                id: it.product_id || it.id || Date.now(),
+                name: it.product_name || it.name || "KC Cut",
+                price: Number(it.price || 0),
+                weight: it.weight || "500 g",
+                image: it.image || it.image_url || C.KC_LOGO,
+                category: it.category || "Meat & Seafood"
+            }, {
+                quantity: Math.max(1, Number(it.quantity || 1)),
+                cut_type: it.cut_type || "",
+                cleaning_option: it.cleaning_option || ""
+            });
+        });
+        window.location.href = "/kc/cart.html";
+    }
+
+    async function renderKCOrdersDashboard(mountId) {
+        const mount = document.getElementById(mountId);
+        if (!mount) return;
+        mount.innerHTML = `<div class="kc-state"><p>Loading your Kari &amp; Catch orders...</p></div>`;
+
+        let fetched;
+        try {
+            fetched = await fetchKcOrdersForUser();
+        } catch (_) {
             mount.innerHTML = renderKCEmptyState({
-                icon: "👤",
-                title: "Sign in to view KC orders",
-                message: "Your shared customer login keeps Kari & Catch and Thulirva orders under one account.",
-                actionHref: "/pages/login.html?next=/kc/account.html",
+                icon: KC_ICONS.package,
+                title: "Could not load your orders",
+                message: "Please check your connection and try again.",
+                onRetry: "location.reload()"
+            });
+            return;
+        }
+
+        if (fetched.authRequired) {
+            mount.innerHTML = renderKCEmptyState({
+                icon: KC_ICONS.user,
+                title: "Sign in to view your orders",
+                message: "Access your Kari & Catch pre-orders, delivery slots, and order history.",
+                actionHref: "/pages/login.html?next=/kc/orders.html",
                 actionLabel: "Sign In"
             });
             return;
         }
-        try {
-            const headers = {};
-            const tok = C.getToken();
-            if (tok) headers["Authorization"] = `Bearer ${tok}`;
-            const res = await fetch(`/api/orders/user/${encodeURIComponent(identifier)}?service_type=${C.KC_SERVICE}`, { headers, cache: "no-store" });
-            const data = await res.json();
-            const orders = (data.orders || []).filter(o => String(o.service_type || "").toLowerCase() === C.KC_SERVICE);
-            if (!orders.length) {
-                mount.innerHTML = renderKCEmptyState({
-                    icon: "🥩",
-                    title: "No Kari & Catch pre-orders yet",
-                    message: "Once you book a fresh cut or coastal catch pre-order, you can track its preparation and delivery here.",
+
+        const allOrders = fetched.orders;
+        const isPreorder = (o) => Boolean(o.scheduled_delivery_date || o.scheduled_slot_id || o.scheduled_slot_label);
+        const isActive = (o) => {
+            const st = kcOrderStatusMeta(o).cls;
+            return st !== "delivered" && st !== "cancelled";
+        };
+        const isHistory = (o) => {
+            const st = kcOrderStatusMeta(o).cls;
+            return st === "delivered" || st === "cancelled";
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        let activeTab = params.get("tab") || "all";
+        const tabs = [
+            { id: "all", label: "All Orders", list: allOrders },
+            { id: "active", label: "Active", list: allOrders.filter(isActive) },
+            { id: "preorders", label: "Pre-Orders", list: allOrders.filter(isPreorder) },
+            { id: "history", label: "Order History", list: allOrders.filter(isHistory) }
+        ];
+        if (!tabs.some(t => t.id === activeTab)) activeTab = "all";
+
+        const paint = () => {
+            const cur = tabs.find(t => t.id === activeTab) || tabs[0];
+            mount.innerHTML = `
+                <div class="kc-filter-pills" role="tablist" aria-label="Filter Orders">
+                    ${tabs.map(t => `
+                        <button type="button" role="tab" class="kc-filter-pill ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">
+                            <span>${t.label}</span>
+                            <span class="cnt">${t.list.length}</span>
+                        </button>
+                    `).join("")}
+                </div>
+                <div id="kcOrdersCardsList"></div>
+            `;
+            mount.querySelectorAll(".kc-filter-pill").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeTab = btn.dataset.tab;
+                    paint();
+                });
+            });
+
+            const listEl = mount.querySelector("#kcOrdersCardsList");
+            if (!cur.list.length) {
+                listEl.innerHTML = renderKCEmptyState({
+                    icon: KC_ICONS.package,
+                    title: activeTab === "all" ? "No Kari & Catch orders yet" : `No ${cur.label.toLowerCase()} found`,
+                    message: "Book fresh chicken, mutton, or coastal seafood cuts for your next scheduled delivery slot.",
                     actionHref: "/kc/shop.html",
-                    actionLabel: "Explore KC Cuts"
+                    actionLabel: "Browse Fresh Cuts"
                 });
                 return;
             }
-            mount.innerHTML = orders.map(o => `
-                <div class="kc-order-card">
-                    <div class="kc-order-head">
-                        <strong>Order ${C.esc(o.order_number || `#${o.id}`)}</strong>
-                        <span class="kc-status-badge">${C.esc(o.preparation_status || o.order_status || "Confirmed")}</span>
-                    </div>
-                    <div style="font-size:13px;color:var(--kc-muted);margin-bottom:6px;">
-                        Slot: ${C.esc(o.scheduled_delivery_date || "Scheduled")} &bull; ${C.esc(o.scheduled_slot_label || "Standard")}
-                    </div>
-                    <div style="font-size:13.5px;margin-bottom:8px;">
-                        ${(o.items || []).map(it => `${C.esc(it.product_name || it.name)} &times; ${it.quantity}`).join(", ")}
-                    </div>
-                    <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--kc-primary);">
-                        <span>Total</span><span>₹${Number(o.total || 0)}</span>
-                    </div>
-                </div>
-            `).join("");
-        } catch (_) {
-            mount.innerHTML = renderKCEmptyState({
-                icon: "⚠️",
-                title: "Could not load KC order history",
-                message: "Please refresh the page to try again."
+
+            listEl.innerHTML = cur.list.map((o, i) => {
+                const meta = kcOrderStatusMeta(o);
+                const items = Array.isArray(o.items) ? o.items : [];
+                const payStatus = String(o.payment_status || (String(o.payment_method || "").toLowerCase() === "cod" ? "COD" : "Pending"));
+                return `
+                    <article class="kc-order-card-v2">
+                        <div class="kc-order-v2-head">
+                            <div>
+                                <div class="kc-order-id">Order ${C.esc(o.order_number || `#${o.id}`)}</div>
+                                <div class="kc-order-date">${C.esc(formatOrderDate(o.created_at))}</div>
+                            </div>
+                            <span class="kc-status-pill ${meta.cls}">${C.esc(meta.label)}</span>
+                        </div>
+                        ${meta.step > 0 ? `
+                            <div class="kc-track-steps">
+                                ${["Confirmed", "Preparing", "On Way", "Delivered"].map((lbl, idx) => `
+                                    <div class="kc-track-step ${meta.step >= idx + 1 ? "done" : ""}">
+                                        <span class="dot"></span><span>${lbl}</span>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        ` : ""}
+                        ${(o.scheduled_delivery_date || o.scheduled_slot_label) ? `
+                            <div class="kc-slot-chip">${KC_ICONS.clock}<span>Delivery Slot: <strong>${C.esc(o.scheduled_delivery_date || "Scheduled")}</strong> &bull; ${C.esc(o.scheduled_slot_label || "Standard")}</span></div>
+                        ` : ""}
+                        <div class="kc-order-items-line">
+                            ${items.map(it => `<span>${C.esc(it.product_name || it.name || "Cut")} &times; ${Number(it.quantity || 1)}</span>`).join("")}
+                        </div>
+                        <div class="kc-order-v2-foot">
+                            <div>
+                                <div class="kc-order-total">₹${Number(o.total || 0).toFixed(0)}</div>
+                                <span class="kc-pay-pill">${C.esc(o.payment_method || "Prepaid")} • ${C.esc(payStatus)}</span>
+                            </div>
+                            <div class="kc-order-actions">
+                                <button type="button" class="kc-btn kc-btn-outline kc-btn-sm" data-view-idx="${i}">View Details</button>
+                                <button type="button" class="kc-btn kc-btn-primary kc-btn-sm" data-reorder-idx="${i}">${KC_ICONS.refresh} Reorder</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            listEl.querySelectorAll("[data-view-idx]").forEach(btn => {
+                btn.onclick = () => showKcOrderDetailsModal(cur.list[Number(btn.dataset.viewIdx)]);
             });
+            listEl.querySelectorAll("[data-reorder-idx]").forEach(btn => {
+                btn.onclick = () => reorderKcItems(cur.list[Number(btn.dataset.reorderIdx)]);
+            });
+        };
+
+        paint();
+    }
+
+    async function renderKCAccountDashboard(mountId) {
+        const mount = document.getElementById(mountId);
+        if (!mount) return;
+        const user = C.getUser();
+        if (!user) {
+            mount.innerHTML = `
+                <div class="kc-acc-guest">
+                    <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" style="width:72px;height:72px;object-fit:contain;">
+                    <h2>Sign in to Kari &amp; Catch</h2>
+                    <p>Manage your profile, saved delivery addresses, pre-orders, and notification preferences.</p>
+                    <a href="/pages/login.html?next=/kc/account.html" class="kc-btn kc-btn-primary">Sign In / Create Account</a>
+                </div>
+            `;
+            return;
         }
+
+        const initials = String(user.name || user.email || "KC").trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+        mount.innerHTML = `
+            <section class="kc-profile-card">
+                <div class="kc-acc-avatar">${C.esc(initials)}</div>
+                <div class="kc-profile-info">
+                    <h2 id="kcAccName">${C.esc(user.name || "Customer")}</h2>
+                    <p id="kcAccEmail">${C.esc(user.email || "No email added")}</p>
+                    <p id="kcAccPhone">${C.esc(user.phone || "No phone added")}</p>
+                </div>
+                <button type="button" class="kc-btn kc-btn-gold kc-btn-sm" id="kcEditProfileBtn">${KC_ICONS.edit} Manage</button>
+            </section>
+
+            <section class="kc-acc-stats">
+                <a href="/kc/orders.html" class="kc-acc-stat">
+                    <strong id="kcStatOrders">—</strong>
+                    <span>My Orders</span>
+                </a>
+                <a href="/kc/orders.html?tab=preorders" class="kc-acc-stat">
+                    <strong id="kcStatActive">—</strong>
+                    <span>Active Pre-Orders</span>
+                </a>
+                <button type="button" class="kc-acc-stat" id="kcStatAddrBtn">
+                    <strong id="kcStatAddrs">—</strong>
+                    <span>Saved Addresses</span>
+                </button>
+            </section>
+
+            <section class="kc-acc-card">
+                <h3 class="kc-acc-group-title">Orders &amp; Delivery</h3>
+                <div class="kc-acc-menu-list">
+                    <a href="/kc/orders.html" class="kc-acc-menu-item">
+                        <span class="ic">${KC_ICONS.package}</span>
+                        <span class="txt"><strong>My Orders</strong><small>Track active cuts, invoices &amp; status</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </a>
+                    <a href="/kc/orders.html?tab=preorders" class="kc-acc-menu-item">
+                        <span class="ic">${KC_ICONS.clock}</span>
+                        <span class="txt"><strong>Pre-Order History</strong><small>View scheduled delivery dates &amp; slots</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </a>
+                    <button type="button" class="kc-acc-menu-item" id="kcOpenAddrsBtn">
+                        <span class="ic">${KC_ICONS.mapPin}</span>
+                        <span class="txt"><strong>Saved Delivery Addresses</strong><small>Manage KC-serviceable drop locations</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="kc-acc-card">
+                <h3 class="kc-acc-group-title">Account &amp; Preferences</h3>
+                <div class="kc-acc-menu-list">
+                    <button type="button" class="kc-acc-menu-item" id="kcMenuProfileBtn">
+                        <span class="ic">${KC_ICONS.user}</span>
+                        <span class="txt"><strong>Manage Profile</strong><small>Update your name, email &amp; phone</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                    <button type="button" class="kc-acc-menu-item" id="kcOpenNotifBtn">
+                        <span class="ic">${KC_ICONS.bell}</span>
+                        <span class="txt"><strong>Notification Preferences</strong><small>Order updates, prep &amp; slot alerts</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="kc-acc-card">
+                <h3 class="kc-acc-group-title">Support &amp; Legal</h3>
+                <div class="kc-acc-menu-list">
+                    <a href="/kc/contact.html" class="kc-acc-menu-item">
+                        <span class="ic">${KC_ICONS.helpCircle}</span>
+                        <span class="txt"><strong>Help &amp; Support</strong><small>+91 93606 71533 &bull; support@thulirva.com</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </a>
+                    <button type="button" class="kc-acc-menu-item" id="kcOpenPrivacyBtn">
+                        <span class="ic">${KC_ICONS.shield}</span>
+                        <span class="txt"><strong>Privacy Policy</strong><small>How Kari &amp; Catch protects your data</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                    <button type="button" class="kc-acc-menu-item" id="kcOpenTermsBtn">
+                        <span class="ic">${KC_ICONS.fileText}</span>
+                        <span class="txt"><strong>Terms &amp; Conditions</strong><small>Pre-order cuts, cancellations &amp; delivery</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                    <button type="button" class="kc-acc-menu-item danger" id="kcLogoutBtn">
+                        <span class="ic">${KC_ICONS.logOut}</span>
+                        <span class="txt"><strong>Logout</strong><small>Sign out of your customer session</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                </div>
+            </section>
+        `;
+
+        // Live KC counts (strictly separated)
+        fetchKcOrdersForUser().then(r => {
+            if (r.authRequired) return;
+            document.getElementById("kcStatOrders").textContent = String(r.orders.length);
+            const activeCount = r.orders.filter(o => !["delivered", "cancelled"].includes(kcOrderStatusMeta(o).cls)).length;
+            document.getElementById("kcStatActive").textContent = String(activeCount);
+        }).catch(() => {});
+
+        const loadAddresses = async () => {
+            const uid = user.id || 1;
+            const d = await fetch(`/api/addresses/user/${encodeURIComponent(uid)}`, { cache: "no-store" }).then(r => r.json());
+            return Array.isArray(d.addresses) ? d.addresses : [];
+        };
+
+        loadAddresses().then(addrs => {
+            const el = document.getElementById("kcStatAddrs");
+            if (el) el.textContent = String(addrs.length);
+        }).catch(() => {});
+
+        const openProfileModal = () => {
+            const cur = C.getUser() || user;
+            const bg = openKcModal("Manage Profile", `
+                <form id="kcProfileForm" class="kc-form">
+                    <label>Full Name<input type="text" id="kcProfName" required value="${C.esc(cur.name || "")}"></label>
+                    <label>Email Address<input type="email" id="kcProfEmail" value="${C.esc(cur.email || "")}"></label>
+                    <label>Phone Number<input type="tel" id="kcProfPhone" value="${C.esc(cur.phone || "")}"></label>
+                    <div id="kcProfMsg" style="font-size:12.5px;min-height:18px;color:#991B1B;"></div>
+                    <button type="submit" class="kc-btn kc-btn-primary kc-btn-full">Save Profile</button>
+                </form>
+            `);
+            bg.querySelector("#kcProfileForm").onsubmit = async (e) => {
+                e.preventDefault();
+                const msg = bg.querySelector("#kcProfMsg");
+                const payload = {
+                    name: bg.querySelector("#kcProfName").value.trim(),
+                    email: bg.querySelector("#kcProfEmail").value.trim(),
+                    phone: bg.querySelector("#kcProfPhone").value.trim()
+                };
+                try {
+                    const tok = C.getToken();
+                    const res = await fetch("/api/auth/profile", {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            ...(tok ? { "Authorization": `Bearer ${tok}` } : {})
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!res.ok || data.success === false) throw new Error(data.message || "Could not update profile.");
+                    const updated = { ...cur, ...(data.user || payload) };
+                    localStorage.setItem("thulirva_user", JSON.stringify(updated));
+                    localStorage.setItem("user", JSON.stringify(updated));
+                    document.getElementById("kcAccName").textContent = updated.name || "Customer";
+                    document.getElementById("kcAccEmail").textContent = updated.email || "No email added";
+                    document.getElementById("kcAccPhone").textContent = updated.phone || "No phone added";
+                    bg.classList.remove("open");
+                    C.toast("Profile updated");
+                } catch (err) {
+                    msg.textContent = err.message;
+                }
+            };
+        };
+
+        const openAddressesModal = async () => {
+            let addrs = [];
+            try { addrs = await loadAddresses(); } catch (_) {}
+            const selLoc = window.ThulirvaLocation?.getSelected?.();
+            const bg = openKcModal("Saved Delivery Addresses", `
+                <div id="kcAddrListWrap" style="margin-bottom:14px;">
+                    ${addrs.length ? addrs.map(a => {
+                        const kcOk = a.kc_serviceable ?? a.services?.meat_seafood?.available ?? false;
+                        return `
+                            <div class="kc-addr-card">
+                                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                                    <div>
+                                        <strong>${C.esc(a.name || "Home")} ${a.is_default ? `<span class="kc-mini-gold">Default</span>` : ""}</strong>
+                                        <div style="font-size:12.5px;color:#475569;margin-top:3px;">${C.esc(a.address)}, ${C.esc(a.city || "")} - ${C.esc(a.pincode || "")}</div>
+                                        <div style="font-size:11.5px;margin-top:5px;">
+                                            <span class="kc-status-pill ${kcOk ? "delivered" : "cancelled"}">${kcOk ? "KC Deliverable" : "Outside KC Zone"}</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="kc-icon-btn-sm" data-del-addr="${C.esc(a.id)}" aria-label="Delete address">${KC_ICONS.trash}</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join("") : `<p style="font-size:13px;color:var(--kc-muted);">No saved delivery addresses yet.</p>`}
+                </div>
+                <div style="border-top:1px solid var(--kc-border);padding-top:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <strong style="font-size:13.5px;">Add New Address</strong>
+                        <button type="button" class="kc-btn kc-btn-outline kc-btn-sm" id="kcPickMapForAddrBtn">${KC_ICONS.mapPin} Pick on Map</button>
+                    </div>
+                    <form id="kcNewAddrForm" class="kc-form">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <label>Label / Name<input type="text" id="kcAddrName" required value="${C.esc(user.name || "")}"></label>
+                            <label>Phone<input type="tel" id="kcAddrPhone" required value="${C.esc(user.phone || "")}"></label>
+                        </div>
+                        <label>Street &amp; House No.<input type="text" id="kcAddrLine" required value="${C.esc(selLoc?.address || "")}"></label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <label>City<input type="text" id="kcAddrCity" value="${C.esc(selLoc?.city || "Chennai")}"></label>
+                            <label>PIN Code<input type="text" id="kcAddrPin" required maxlength="6" value="${C.esc(selLoc?.pincode || "")}"></label>
+                        </div>
+                        <button type="submit" class="kc-btn kc-btn-primary kc-btn-full">Save Address</button>
+                    </form>
+                </div>
+            `, 560);
+            bg.querySelector("#kcPickMapForAddrBtn").onclick = () => {
+                bg.classList.remove("open");
+                window.ThulirvaLocation?.openFullMap?.();
+            };
+            bg.querySelectorAll("[data-del-addr]").forEach(btn => {
+                btn.onclick = async () => {
+                    await fetch(`/api/addresses/${encodeURIComponent(btn.dataset.delAddr)}`, { method: "DELETE" });
+                    openAddressesModal();
+                };
+            });
+            bg.querySelector("#kcNewAddrForm").onsubmit = async (e) => {
+                e.preventDefault();
+                const locNow = window.ThulirvaLocation?.getSelected?.();
+                await fetch("/api/addresses", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user_id: user.id || 1,
+                        name: bg.querySelector("#kcAddrName").value.trim(),
+                        phone: bg.querySelector("#kcAddrPhone").value.trim(),
+                        address: bg.querySelector("#kcAddrLine").value.trim(),
+                        city: bg.querySelector("#kcAddrCity").value.trim(),
+                        pincode: bg.querySelector("#kcAddrPin").value.trim(),
+                        latitude: locNow?.latitude ?? undefined,
+                        longitude: locNow?.longitude ?? undefined
+                    })
+                });
+                const updatedCount = (await loadAddresses()).length;
+                const el = document.getElementById("kcStatAddrs");
+                if (el) el.textContent = String(updatedCount);
+                C.toast("Address saved");
+                openAddressesModal();
+            };
+        };
+
+        const openNotifModal = () => {
+            const PREF_KEY = "kc_notification_prefs_v1";
+            let prefs = { preorder_updates: true, delivery_alerts: true, slot_reminders: true };
+            try { prefs = { ...prefs, ...(JSON.parse(localStorage.getItem(PREF_KEY) || "{}")) }; } catch (_) {}
+            const bg = openKcModal("Notification Preferences", `
+                <div class="kc-toggle-row"><div><strong>Pre-Order Updates</strong><small>Confirmation &amp; butcher preparation alerts</small></div><input type="checkbox" id="kcPrefPre" ${prefs.preorder_updates ? "checked" : ""}></div>
+                <div class="kc-toggle-row"><div><strong>Delivery Alerts</strong><small>Out-for-delivery &amp; doorstep arrival pings</small></div><input type="checkbox" id="kcPrefDel" ${prefs.delivery_alerts ? "checked" : ""}></div>
+                <div class="kc-toggle-row"><div><strong>Slot Reminders</strong><small>Reminders before your reserved delivery window</small></div><input type="checkbox" id="kcPrefSlot" ${prefs.slot_reminders ? "checked" : ""}></div>
+                <button type="button" class="kc-btn kc-btn-primary kc-btn-full" style="margin-top:12px;" id="kcSaveNotifBtn">Save Preferences</button>
+            `);
+            bg.querySelector("#kcSaveNotifBtn").onclick = () => {
+                localStorage.setItem(PREF_KEY, JSON.stringify({
+                    preorder_updates: bg.querySelector("#kcPrefPre").checked,
+                    delivery_alerts: bg.querySelector("#kcPrefDel").checked,
+                    slot_reminders: bg.querySelector("#kcPrefSlot").checked
+                }));
+                bg.classList.remove("open");
+                C.toast("Notification preferences saved");
+            };
+        };
+
+        document.getElementById("kcEditProfileBtn").onclick = openProfileModal;
+        document.getElementById("kcMenuProfileBtn").onclick = openProfileModal;
+        document.getElementById("kcOpenAddrsBtn").onclick = openAddressesModal;
+        document.getElementById("kcStatAddrBtn").onclick = openAddressesModal;
+        document.getElementById("kcOpenNotifBtn").onclick = openNotifModal;
+        document.getElementById("kcOpenPrivacyBtn").onclick = () => openKcModal("Privacy Policy — Kari & Catch", `
+            <p style="font-size:13.5px;line-height:1.6;color:#334155;">Kari &amp; Catch uses your name, phone number, email, and delivery coordinates strictly to prepare custom meat &amp; seafood pre-orders, verify delivery-zone coverage, and share order status updates. We never sell customer contact details to third parties.</p>
+            <p style="font-size:13px;color:var(--kc-muted);">For data requests, email support@thulirva.com or call +91 93606 71533.</p>
+        `);
+        document.getElementById("kcOpenTermsBtn").onclick = () => openKcModal("Terms & Conditions — Kari & Catch", `
+            <p style="font-size:13.5px;line-height:1.6;color:#334155;">All Kari &amp; Catch items are freshly cut and cleaned to order for your reserved delivery slot. Cancellations are accepted before preparation begins. Delivery availability and charges are validated server-side against active Kari &amp; Catch delivery zones.</p>
+            <p style="font-size:13px;color:var(--kc-muted);">Questions about an order? Reach us at +91 93606 71533.</p>
+        `);
+        document.getElementById("kcLogoutBtn").onclick = () => {
+            ["thulirva_token", "token", "thulirva_user", "user"].forEach(k => localStorage.removeItem(k));
+            window.location.href = "/kc/index.html";
+        };
     }
 
     window.KCUI = {
@@ -851,12 +1373,14 @@
         KCCart: renderKCCart,
         KCProductDetails: renderKCProductDetails,
         KCCheckout: renderKCCheckout,
-        KCOrderHistory: renderKCOrderHistory
+        KCOrdersDashboard: renderKCOrdersDashboard,
+        KCOrderHistory: renderKCOrdersDashboard,
+        KCAccountDashboard: renderKCAccountDashboard
     };
 
     if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
         const locScript = document.createElement("script");
-        locScript.src = "/js/location-serviceability.js?v=20261222";
+        locScript.src = "/js/location-serviceability.js?v=20261224";
         locScript.async = true;
         document.head.appendChild(locScript);
     }

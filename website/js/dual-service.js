@@ -337,6 +337,10 @@
         const rootPrefix = getRootPrefix();
 
         if (header && !document.getElementById("thulirvaTopServiceBar")) {
+            const curPath = window.location.pathname.replace(/\\/g, "/").toLowerCase();
+            const kcTarget = curPath.endsWith("/account.html")
+                ? (window.location.hash === "#orders" ? "/kc/orders.html" : "/kc/account.html")
+                : "/kc/index.html";
             const bar = document.createElement("div");
             bar.id = "thulirvaTopServiceBar";
             bar.className = "th-top-svc-bar";
@@ -351,7 +355,7 @@
                             <small>Dairy &amp; Agro</small>
                         </span>
                     </a>
-                    <a href="/kc/index.html" class="th-sw-card">
+                    <a href="${kcTarget}" class="th-sw-card" id="thSwitchToKcLink">
                         <img src="${rootPrefix}assets/images/kari_and_catch_logo.png?v=20261223" alt="Kari &amp; Catch">
                         <span class="th-sw-text">
                             <strong>Kari &amp; Catch</strong>
@@ -369,6 +373,7 @@
             const isHome = path === "/" || path.endsWith("/index.html");
             const isShop = path.endsWith("/shop.html");
             const isAccount = path.endsWith("/account.html");
+            const isOrdersHash = isAccount && window.location.hash === "#orders";
             const bnav = document.createElement("nav");
             bnav.id = "thulirvaMobileBottomNav";
             bnav.className = "sw-mob-bottom-nav";
@@ -377,10 +382,19 @@
                 <a href="/index.html" class="sw-bnav-item ${isHome ? "active" : ""}">${ICONS.home}<span>Home</span></a>
                 <a href="/pages/shop.html" class="sw-bnav-item ${isShop ? "active" : ""}">${ICONS.layoutGrid}<span>Categories</span></a>
                 <button type="button" class="sw-bnav-item" id="thMobSearchFocus">${ICONS.search}<span>Search</span></button>
-                <a href="/pages/account.html#orders" class="sw-bnav-item ${isAccount ? "active" : ""}">${ICONS.package}<span>Orders</span></a>
-                <a href="/pages/account.html" class="sw-bnav-item ${isAccount ? "active" : ""}">${ICONS.user}<span>Account</span></a>
+                <a href="/pages/account.html#orders" id="thBnavOrders" class="sw-bnav-item ${isOrdersHash ? "active" : ""}">${ICONS.package}<span>Orders</span></a>
+                <a href="/pages/account.html" id="thBnavAccount" class="sw-bnav-item ${isAccount && !isOrdersHash ? "active" : ""}">${ICONS.user}<span>Account</span></a>
             `;
             document.body.appendChild(bnav);
+            window.addEventListener("hashchange", () => {
+                const p = window.location.pathname.replace(/\\/g, "/").toLowerCase();
+                if (!p.endsWith("/account.html")) return;
+                const ordActive = window.location.hash === "#orders";
+                document.getElementById("thBnavOrders")?.classList.toggle("active", ordActive);
+                document.getElementById("thBnavAccount")?.classList.toggle("active", !ordActive);
+                const kcSw = document.getElementById("thSwitchToKcLink");
+                if (kcSw) kcSw.setAttribute("href", ordActive ? "/kc/orders.html" : "/kc/account.html");
+            });
             const sb = document.getElementById("thMobSearchFocus");
             if (sb) {
                 sb.addEventListener("click", () => {
@@ -460,7 +474,7 @@
         registerServiceWorkerAndIosPrompt();
         if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
             const locScript = document.createElement("script");
-            locScript.src = "/js/location-serviceability.js?v=20261222";
+            locScript.src = "/js/location-serviceability.js?v=20261224";
             locScript.async = true;
             document.head.appendChild(locScript);
         }

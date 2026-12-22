@@ -1,26 +1,64 @@
 /* ==========================================================================
-   THULIRVA & KARI & CATCH — INTERACTIVE GOOGLE MAPS LOCATION SELECTOR
+   THULIRVA & KARI & CATCH — FULL-SCREEN GOOGLE MAPS LOCATION PICKER
    Features:
      - Location icon + "Select Your Delivery Location" pill on desktop & mobile
-     - Google Places search + GPS detection (graceful permission handling)
-     - Interactive Google Map with draggable movable pin + click-to-move
-     - Explicit "Confirm Delivery Location" action
-     - Independent Thulirva vs Kari & Catch polygon serviceability validation
-     - Checkout button protection blocking non-serviceable delivery orders
+     - Compact selection sheet with autocomplete, GPS, mini map preview &
+       "Choose Location on Map" CTA
+     - Dedicated full-screen interactive Google Map (100vw x 100dvh) with
+       safe-area insets, back button, fixed center pin, draggable map,
+       zoom controls, GPS button, debounced reverse geocoding & fixed bottom
+       location info panel
+     - Independent backend polygon serviceability checks for Thulirva and
+       Kari & Catch (zero hardcoded delivery zones)
+     - Strict theme isolation (Thulirva forest green/cream, KC black/gold)
+     - Checkout button guard blocking non-serviceable delivery orders
    ========================================================================== */
 (function () {
     if (window._thulirvaLocInit) return;
     window._thulirvaLocInit = true;
 
     const STORAGE_KEY = "thulirva_selected_location_v1";
+    const DEFAULT_CENTER = { lat: 13.0403, lng: 80.1723 };
     const isKcPage = window.location.pathname.replace(/\\/g, "/").startsWith("/kc");
     const currentSvc = isKcPage ? "meat_seafood" : "daily_essentials";
-    const PIN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
 
-    let modalMap = null;
-    let modalMarker = null;
+    const ICONS = {
+        pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+        back: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
+        gps: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`,
+        plus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+        minus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>`,
+        map: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>`,
+        close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+        centerPin: `<svg width="42" height="50" viewBox="0 0 42 50" fill="none" aria-hidden="true"><path d="M21 2C11.06 2 3 10.06 3 20c0 12.2 18 28 18 28s18-15.8 18-28C39 10.06 30.94 2 21 2Z" fill="${isKcPage ? "#171717" : "#174B36"}" stroke="${isKcPage ? "#D4A63D" : "#FFFFFF"}" stroke-width="2.5"/><circle cx="21" cy="20" r="6.5" fill="${isKcPage ? "#E8C66F" : "#FFFFFF"}"/></svg>`
+    };
+
+    let fullMap = null;
     let gMapsLoaded = false;
+    let gMapsPromise = null;
+    let placesService = null;
     let pendingLocation = null;
+    let previewSeq = 0;
+    let idleTimer = null;
+    let isResolving = false;
+    let prevBodyOverflow = "";
+    let openedFromSheet = false;
+
+    function esc(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function isValidCoords(lat, lng) {
+        const la = Number(lat);
+        const ln = Number(lng);
+        return Number.isFinite(la) && Number.isFinite(ln) && la >= -90 && la <= 90 && ln >= -180 && ln <= 180;
+    }
 
     function loadSaved() {
         try {
@@ -34,6 +72,23 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...loc, saved_at: Date.now() }));
             if (loc.label) localStorage.setItem("thulirva_delivery_area", loc.label);
         } catch (_) {}
+    }
+
+    function lockBodyScroll() {
+        if (!document.body.dataset.thLocLock) {
+            prevBodyOverflow = document.body.style.overflow;
+            document.body.dataset.thLocLock = "1";
+            document.body.style.overflow = "hidden";
+        }
+    }
+
+    function unlockBodyScroll() {
+        const sheetOpen = document.getElementById("thLocModalBg")?.classList.contains("open");
+        const mapOpen = document.getElementById("thLocFullMapOverlay")?.classList.contains("open");
+        if (!sheetOpen && !mapOpen && document.body.dataset.thLocLock) {
+            document.body.style.overflow = prevBodyOverflow || "";
+            delete document.body.dataset.thLocLock;
+        }
     }
 
     function injectStyles() {
@@ -58,9 +113,10 @@
                 max-width: 245px;
             }
             .kc-root .th-loc-pill {
-                background: rgba(255,255,255,0.08);
-                border-color: rgba(212, 166, 61, 0.55);
-                color: #FFFDF7;
+                background: #FFFFFF;
+                border-color: #D4A63D;
+                color: #171717;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             }
             .th-loc-pill span.lbl { overflow: hidden; text-overflow: ellipsis; }
             @media (max-width: 900px) {
@@ -103,6 +159,7 @@
                 font-size: 11.5px;
                 font-weight: 700;
                 cursor: pointer;
+                font-family: inherit;
             }
             .th-loc-banner.ok button { background: #166534; }
             .th-sw-card.svc-disabled, .kc-sw-card.svc-disabled { opacity: 0.56; }
@@ -115,102 +172,501 @@
                 border-radius: 999px;
                 margin-left: 4px;
             }
+
+            /* === STEP 1: COMPACT LOCATION SELECTION MODAL === */
             .th-loc-modal-bg {
                 position: fixed;
                 inset: 0;
                 z-index: 10500;
                 background: rgba(15, 23, 42, 0.62);
                 display: none;
-                align-items: center;
+                align-items: flex-end;
                 justify-content: center;
-                padding: 14px;
+                padding: 0;
+                font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+            }
+            @media (min-width: 640px) {
+                .th-loc-modal-bg { align-items: center; padding: 16px; }
             }
             .th-loc-modal-bg.open { display: flex; }
             .th-loc-modal {
                 background: #FFFFFF;
                 color: #1E293B;
-                border-radius: 18px;
+                border-radius: 20px 20px 0 0;
                 width: 100%;
-                max-width: 540px;
-                max-height: 92vh;
+                max-width: 520px;
+                max-height: 92dvh;
                 overflow-y: auto;
-                padding: 18px;
-                font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
-                box-shadow: 0 24px 60px rgba(0,0,0,0.32);
-            }
-            .th-loc-modal.kc-theme { border: 2px solid #D4A63D; }
-            .th-loc-modal h3 { margin: 0; font-size: 17px; font-weight: 800; color: #174B36; }
-            .th-loc-modal.kc-theme h3 { color: #171717; }
-            .th-loc-search-row { display: flex; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
-            .th-loc-search {
-                flex: 1;
-                min-width: 190px;
+                padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 24px 60px rgba(0,0,0,0.34);
                 box-sizing: border-box;
-                padding: 10px 12px;
-                border: 1.5px solid #CBD5E1;
-                border-radius: 10px;
-                font-size: 13px;
-                font-family: inherit;
             }
-            .th-loc-gps-btn {
+            @media (min-width: 640px) {
+                .th-loc-modal { border-radius: 20px; padding: 20px; }
+            }
+            .th-loc-modal.kc-theme { border: 2px solid #D4A63D; background: #FFFDF7; }
+            .th-loc-modal-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 12px;
+            }
+            .th-loc-modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; color: #174B36; }
+            .th-loc-modal.kc-theme .th-loc-modal-head h3 { color: #171717; }
+            .th-loc-icon-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                border-radius: 999px;
+                border: 1px solid #E2E8F0;
+                background: #FFFFFF;
+                color: #334155;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            .th-loc-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+            .th-loc-search-wrap {
+                position: relative;
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                align-items: center;
+            }
+            .th-loc-search-wrap .ic {
+                position: absolute;
+                left: 11px;
+                color: #64748B;
+                display: inline-flex;
+                pointer-events: none;
+            }
+            .th-loc-search {
+                width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
+                padding: 11px 32px 11px 34px;
+                border: 1.5px solid #CBD5E1;
+                border-radius: 12px;
+                font-size: 13.5px;
+                font-family: inherit;
+                background: #FFFFFF;
+                color: #0F172A;
+                outline: none;
+            }
+            .th-loc-search:focus { border-color: #174B36; }
+            .kc-theme .th-loc-search:focus { border-color: #D4A63D; }
+            .th-loc-clear-btn {
+                position: absolute;
+                right: 6px;
+                border: none;
+                background: none;
+                color: #64748B;
+                font-size: 18px;
+                line-height: 1;
+                cursor: pointer;
+                display: none;
+                padding: 4px;
+            }
+            .th-loc-gps-pill {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
                 padding: 10px 12px;
-                border-radius: 10px;
+                border-radius: 12px;
                 border: 1.5px solid #174B36;
                 background: #EAF3EC;
                 color: #174B36;
                 font-weight: 700;
                 font-size: 12.5px;
+                font-family: inherit;
                 cursor: pointer;
                 white-space: nowrap;
+                flex-shrink: 0;
             }
-            .th-loc-modal.kc-theme .th-loc-gps-btn {
+            .kc-theme .th-loc-gps-pill {
                 border-color: #D4A63D;
                 background: #171717;
                 color: #E8C66F;
             }
-            #thLocInteractiveMap {
-                width: 100%;
-                height: 220px;
-                border-radius: 12px;
-                border: 1.5px solid #E2E8F0;
-                background: #EEF2EE;
-                margin-bottom: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                font-size: 12.5px;
-                color: #475569;
-                padding: 10px;
-                box-sizing: border-box;
-            }
             .th-loc-results {
                 border: 1px solid #E2E8F0;
-                border-radius: 10px;
+                border-radius: 12px;
                 overflow: hidden;
+                background: #FFFFFF;
+                box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
                 margin-bottom: 10px;
                 display: none;
+                max-height: 230px;
+                overflow-y: auto;
             }
-            .th-loc-result-item { padding: 9px 12px; border-bottom: 1px solid #F1F5F9; cursor: pointer; font-size: 12.5px; }
+            .th-loc-result-item {
+                padding: 10px 12px;
+                border-bottom: 1px solid #F1F5F9;
+                cursor: pointer;
+                font-size: 13px;
+                display: flex;
+                gap: 9px;
+                align-items: flex-start;
+                color: #0F172A;
+            }
+            .th-loc-result-item:last-child { border-bottom: none; }
             .th-loc-result-item:hover { background: #F8FAFC; }
+            .th-loc-result-item .r-ic { color: #64748B; margin-top: 2px; flex-shrink: 0; }
+            .th-loc-map-launch {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 13px 14px;
+                border-radius: 14px;
+                border: 1.5px solid #D5E3D8;
+                background: linear-gradient(135deg, #F3F8F4 0%, #E7F1EA 100%);
+                color: #174B36;
+                cursor: pointer;
+                text-align: left;
+                font-family: inherit;
+                margin-bottom: 10px;
+                box-sizing: border-box;
+                transition: transform 0.12s ease, border-color 0.12s ease;
+            }
+            .th-loc-map-launch:hover { border-color: #174B36; }
+            .th-loc-modal.kc-theme .th-loc-map-launch {
+                border-color: rgba(212, 166, 61, 0.55);
+                background: linear-gradient(135deg, #1F1F1F 0%, #0E0E0E 100%);
+                color: #FFFDF7;
+            }
+            .th-loc-map-launch-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+            .th-loc-map-launch-icon {
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+                background: #174B36;
+                color: #FFFFFF;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+            .th-loc-modal.kc-theme .th-loc-map-launch-icon {
+                background: #D4A63D;
+                color: #171717;
+            }
+            .th-loc-map-launch strong { display: block; font-size: 13.5px; font-weight: 800; }
+            .th-loc-map-launch small { display: block; font-size: 11.5px; opacity: 0.78; margin-top: 2px; }
+            .th-loc-map-launch-tag {
+                font-size: 11px;
+                font-weight: 800;
+                padding: 5px 10px;
+                border-radius: 999px;
+                background: #FFFFFF;
+                color: #174B36;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .th-loc-modal.kc-theme .th-loc-map-launch-tag {
+                background: #D4A63D;
+                color: #171717;
+            }
             .th-loc-status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-            .th-loc-svc-card { border-radius: 11px; padding: 10px; border: 1.5px solid #E2E8F0; font-size: 12px; }
+            .th-loc-svc-card {
+                border-radius: 11px;
+                padding: 9px 10px;
+                border: 1.5px solid #E2E8F0;
+                font-size: 11.5px;
+                line-height: 1.38;
+                background: #FFFFFF;
+            }
+            .th-loc-svc-card strong { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
             .th-loc-svc-card.ok { background: #F0FDF4; border-color: #86EFAC; color: #14532D; }
             .th-loc-svc-card.no { background: #FEF2F2; border-color: #FCA5A5; color: #7F1D1D; }
             .th-loc-confirm-btn {
                 width: 100%;
                 margin-top: 12px;
-                padding: 11px 16px;
-                border-radius: 11px;
+                padding: 13px 16px;
+                border-radius: 12px;
                 border: none;
                 background: #174B36;
                 color: #FFFFFF;
                 font-weight: 800;
                 font-size: 14px;
+                font-family: inherit;
                 cursor: pointer;
             }
-            .th-loc-modal.kc-theme .th-loc-confirm-btn { background: #171717; color: #E8C66F; border: 1.5px solid #D4A63D; }
-            .th-loc-confirm-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+            .kc-theme .th-loc-confirm-btn { background: #171717; color: #E8C66F; border: 1.5px solid #D4A63D; }
+            .th-loc-confirm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+            .th-loc-msg { font-size: 12px; color: #475569; min-height: 16px; margin-bottom: 6px; }
+            .th-loc-msg.err { color: #B91C1C; font-weight: 600; }
+
+            /* === STEP 2: DEDICATED FULL-SCREEN GOOGLE MAP PICKER === */
+            .th-fullmap-overlay {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                z-index: 11000;
+                display: none;
+                flex-direction: column;
+                background: #E8ECE8;
+                font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+                overflow: hidden;
+            }
+            .th-fullmap-overlay.open { display: flex; }
+            .th-fullmap-topbar {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 11020;
+                padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+                background: linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0) 100%);
+                pointer-events: none;
+            }
+            .th-fullmap-top-row {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                max-width: 720px;
+                margin: 0 auto;
+                pointer-events: auto;
+            }
+            .th-fullmap-back {
+                width: 42px;
+                height: 42px;
+                border-radius: 999px;
+                border: 1px solid rgba(0,0,0,0.08);
+                background: #FFFFFF;
+                color: #174B36;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            .th-fullmap-overlay.kc-theme .th-fullmap-back {
+                background: #171717;
+                color: #E8C66F;
+                border-color: rgba(212, 166, 61, 0.55);
+            }
+            .th-fullmap-search-card {
+                flex: 1;
+                min-width: 0;
+                position: relative;
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+                border-radius: 14px;
+                background: #FFFFFF;
+            }
+            .th-fullmap-search-card .th-loc-search {
+                border-color: transparent;
+                border-radius: 14px;
+                height: 42px;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+            .th-fullmap-sugg {
+                max-width: 720px;
+                margin: 8px auto 0;
+                pointer-events: auto;
+            }
+            .th-fullmap-stage {
+                position: relative;
+                flex: 1;
+                min-height: 0;
+                width: 100%;
+                background: #E8ECE8;
+            }
+            #thFullMapCanvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+            }
+            .th-fullmap-fallback {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 84px 24px 32px;
+                text-align: center;
+                color: #334155;
+                background: radial-gradient(circle at 50% 42%, #F6FAF6 0%, #E2E9E2 100%);
+            }
+            .th-fullmap-overlay.kc-theme .th-fullmap-fallback {
+                background: radial-gradient(circle at 50% 42%, #242424 0%, #111111 100%);
+                color: #E5E7EB;
+            }
+            .th-fullmap-fallback p { max-width: 340px; font-size: 13px; line-height: 1.5; margin: 10px 0 0; opacity: 0.85; }
+            .th-fullmap-pin-wrap {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -100%);
+                z-index: 11010;
+                pointer-events: none;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .th-fullmap-pin-wrap.dragging {
+                transform: translate(-50%, calc(-100% - 14px));
+            }
+            .th-fullmap-pin-tip {
+                background: #171717;
+                color: #FFFFFF;
+                font-size: 10.5px;
+                font-weight: 700;
+                padding: 4px 10px;
+                border-radius: 999px;
+                margin-bottom: 4px;
+                white-space: nowrap;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+            }
+            .th-fullmap-pin-shadow {
+                width: 14px;
+                height: 5px;
+                border-radius: 50%;
+                background: rgba(0,0,0,0.28);
+                margin-top: -5px;
+                transition: transform 0.16s ease, opacity 0.16s ease;
+            }
+            .th-fullmap-pin-wrap.dragging .th-fullmap-pin-shadow {
+                transform: scale(0.65);
+                opacity: 0.18;
+            }
+            .th-fullmap-loading-chip {
+                position: absolute;
+                left: 50%;
+                top: calc(68px + env(safe-area-inset-top, 0px));
+                transform: translateX(-50%);
+                z-index: 11015;
+                display: none;
+                align-items: center;
+                gap: 7px;
+                padding: 6px 13px;
+                border-radius: 999px;
+                background: rgba(15, 23, 42, 0.88);
+                color: #FFFFFF;
+                font-size: 11.5px;
+                font-weight: 700;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+                white-space: nowrap;
+            }
+            .th-fullmap-loading-chip.show { display: inline-flex; }
+            .th-spin {
+                width: 13px;
+                height: 13px;
+                border: 2px solid rgba(255,255,255,0.3);
+                border-top-color: #FFFFFF;
+                border-radius: 50%;
+                animation: thLocSpin 0.7s linear infinite;
+            }
+            @keyframes thLocSpin { to { transform: rotate(360deg); } }
+            .th-fullmap-controls {
+                position: absolute;
+                right: 12px;
+                bottom: 14px;
+                z-index: 11015;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .th-map-ctrl-btn {
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                border: 1px solid rgba(0,0,0,0.08);
+                background: #FFFFFF;
+                color: #174B36;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+                cursor: pointer;
+            }
+            .th-fullmap-overlay.kc-theme .th-map-ctrl-btn {
+                background: #171717;
+                color: #E8C66F;
+                border-color: rgba(212, 166, 61, 0.45);
+            }
+            .th-map-ctrl-btn.gps {
+                background: #174B36;
+                color: #FFFFFF;
+                border-color: #174B36;
+            }
+            .th-fullmap-overlay.kc-theme .th-map-ctrl-btn.gps {
+                background: #D4A63D;
+                color: #171717;
+                border-color: #D4A63D;
+            }
+            .th-fullmap-panel {
+                flex-shrink: 0;
+                z-index: 11020;
+                background: #FFFFFF;
+                color: #0F172A;
+                border-radius: 20px 20px 0 0;
+                padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+            .th-fullmap-overlay.kc-theme .th-fullmap-panel {
+                background: #FFFDF7;
+                border-top: 2px solid #D4A63D;
+            }
+            .th-fullmap-panel-inner { max-width: 720px; margin: 0 auto; }
+            .th-fullmap-addr-row {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .th-fullmap-addr-title {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 15px;
+                font-weight: 800;
+                color: #174B36;
+                line-height: 1.25;
+            }
+            .th-fullmap-overlay.kc-theme .th-fullmap-addr-title { color: #171717; }
+            .th-fullmap-addr-sub {
+                font-size: 12.5px;
+                color: #475569;
+                margin: 3px 0 0;
+                line-height: 1.35;
+            }
+            .th-fullmap-coords {
+                display: none;
+                font-size: 10.5px;
+                font-weight: 600;
+                color: #64748B;
+                background: #F1F5F9;
+                padding: 3px 8px;
+                border-radius: 999px;
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-variant-numeric: tabular-nums;
+            }
+            .th-fullmap-alert {
+                margin-top: 8px;
+                padding: 7px 10px;
+                border-radius: 9px;
+                font-size: 11.5px;
+                font-weight: 700;
+                display: none;
+            }
+            .th-fullmap-alert.err { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+            .th-fullmap-alert.warn { display: block; background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+            .th-fullmap-alert.ok { display: block; background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
         `;
         document.head.appendChild(style);
     }
@@ -220,85 +676,252 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                latitude: lat,
-                longitude: lng,
+                latitude: Number(lat),
+                longitude: Number(lng),
                 pincode: extra.pincode || "",
                 address: extra.address || ""
             })
         });
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.message || "Unable to verify serviceability");
+        }
         return await res.json();
     }
 
-    async function loadGoogleMapsOnce() {
-        if (gMapsLoaded && window.google?.maps) return true;
-        try {
-            const cfg = await fetch("/api/serviceability/maps-config").then(r => r.json());
-            if (!cfg.keyConfigured || !cfg.apiKey) return false;
-            await new Promise((resolve, reject) => {
-                const s = document.createElement("script");
-                s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.apiKey)}&libraries=places`;
-                s.async = true;
-                s.onload = resolve;
-                s.onerror = reject;
-                document.head.appendChild(s);
-            });
-            gMapsLoaded = true;
-            return true;
-        } catch (_) {
-            return false;
+    function loadGoogleMapsOnce() {
+        if (gMapsLoaded && window.google?.maps) return Promise.resolve(true);
+        if (gMapsPromise) return gMapsPromise;
+        gMapsPromise = (async () => {
+            try {
+                const cfg = await fetch("/api/serviceability/maps-config").then(r => r.json());
+                if (!cfg?.keyConfigured || !cfg?.apiKey) return false;
+                await new Promise((resolve, reject) => {
+                    const s = document.createElement("script");
+                    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.apiKey)}&libraries=places`;
+                    s.async = true;
+                    s.defer = true;
+                    const t = setTimeout(() => reject(new Error("timeout")), 8000);
+                    s.onload = () => { clearTimeout(t); resolve(); };
+                    s.onerror = () => { clearTimeout(t); reject(new Error("failed")); };
+                    document.head.appendChild(s);
+                });
+                gMapsLoaded = Boolean(window.google?.maps);
+                return gMapsLoaded;
+            } catch (_) {
+                gMapsPromise = null;
+                return false;
+            }
+        })();
+        return gMapsPromise;
+    }
+
+    async function fetchAutocomplete(query) {
+        if (window.google?.maps?.places?.AutocompleteService) {
+            try {
+                if (!placesService) placesService = new google.maps.places.AutocompleteService();
+                const gPreds = await new Promise((resolve) => {
+                    placesService.getPlacePredictions(
+                        { input: query, componentRestrictions: { country: "in" } },
+                        (preds, status) => {
+                            if (status === google.maps.places.PlacesServiceStatus.OK && Array.isArray(preds)) {
+                                resolve(preds.map(p => ({
+                                    place_id: p.place_id,
+                                    main_text: p.structured_formatting?.main_text || p.description,
+                                    secondary_text: p.structured_formatting?.secondary_text || ""
+                                })));
+                            } else resolve(null);
+                        }
+                    );
+                });
+                if (gPreds && gPreds.length) return gPreds;
+            } catch (_) {}
+        }
+        const d = await fetch(`/api/serviceability/autocomplete?input=${encodeURIComponent(query)}`).then(r => r.json());
+        return d.predictions || [];
+    }
+
+    async function resolvePlace(item) {
+        let lat = item.dataset.lat ? Number(item.dataset.lat) : null;
+        let lng = item.dataset.lng ? Number(item.dataset.lng) : null;
+        if ((!isValidCoords(lat, lng)) && item.dataset.pid) {
+            const pd = await fetch(`/api/serviceability/place-details?place_id=${encodeURIComponent(item.dataset.pid)}`).then(x => x.json()).catch(() => null);
+            if (pd?.success && isValidCoords(pd.latitude, pd.longitude)) {
+                lat = Number(pd.latitude);
+                lng = Number(pd.longitude);
+            }
+        }
+        if (!isValidCoords(lat, lng)) {
+            const fg = await fetch(`/api/serviceability/reverse-geocode?q=${encodeURIComponent(item.dataset.label)}`).then(x => x.json()).catch(() => null);
+            if (fg?.success && isValidCoords(fg.latitude, fg.longitude)) {
+                lat = Number(fg.latitude);
+                lng = Number(fg.longitude);
+            }
+        }
+        return isValidCoords(lat, lng) ? { lat, lng } : null;
+    }
+
+    function setResolving(flag) {
+        isResolving = flag;
+        document.getElementById("thFullMapLoading")?.classList.toggle("show", flag);
+        const btn1 = document.getElementById("thLocConfirmBtn");
+        const btn2 = document.getElementById("thFullMapConfirmBtn");
+        if (flag) {
+            if (btn1) btn1.disabled = true;
+            if (btn2) btn2.disabled = true;
         }
     }
 
-    async function reverseAndPreview(lat, lng, fallbackLabel) {
-        const msgEl = document.getElementById("thLocMsg");
-        if (msgEl) msgEl.textContent = "Checking polygon delivery zones...";
-        let label = fallbackLabel || "Selected Pin";
-        let address = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        let pincode = "";
-        try {
-            const geo = await fetch(`/api/serviceability/reverse-geocode?lat=${lat}&lng=${lng}`).then(r => r.json());
-            if (geo && geo.success) {
-                label = geo.area || geo.city || label;
-                address = geo.address || address;
-                pincode = geo.pincode || "";
-            }
-        } catch (_) {}
-        const result = await checkCoords(lat, lng, { pincode, address });
-        pendingLocation = { label, address, pincode, latitude: lat, longitude: lng, result };
-        renderModalState(pendingLocation);
-        if (msgEl) msgEl.textContent = "";
+    function buildSvcCardsHtml(result) {
+        const th = result?.services?.daily_essentials || {};
+        const kc = result?.services?.meat_seafood || {};
+        return `
+            <div class="th-loc-status-grid">
+                <div class="th-loc-svc-card ${th.available ? "ok" : "no"}">
+                    <strong><span>Thulirva</span><span>${th.available ? "Available" : "Unavailable"}</span></strong>
+                    <div>${th.available ? `Fee ₹${Number(th.delivery_charge || 0)} • Min ₹${Number(th.min_order || 0)}<br>${esc(th.eta || "Same-day / Next morning")}` : esc(th.reason || "Not deliverable here yet")}</div>
+                </div>
+                <div class="th-loc-svc-card ${kc.available ? "ok" : "no"}">
+                    <strong><span>Kari &amp; Catch</span><span>${kc.available ? "Available" : "Unavailable"}</span></strong>
+                    <div>${kc.available ? `Fee ₹${Number(kc.delivery_charge || 0)} • Min ₹${Number(kc.min_order || 0)}<br>${esc(kc.eta || "Scheduled Pre-Order Slot")}` : esc(kc.reason || "Not deliverable here yet")}</div>
+                </div>
+            </div>
+        `;
     }
 
-    async function initModalMap(lat, lng) {
-        const el = document.getElementById("thLocInteractiveMap");
-        if (!el) return;
-        const ok = await loadGoogleMapsOnce();
-        if (!ok) {
-            el.innerHTML = `Interactive map preview unavailable in this browser environment.<br>Use address search or GPS above to verify exact polygon coverage.`;
+    function renderSheetState(loc) {
+        const box = document.getElementById("thLocStatusPreview");
+        const confirmBtn = document.getElementById("thLocConfirmBtn");
+        if (!box) return;
+        if (!loc?.result || !isValidCoords(loc.latitude, loc.longitude)) {
+            box.innerHTML = `<p style="font-size:12.5px;color:#64748B;margin:4px 0 0;">Search an address, use GPS, or tap <strong>Choose Location on Map</strong> to check Thulirva &amp; Kari &amp; Catch delivery coverage.</p>`;
+            if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = "Confirm This Location"; }
             return;
         }
-        const center = { lat: Number(lat || 13.0403), lng: Number(lng || 80.1723) };
-        if (!modalMap) {
-            el.innerHTML = "";
-            modalMap = new google.maps.Map(el, {
-                center,
-                zoom: 14,
-                streetViewControl: false,
-                mapTypeControl: false,
-                fullscreenControl: false
-            });
-            modalMarker = new google.maps.Marker({ position: center, map: modalMap, draggable: true, title: "Drag to exact delivery pin" });
-            modalMarker.addListener("dragend", () => {
-                const pos = modalMarker.getPosition();
-                reverseAndPreview(pos.lat(), pos.lng());
-            });
-            modalMap.addListener("click", (evt) => {
-                modalMarker.setPosition(evt.latLng);
-                reverseAndPreview(evt.latLng.lat(), evt.latLng.lng());
-            });
+        const th = loc.result.services?.daily_essentials || {};
+        const kc = loc.result.services?.meat_seafood || {};
+        const headline = (th.available || kc.available)
+            ? `<div style="font-size:13px;font-weight:800;color:#166534;">Delivery Available at Your Location</div>`
+            : `<div style="font-size:13px;font-weight:800;color:#991B1B;">Sorry, We Currently Don't Deliver to This Location</div>`;
+        box.innerHTML = `
+            ${headline}
+            <div style="font-size:12px;color:#334155;margin:3px 0 2px;"><strong>${esc(loc.label || "Selected Location")}</strong>${loc.pincode ? ` • PIN ${esc(loc.pincode)}` : ""}</div>
+            <div style="font-size:11.5px;color:#64748B;margin-bottom:4px;">${esc(loc.address || "")}</div>
+            ${buildSvcCardsHtml(loc.result)}
+        `;
+        if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "Confirm This Location";
+        }
+    }
+
+    function renderFullMapPanel(loc, errorMsg = "") {
+        const titleEl = document.getElementById("thFullMapAddrTitle");
+        const subEl = document.getElementById("thFullMapAddrSub");
+        const coordsEl = document.getElementById("thFullMapCoords");
+        const alertEl = document.getElementById("thFullMapAlert");
+        const svcEl = document.getElementById("thFullMapSvcCards");
+        const confirmBtn = document.getElementById("thFullMapConfirmBtn");
+        if (!titleEl) return;
+
+        if (errorMsg) {
+            titleEl.textContent = "Unable to verify location";
+            subEl.textContent = "Move the map or search another locality, street or PIN code.";
+            alertEl.className = "th-fullmap-alert err";
+            alertEl.textContent = errorMsg;
+            if (confirmBtn) confirmBtn.disabled = true;
+            return;
+        }
+        if (!loc || !isValidCoords(loc.latitude, loc.longitude) || !loc.result) {
+            titleEl.textContent = "Move map to select location";
+            subEl.textContent = "Drag the map under the pin or search an address above.";
+            coordsEl.textContent = "";
+            coordsEl.style.display = "none";
+            alertEl.className = "th-fullmap-alert";
+            alertEl.textContent = "";
+            svcEl.innerHTML = "";
+            if (confirmBtn) confirmBtn.disabled = true;
+            return;
+        }
+
+        const streetLocality = [loc.street, loc.label].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || loc.label || "Selected Location";
+        const cityPin = [loc.city, loc.state, loc.pincode ? `PIN ${loc.pincode}` : ""].filter(Boolean).join(" • ") || loc.address || "";
+        titleEl.textContent = streetLocality;
+        subEl.textContent = cityPin || loc.address || "";
+        coordsEl.textContent = `${Number(loc.latitude).toFixed(5)}, ${Number(loc.longitude).toFixed(5)}`;
+        coordsEl.style.display = "inline-block";
+        svcEl.innerHTML = buildSvcCardsHtml(loc.result);
+
+        const thOk = Boolean(loc.result.services?.daily_essentials?.available);
+        const kcOk = Boolean(loc.result.services?.meat_seafood?.available);
+        if (thOk && kcOk) {
+            alertEl.className = "th-fullmap-alert ok";
+            alertEl.textContent = "Delivery Available at Your Location for both Thulirva & Kari & Catch.";
+        } else if (thOk || kcOk) {
+            alertEl.className = "th-fullmap-alert warn";
+            alertEl.textContent = thOk
+                ? "Thulirva delivers here. Kari & Catch is currently unavailable at this pin."
+                : "Kari & Catch delivers here. Thulirva is currently unavailable at this pin.";
         } else {
-            modalMap.panTo(center);
-            modalMarker.setPosition(center);
+            alertEl.className = "th-fullmap-alert err";
+            alertEl.textContent = "Sorry, We Currently Don't Deliver to This Location.";
+        }
+        if (confirmBtn) confirmBtn.disabled = false;
+    }
+
+    async function reverseAndPreview(lat, lng, fallbackLabel = "") {
+        if (!isValidCoords(lat, lng)) {
+            renderFullMapPanel(null, "Invalid coordinates selected.");
+            return;
+        }
+        const seq = ++previewSeq;
+        setResolving(true);
+        const msgEl = document.getElementById("thLocMsg");
+        if (msgEl) { msgEl.className = "th-loc-msg"; msgEl.textContent = "Checking polygon delivery zones..."; }
+
+        try {
+            const geoPromise = fetch(`/api/serviceability/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`)
+                .then(r => r.json()).catch(() => null);
+            const svcPromise = checkCoords(lat, lng);
+            const [geo, result] = await Promise.all([geoPromise, svcPromise]);
+            if (seq !== previewSeq) return;
+
+            const street = geo?.street || "";
+            const label = geo?.area || geo?.city || fallbackLabel || "Selected Pin";
+            const city = geo?.city || "";
+            const state = geo?.state || "";
+            const pincode = geo?.pincode || "";
+            const address = geo?.address || `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+
+            let finalResult = result;
+            if (pincode) {
+                try {
+                    const withPin = await checkCoords(lat, lng, { pincode, address });
+                    if (seq !== previewSeq) return;
+                    finalResult = withPin;
+                } catch (_) {}
+            }
+
+            pendingLocation = {
+                label,
+                street,
+                city,
+                state,
+                address,
+                pincode,
+                latitude: Number(lat),
+                longitude: Number(lng),
+                result: finalResult
+            };
+            renderSheetState(pendingLocation);
+            renderFullMapPanel(pendingLocation);
+            if (msgEl) msgEl.textContent = "";
+        } catch (err) {
+            if (seq !== previewSeq) return;
+            renderFullMapPanel(null, err.message || "Could not verify delivery coverage.");
+            if (msgEl) { msgEl.className = "th-loc-msg err"; msgEl.textContent = err.message || "Location check failed."; }
+        } finally {
+            if (seq === previewSeq) setResolving(false);
         }
     }
 
@@ -318,10 +941,11 @@
     }
 
     function applyAvailabilityUI(saved) {
-        const dot = document.querySelector(".th-loc-dot");
-        const lbl = document.querySelector(".th-loc-pill .lbl");
-        if (lbl) lbl.textContent = saved?.label || "Select Your Delivery Location";
-        if (dot) {
+        const labelText = saved?.label || "Select Your Delivery Location";
+        document.querySelectorAll(".th-loc-pill .lbl, .kc-js-location").forEach(el => {
+            el.textContent = labelText;
+        });
+        document.querySelectorAll(".th-loc-dot").forEach(dot => {
             dot.className = "th-loc-dot";
             if (saved?.result) {
                 const m = saved.result.availability_mode;
@@ -329,7 +953,7 @@
                 else if (m === "thulirva_only" || m === "kc_only") dot.classList.add("partial");
                 else dot.classList.add("off");
             }
-        }
+        });
 
         document.querySelectorAll(".th-loc-banner").forEach(el => el.remove());
         document.querySelectorAll(".th-svc-unavail-tag").forEach(el => el.remove());
@@ -357,7 +981,7 @@
             });
         }
         if (!thState.available) {
-            document.querySelectorAll('.th-sw-card[href*="/index.html"], .kc-sw-card[href*="/index.html"]').forEach(el => {
+            document.querySelectorAll('.th-sw-card[href*="/index.html"], .kc-sw-card[href*="/index.html"], .th-sw-card[href*="/pages/account"], .kc-sw-card[href*="/pages/account"]').forEach(el => {
                 el.classList.add("svc-disabled");
                 el.title = thState.reason || "Sorry, We Currently Don't Deliver Thulirva to This Location";
                 const strong = el.querySelector("strong");
@@ -375,10 +999,10 @@
             const b = document.createElement("div");
             if (!activeState.available) {
                 b.className = "th-loc-banner";
-                b.innerHTML = `<span>Sorry, We Currently Don't Deliver to This Location (${saved.label}).</span><button type="button" id="thLocChangeBannerBtn">Select Another Location</button>`;
+                b.innerHTML = `<span>Sorry, We Currently Don't Deliver to This Location (${esc(saved.label)}).</span><button type="button" id="thLocChangeBannerBtn">Select Another Location</button>`;
             } else {
                 b.className = "th-loc-banner ok";
-                b.innerHTML = `<span>Delivery Available at Your Location (${saved.label}) &bull; Fee ₹${activeState.delivery_charge} &bull; ${activeState.eta}</span><button type="button" id="thLocChangeBannerBtn">Change</button>`;
+                b.innerHTML = `<span>Delivery Available at Your Location (${esc(saved.label)}) &bull; Fee ₹${Number(activeState.delivery_charge || 0)} &bull; ${esc(activeState.eta || "Scheduled")}</span><button type="button" id="thLocChangeBannerBtn">Change</button>`;
             }
             topBar.parentNode.insertBefore(b, topBar.nextSibling);
             b.querySelector("#thLocChangeBannerBtn").onclick = openLocationModal;
@@ -388,43 +1012,275 @@
         window.dispatchEvent(new CustomEvent("thulirva:locationUpdated", { detail: saved }));
     }
 
-    function renderModalState(loc) {
-        const box = document.getElementById("thLocStatusPreview");
-        const confirmBtn = document.getElementById("thLocConfirmBtn");
-        if (!box) return;
-        if (!loc?.result) {
-            box.innerHTML = `<p style="font-size:12.5px;color:#64748B;margin:6px 0 0;">Search an address, drag the map pin, or use GPS to verify Thulirva &amp; Kari &amp; Catch delivery availability.</p>`;
-            if (confirmBtn) confirmBtn.disabled = true;
+    function commitConfirmedLocation() {
+        if (!pendingLocation || !isValidCoords(pendingLocation.latitude, pendingLocation.longitude) || !pendingLocation.result) {
             return;
         }
-        const th = loc.result.services?.daily_essentials || {};
-        const kc = loc.result.services?.meat_seafood || {};
-        const headline = (th.available || kc.available)
-            ? `<div style="font-size:13px;font-weight:800;color:#166534;">Delivery Available at Your Location</div>`
-            : `<div style="font-size:13px;font-weight:800;color:#991B1B;">Sorry, We Currently Don't Deliver to This Location</div>`;
-        box.innerHTML = `
-            ${headline}
-            <div style="font-size:12px;color:#334155;margin:3px 0 6px;">${loc.address || loc.label}</div>
-            <div class="th-loc-status-grid">
-                <div class="th-loc-svc-card ${th.available ? "ok" : "no"}">
-                    <strong>Thulirva</strong>
-                    <div>${th.available ? `Available • ₹${th.delivery_charge} fee<br>Min ₹${th.min_order} • ${th.eta}` : (th.reason || "Not available here")}</div>
-                </div>
-                <div class="th-loc-svc-card ${kc.available ? "ok" : "no"}">
-                    <strong>Kari &amp; Catch</strong>
-                    <div>${kc.available ? `Available • ₹${kc.delivery_charge} fee<br>Min ₹${kc.min_order}${kc.preorder_enabled ? " • Pre-Order" : ""}` : (kc.reason || "Not available here")}</div>
-                </div>
-            </div>
-        `;
-        if (confirmBtn) {
-            confirmBtn.disabled = false;
-            confirmBtn.textContent = (th.available || kc.available)
-                ? "Confirm Delivery Location"
-                : "Select Another Location";
+        saveSelected(pendingLocation);
+        applyAvailabilityUI(pendingLocation);
+        document.getElementById("thLocFullMapOverlay")?.classList.remove("open");
+        document.getElementById("thLocModalBg")?.classList.remove("open");
+        unlockBodyScroll();
+    }
+
+    function wireAutocomplete(input, clearBtn, resultsEl, statusEl, onPickedCoords) {
+        let debounce = null;
+        input.addEventListener("input", () => {
+            clearTimeout(debounce);
+            const q = input.value.trim();
+            if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
+            if (q.length < 2) { resultsEl.style.display = "none"; return; }
+            debounce = setTimeout(async () => {
+                try {
+                    const preds = await fetchAutocomplete(q);
+                    if (!preds.length) {
+                        resultsEl.style.display = "none";
+                        if (statusEl) { statusEl.className = "th-loc-msg"; statusEl.textContent = "No places found. Try a locality, landmark or 6-digit PIN."; }
+                        return;
+                    }
+                    if (statusEl) statusEl.textContent = "";
+                    resultsEl.style.display = "block";
+                    resultsEl.innerHTML = preds.slice(0, 6).map(p => `
+                        <div class="th-loc-result-item" data-pid="${esc(p.place_id || "")}" data-lat="${esc(p.latitude || "")}" data-lng="${esc(p.longitude || "")}" data-label="${esc(p.main_text || p.description || "")}">
+                            <span class="r-ic">${ICONS.pin}</span>
+                            <div><strong>${esc(p.main_text || p.description || "")}</strong><div style="font-size:11.5px;color:#64748B;">${esc(p.secondary_text || "")}</div></div>
+                        </div>
+                    `).join("");
+                    resultsEl.querySelectorAll(".th-loc-result-item").forEach(item => {
+                        item.onclick = async () => {
+                            const label = item.dataset.label;
+                            resultsEl.style.display = "none";
+                            input.value = label;
+                            if (clearBtn) clearBtn.style.display = "inline-flex";
+                            setResolving(true);
+                            const coords = await resolvePlace(item);
+                            if (coords) {
+                                await onPickedCoords(coords.lat, coords.lng, label);
+                            } else {
+                                setResolving(false);
+                                if (statusEl) { statusEl.className = "th-loc-msg err"; statusEl.textContent = "Unable to resolve coordinates for this address."; }
+                            }
+                        };
+                    });
+                } catch (_) {
+                    if (statusEl) { statusEl.className = "th-loc-msg err"; statusEl.textContent = "Location search unavailable right now."; }
+                }
+            }, 300);
+        });
+        if (clearBtn) {
+            clearBtn.onclick = () => {
+                input.value = "";
+                clearBtn.style.display = "none";
+                resultsEl.style.display = "none";
+                input.focus();
+            };
         }
     }
 
-    function ensureModal() {
+    function requestGps(onCoords, onErr) {
+        if (!navigator.geolocation) {
+            onErr("GPS is not supported by this browser. Search your address instead.");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => onCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
+            (err) => {
+                if (err.code === 1) onErr("Location permission denied. Search your area, street, landmark or PIN code.");
+                else if (err.code === 3) onErr("GPS timed out. Please try again or search your address.");
+                else onErr("Unable to get accurate GPS fix. Please search your address.");
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+    }
+
+    function ensureFullMap() {
+        let ov = document.getElementById("thLocFullMapOverlay");
+        if (ov) return ov;
+        ov = document.createElement("div");
+        ov.id = "thLocFullMapOverlay";
+        ov.className = `th-fullmap-overlay ${isKcPage ? "kc-theme" : ""}`;
+        ov.setAttribute("role", "dialog");
+        ov.setAttribute("aria-modal", "true");
+        ov.setAttribute("aria-label", "Choose Delivery Location on Map");
+        ov.innerHTML = `
+            <div class="th-fullmap-topbar">
+                <div class="th-fullmap-top-row">
+                    <button type="button" id="thFullMapBackBtn" class="th-fullmap-back" aria-label="Back">${ICONS.back}</button>
+                    <div class="th-fullmap-search-card">
+                        <div class="th-loc-search-wrap">
+                            <span class="ic">${ICONS.search}</span>
+                            <input type="search" id="thFullMapSearchInput" class="th-loc-search" placeholder="Search area, street, landmark or PIN..." autocomplete="off">
+                            <button type="button" id="thFullMapClearBtn" class="th-loc-clear-btn" aria-label="Clear search">&times;</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="thFullMapResults" class="th-loc-results th-fullmap-sugg"></div>
+            </div>
+
+            <div class="th-fullmap-stage">
+                <div id="thFullMapCanvas"></div>
+                <div id="thFullMapLoading" class="th-fullmap-loading-chip"><span class="th-spin"></span><span>Finding your address...</span></div>
+                <div id="thFullMapPin" class="th-fullmap-pin-wrap" aria-hidden="true">
+                    <span class="th-fullmap-pin-tip">Move map to adjust pin</span>
+                    ${ICONS.centerPin}
+                    <span class="th-fullmap-pin-shadow"></span>
+                </div>
+                <div class="th-fullmap-controls">
+                    <button type="button" id="thFullMapZoomIn" class="th-map-ctrl-btn" aria-label="Zoom in">${ICONS.plus}</button>
+                    <button type="button" id="thFullMapZoomOut" class="th-map-ctrl-btn" aria-label="Zoom out">${ICONS.minus}</button>
+                    <button type="button" id="thFullMapGpsBtn" class="th-map-ctrl-btn gps" aria-label="Use current GPS location">${ICONS.gps}</button>
+                </div>
+            </div>
+
+            <div class="th-fullmap-panel">
+                <div class="th-fullmap-panel-inner">
+                    <div class="th-fullmap-addr-row">
+                        <div style="min-width:0;">
+                            <div class="th-fullmap-addr-title">${ICONS.pin}<span id="thFullMapAddrTitle">Move map to select location</span></div>
+                            <p id="thFullMapAddrSub" class="th-fullmap-addr-sub">Drag the map under the pin or search an address above.</p>
+                        </div>
+                        <span id="thFullMapCoords" class="th-fullmap-coords">—</span>
+                    </div>
+                    <div id="thFullMapAlert" class="th-fullmap-alert"></div>
+                    <div id="thFullMapSvcCards"></div>
+                    <button type="button" id="thFullMapConfirmBtn" class="th-loc-confirm-btn" disabled>Confirm This Location</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(ov);
+
+        ov.querySelector("#thFullMapBackBtn").onclick = () => {
+            ov.classList.remove("open");
+            if (openedFromSheet) {
+                ensureSheet().classList.add("open");
+            }
+            unlockBodyScroll();
+        };
+
+        ov.querySelector("#thFullMapConfirmBtn").onclick = commitConfirmedLocation;
+
+        ov.querySelector("#thFullMapZoomIn").onclick = () => {
+            if (fullMap) fullMap.setZoom((fullMap.getZoom() || 15) + 1);
+        };
+        ov.querySelector("#thFullMapZoomOut").onclick = () => {
+            if (fullMap) fullMap.setZoom(Math.max(5, (fullMap.getZoom() || 15) - 1));
+        };
+        ov.querySelector("#thFullMapGpsBtn").onclick = () => {
+            setResolving(true);
+            requestGps(
+                async (lat, lng, accuracy) => {
+                    if (fullMap) {
+                        fullMap.panTo({ lat, lng });
+                        if ((fullMap.getZoom() || 15) < 16) fullMap.setZoom(16);
+                    }
+                    await reverseAndPreview(lat, lng, "Current Location");
+                    if (accuracy > 500) {
+                        const alertEl = document.getElementById("thFullMapAlert");
+                        if (alertEl) alertEl.textContent = `${alertEl.textContent} (GPS accuracy ±${Math.round(accuracy)}m — adjust pin if needed.)`;
+                    }
+                },
+                (errMsg) => {
+                    setResolving(false);
+                    const alertEl = document.getElementById("thFullMapAlert");
+                    if (alertEl) { alertEl.className = "th-fullmap-alert err"; alertEl.textContent = errMsg; }
+                }
+            );
+        };
+
+        wireAutocomplete(
+            ov.querySelector("#thFullMapSearchInput"),
+            ov.querySelector("#thFullMapClearBtn"),
+            ov.querySelector("#thFullMapResults"),
+            null,
+            async (lat, lng, label) => {
+                if (fullMap) {
+                    fullMap.panTo({ lat, lng });
+                    fullMap.setZoom(16);
+                }
+                await reverseAndPreview(lat, lng, label);
+            }
+        );
+
+        return ov;
+    }
+
+    async function openFullMap(opts = {}) {
+        const ov = ensureFullMap();
+        const sheet = document.getElementById("thLocModalBg");
+        openedFromSheet = Boolean(opts.fromSheet ?? sheet?.classList.contains("open"));
+        if (sheet) sheet.classList.remove("open");
+
+        const seed = pendingLocation || loadSaved();
+        const startLat = isValidCoords(seed?.latitude, seed?.longitude) ? Number(seed.latitude) : DEFAULT_CENTER.lat;
+        const startLng = isValidCoords(seed?.latitude, seed?.longitude) ? Number(seed.longitude) : DEFAULT_CENTER.lng;
+
+        ov.classList.add("open");
+        lockBodyScroll();
+        renderFullMapPanel(seed);
+
+        const canvas = document.getElementById("thFullMapCanvas");
+        const pinEl = document.getElementById("thFullMapPin");
+        const ok = await loadGoogleMapsOnce();
+        if (!ok) {
+            if (pinEl) pinEl.style.display = "none";
+            if (canvas) {
+                canvas.innerHTML = `
+                    <div class="th-fullmap-fallback">
+                        ${ICONS.map}
+                        <strong style="margin-top:10px;font-size:15px;">Interactive Map Tiles Unavailable</strong>
+                        <p>Live Google Maps tiles could not load in this browser/network. Use the search bar above or tap the GPS button to verify exact polygon delivery coverage.</p>
+                    </div>
+                `;
+            }
+            if (seed?.latitude && seed?.longitude && !seed.result) {
+                reverseAndPreview(startLat, startLng, seed.label || "");
+            }
+            return;
+        }
+
+        if (pinEl) pinEl.style.display = "flex";
+        const center = { lat: startLat, lng: startLng };
+        if (!fullMap) {
+            canvas.innerHTML = "";
+            fullMap = new google.maps.Map(canvas, {
+                center,
+                zoom: 16,
+                gestureHandling: "greedy",
+                disableDefaultUI: true,
+                clickableIcons: false
+            });
+            fullMap.addListener("dragstart", () => {
+                pinEl?.classList.add("dragging");
+            });
+            fullMap.addListener("dragend", () => {
+                pinEl?.classList.remove("dragging");
+            });
+            fullMap.addListener("idle", () => {
+                pinEl?.classList.remove("dragging");
+                if (!ov.classList.contains("open")) return;
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => {
+                    const c = fullMap.getCenter();
+                    if (!c) return;
+                    const la = c.lat();
+                    const ln = c.lng();
+                    if (pendingLocation && Math.abs(pendingLocation.latitude - la) < 0.00008 && Math.abs(pendingLocation.longitude - ln) < 0.00008 && pendingLocation.result) {
+                        return;
+                    }
+                    reverseAndPreview(la, ln);
+                }, 350);
+            });
+        } else {
+            google.maps.event.trigger(fullMap, "resize");
+            fullMap.panTo(center);
+        }
+
+        if (!pendingLocation?.result && isValidCoords(startLat, startLng)) {
+            reverseAndPreview(startLat, startLng);
+        }
+    }
+
+    function ensureSheet() {
         let bg = document.getElementById("thLocModalBg");
         if (bg) return bg;
         bg = document.createElement("div");
@@ -432,127 +1288,83 @@
         bg.className = "th-loc-modal-bg";
         bg.innerHTML = `
             <div class="th-loc-modal ${isKcPage ? "kc-theme" : ""}" role="dialog" aria-modal="true" aria-label="Select Your Delivery Location">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="th-loc-modal-head">
                     <h3>Select Your Delivery Location</h3>
-                    <button type="button" id="thLocCloseBtn" style="border:none;background:none;font-size:22px;cursor:pointer;color:#475569;">&times;</button>
+                    <button type="button" id="thLocCloseBtn" class="th-loc-icon-btn" aria-label="Close">${ICONS.close}</button>
                 </div>
                 <div class="th-loc-search-row">
-                    <input type="search" id="thLocSearchInput" class="th-loc-search" placeholder="Search area, street, landmark or PIN code..." autocomplete="off">
-                    <button type="button" id="thLocGpsBtn" class="th-loc-gps-btn">Use My Location</button>
+                    <div class="th-loc-search-wrap">
+                        <span class="ic">${ICONS.search}</span>
+                        <input type="search" id="thLocSearchInput" class="th-loc-search" placeholder="Search area or PIN code..." autocomplete="off">
+                        <button type="button" id="thLocClearBtn" class="th-loc-clear-btn" aria-label="Clear search">&times;</button>
+                    </div>
+                    <button type="button" id="thLocGpsBtn" class="th-loc-gps-pill">${ICONS.gps}<span>GPS</span></button>
                 </div>
-                <div id="thLocMsg" style="font-size:12px;color:#475569;margin-bottom:6px;"></div>
+                <div id="thLocMsg" class="th-loc-msg"></div>
                 <div id="thLocResults" class="th-loc-results"></div>
-                <div id="thLocInteractiveMap">Loading interactive map...</div>
+                <button type="button" id="thChooseOnMapBtn" class="th-loc-map-launch">
+                    <span class="th-loc-map-launch-left">
+                        <span class="th-loc-map-launch-icon">${ICONS.map}</span>
+                        <span>
+                            <strong>Choose Location on Map</strong>
+                            <small>Drag full-screen pin for exact doorstep coverage</small>
+                        </span>
+                    </span>
+                    <span class="th-loc-map-launch-tag">Open Map</span>
+                </button>
                 <div id="thLocStatusPreview"></div>
-                <button type="button" id="thLocConfirmBtn" class="th-loc-confirm-btn" disabled>Confirm Delivery Location</button>
+                <button type="button" id="thLocConfirmBtn" class="th-loc-confirm-btn" disabled>Confirm This Location</button>
             </div>
         `;
         document.body.appendChild(bg);
 
-        bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
-        bg.querySelector("#thLocCloseBtn").onclick = () => bg.classList.remove("open");
-
-        bg.querySelector("#thLocConfirmBtn").onclick = () => {
-            if (!pendingLocation) return;
-            const th = pendingLocation.result?.services?.daily_essentials?.available;
-            const kc = pendingLocation.result?.services?.meat_seafood?.available;
-            saveSelected(pendingLocation);
-            applyAvailabilityUI(pendingLocation);
-            if (th || kc) {
+        bg.addEventListener("click", (e) => {
+            if (e.target === bg) {
                 bg.classList.remove("open");
-            } else {
-                bg.querySelector("#thLocSearchInput").focus();
+                unlockBodyScroll();
             }
-        };
-
-        let debounce = null;
-        const input = bg.querySelector("#thLocSearchInput");
-        const resultsEl = bg.querySelector("#thLocResults");
-        const msgEl = bg.querySelector("#thLocMsg");
-
-        input.addEventListener("input", () => {
-            clearTimeout(debounce);
-            const q = input.value.trim();
-            if (q.length < 2) { resultsEl.style.display = "none"; return; }
-            debounce = setTimeout(async () => {
-                try {
-                    const d = await fetch(`/api/serviceability/autocomplete?input=${encodeURIComponent(q)}`).then(r => r.json());
-                    const preds = d.predictions || [];
-                    if (!preds.length) {
-                        resultsEl.style.display = "none";
-                        msgEl.textContent = "No places found. Try a street name, locality or 6-digit PIN.";
-                        return;
-                    }
-                    msgEl.textContent = "";
-                    resultsEl.style.display = "block";
-                    resultsEl.innerHTML = preds.slice(0, 6).map(p =>
-                        `<div class="th-loc-result-item" data-pid="${p.place_id}" data-lat="${p.latitude || ""}" data-lng="${p.longitude || ""}" data-label="${(p.main_text || p.description).replace(/"/g, "&quot;")}"><strong>${p.main_text || p.description}</strong><div style="font-size:11.5px;color:#64748B;">${p.secondary_text || ""}</div></div>`
-                    ).join("");
-                    resultsEl.querySelectorAll(".th-loc-result-item").forEach(item => {
-                        item.onclick = async () => {
-                            let lat = item.dataset.lat ? Number(item.dataset.lat) : null;
-                            let lng = item.dataset.lng ? Number(item.dataset.lng) : null;
-                            if ((!lat || !lng) && item.dataset.pid) {
-                                const pd = await fetch(`/api/serviceability/place-details?place_id=${encodeURIComponent(item.dataset.pid)}`).then(x => x.json()).catch(() => null);
-                                if (pd && pd.success) { lat = pd.latitude; lng = pd.longitude; }
-                            }
-                            if (!lat || !lng) {
-                                const fg = await fetch(`/api/serviceability/reverse-geocode?q=${encodeURIComponent(item.dataset.label)}`).then(x => x.json()).catch(() => null);
-                                if (fg && fg.success) { lat = fg.latitude; lng = fg.longitude; }
-                            }
-                            if (lat && lng) {
-                                resultsEl.style.display = "none";
-                                if (modalMap && modalMarker) {
-                                    modalMap.panTo({ lat, lng });
-                                    modalMarker.setPosition({ lat, lng });
-                                }
-                                await reverseAndPreview(lat, lng, item.dataset.label);
-                            } else {
-                                msgEl.textContent = "Unable to resolve coordinates for this address.";
-                            }
-                        };
-                    });
-                } catch (_) {
-                    msgEl.textContent = "Location search unavailable right now.";
-                }
-            }, 300);
         });
+        bg.querySelector("#thLocCloseBtn").onclick = () => {
+            bg.classList.remove("open");
+            unlockBodyScroll();
+        };
+        bg.querySelector("#thChooseOnMapBtn").onclick = () => openFullMap({ fromSheet: true });
+        bg.querySelector("#thLocConfirmBtn").onclick = commitConfirmedLocation;
 
+        const msgEl = bg.querySelector("#thLocMsg");
         bg.querySelector("#thLocGpsBtn").onclick = () => {
-            if (!navigator.geolocation) {
-                msgEl.textContent = "GPS is not supported by this browser. Search your address above.";
-                return;
-            }
-            msgEl.textContent = "Detecting your GPS location...";
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    const { latitude, longitude, accuracy } = pos.coords;
-                    if (modalMap && modalMarker) {
-                        modalMap.panTo({ lat: latitude, lng: longitude });
-                        modalMarker.setPosition({ lat: latitude, lng: longitude });
+            if (msgEl) { msgEl.className = "th-loc-msg"; msgEl.textContent = "Detecting your GPS location..."; }
+            requestGps(
+                async (lat, lng, accuracy) => {
+                    await reverseAndPreview(lat, lng, "Current Location");
+                    if (accuracy > 500 && msgEl) {
+                        msgEl.textContent = `GPS accuracy ±${Math.round(accuracy)}m — open the map to adjust your pin.`;
                     }
-                    await reverseAndPreview(latitude, longitude, "Current Location");
-                    if (accuracy > 500) msgEl.textContent = `GPS accuracy is ±${Math.round(accuracy)}m — drag the pin if needed.`;
                 },
-                (err) => {
-                    msgEl.textContent = err.code === 1
-                        ? "Location permission denied. Please search your area, street or PIN code above."
-                        : "Unable to get accurate GPS fix. Please search your address above.";
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+                (errMsg) => {
+                    if (msgEl) { msgEl.className = "th-loc-msg err"; msgEl.textContent = errMsg; }
+                }
             );
         };
+
+        wireAutocomplete(
+            bg.querySelector("#thLocSearchInput"),
+            bg.querySelector("#thLocClearBtn"),
+            bg.querySelector("#thLocResults"),
+            msgEl,
+            async (lat, lng, label) => reverseAndPreview(lat, lng, label)
+        );
 
         return bg;
     }
 
     function openLocationModal() {
-        const bg = ensureModal();
+        const bg = ensureSheet();
         const saved = loadSaved();
         pendingLocation = saved;
-        renderModalState(saved);
+        renderSheetState(saved);
         bg.classList.add("open");
-        initModalMap(saved?.latitude || 13.0403, saved?.longitude || 80.1723);
+        lockBodyScroll();
     }
 
     function mountPill() {
@@ -563,12 +1375,17 @@
             btn.type = "button";
             btn.id = "thLocPillBtn";
             btn.className = "th-loc-pill";
-            btn.innerHTML = `<span class="th-loc-dot"></span>${PIN_SVG}<span class="lbl">Select Your Delivery Location</span>`;
+            btn.innerHTML = `<span class="th-loc-dot"></span>${ICONS.pin}<span class="lbl">Select Your Delivery Location</span>`;
             btn.onclick = openLocationModal;
             bar.appendChild(btn);
         }
         const saved = loadSaved();
         applyAvailabilityUI(saved);
+        if (window.location.pathname.includes("checkout")) {
+            const mo = new MutationObserver(() => applyCheckoutGuard(loadSaved()));
+            mo.observe(document.body, { childList: true, subtree: true });
+            setTimeout(() => mo.disconnect(), 15000);
+        }
         if (saved?.latitude && saved?.longitude) {
             checkCoords(saved.latitude, saved.longitude, { pincode: saved.pincode, address: saved.address })
                 .then(res => {
@@ -580,7 +1397,12 @@
         }
     }
 
-    window.ThulirvaLocation = { openModal: openLocationModal, getSelected: loadSaved, checkCoords };
+    window.ThulirvaLocation = {
+        openModal: openLocationModal,
+        openFullMap: () => openFullMap({ fromSheet: false }),
+        getSelected: loadSaved,
+        checkCoords
+    };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(mountPill, 150));
     else setTimeout(mountPill, 150);
 })();

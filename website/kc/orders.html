@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>My Orders | Kari &amp; Catch</title>
+    <meta name="theme-color" content="#171717">
+    <link rel="icon" type="image/png" href="/thulirva-meat-favicon-192.png">
+    <link rel="apple-touch-icon" href="/assets/images/kari_and_catch_logo.png?v=20261223">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/kc-theme.css?v=20261224">
+</head>
+<body class="kc-root kc-account-shell">
+    <div id="kcHeaderMount"></div>
+
+    <main class="kc-dash-main">
+        <div class="kc-container" style="max-width:860px;">
+            <div class="kc-dash-head">
+                <div>
+                    <h1>My Orders</h1>
+                    <p>Track your Kari &amp; Catch pre-orders &amp; scheduled delivery slots.</p>
+                </div>
+                <a href="/kc/shop.html" class="kc-btn kc-btn-outline kc-btn-sm">Browse Cuts</a>
+            </div>
+            <div id="kcOrdersMount"></div>
+        </div>
+    </main>
+
+    <div id="kcFooterMount"></div>
+
+    <script src="/js/kc/kc-core.js?v=20261224"></script>
+    <script src="/js/kc/kc-components.js?v=20261224"></script>
+    <script>
+        KCUI.KCHeader("orders");
+        KCUI.KCFooter();
+        KCUI.KCOrdersDashboard("kcOrdersMount");
+    </script>
+</body>
+</html>
+

@@ -790,17 +790,21 @@ function switchUserTab(tab, btn) {
 async function renderUserOrders() {
     const list = document.getElementById("userOrdersList");
     const allLocalOrders = JSON.parse(localStorage.getItem('thulirva_my_orders') || '[]');
-    let orders = allLocalOrders.filter(isOrderForCurrentUser);
+    const isKcOrder = (o) => {
+        const st = String(o?.service_type || "").toLowerCase().trim();
+        return st === "meat_seafood" || st === "kc" || st === "kari_and_catch";
+    };
+    let orders = allLocalOrders.filter(o => isOrderForCurrentUser(o) && !isKcOrder(o));
     
     if (currentUser.id || currentUser.email || currentUser.phone) {
         try {
             const ident = currentUser.id || currentUser.email || currentUser.phone;
-            const res = await fetch(`/api/orders/user/${encodeURIComponent(ident)}`);
+            const res = await fetch(`/api/orders/user/${encodeURIComponent(ident)}?service_type=daily_essentials`, { cache: "no-store" });
             if (res.ok) {
                 const data = await res.json();
                 if (data.orders && data.orders.length) {
                     data.orders.forEach(ro => {
-                        if (!isOrderForCurrentUser(ro)) return;
+                        if (!isOrderForCurrentUser(ro) || isKcOrder(ro)) return;
                         const match = orders.find(mo => mo.id == ro.id);
                         if (match) {
                             if (ro.order_status) match.order_status = ro.order_status;
