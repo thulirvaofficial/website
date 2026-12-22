@@ -336,6 +336,12 @@ function updateCartCount() {
 }
 
 function addToCart(product, qty = 1) {
+    const isKcRoute = window.location.pathname.replace(/\\/g, "/").startsWith("/kc");
+    const rawSvc = String(product.service_type || "").toLowerCase().trim();
+    if (!isKcRoute && ["meat_seafood", "kc", "kari_and_catch"].includes(rawSvc)) {
+        showToast("Please switch to Kari & Catch to order meat & seafood items.", "error");
+        return;
+    }
     const svc = product.service_type || (typeof window.getActiveService === "function" ? window.getActiveService() : "daily_essentials");
     const cart = getCart(svc);
     const ex = cart.find(i =>

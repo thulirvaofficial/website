@@ -1023,18 +1023,18 @@
             });
         }
 
-        const topBar = document.querySelector(".th-top-svc-bar, .kc-top-svc-bar") || document.body.firstChild;
-        if (topBar && topBar.parentNode) {
-            const b = document.createElement("div");
-            if (!activeState.available) {
+        // Permanent green delivery banner removed per UX requirement.
+        // Location status stays compact inside the header location pill (.th-loc-pill / #kcMobLocBtn).
+        // Show an unavailable-location warning ONLY on checkout pages when delivery is blocked.
+        if (!activeState.available && window.location.pathname.includes("checkout")) {
+            const topBar = document.querySelector(".th-top-svc-bar, .kc-top-svc-bar") || document.body.firstChild;
+            if (topBar && topBar.parentNode) {
+                const b = document.createElement("div");
                 b.className = "th-loc-banner";
                 b.innerHTML = `<span>Sorry, We Currently Don't Deliver to This Location (${esc(saved.label)}).</span><button type="button" id="thLocChangeBannerBtn">Select Another Location</button>`;
-            } else {
-                b.className = "th-loc-banner ok";
-                b.innerHTML = `<span>Delivery Available at Your Location (${esc(saved.label)}) &bull; Fee ₹${Number(activeState.delivery_charge || 0)} &bull; ${esc(activeState.eta || "Scheduled")}</span><button type="button" id="thLocChangeBannerBtn">Change</button>`;
+                topBar.parentNode.insertBefore(b, topBar.nextSibling);
+                b.querySelector("#thLocChangeBannerBtn").onclick = openLocationModal;
             }
-            topBar.parentNode.insertBefore(b, topBar.nextSibling);
-            b.querySelector("#thLocChangeBannerBtn").onclick = openLocationModal;
         }
 
         applyCheckoutGuard(saved);

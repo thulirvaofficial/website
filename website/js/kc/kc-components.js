@@ -601,7 +601,7 @@
                     title: "Your Kari & Catch cart is empty",
                     message: "Explore fresh Chicken, Mutton, Fish, Prawns & Seafood prepared to order.",
                     actionHref: "/kc/shop.html",
-                    actionLabel: "Browse Fresh Cuts"
+                    actionLabel: "Browse Cuts"
                 });
                 return;
             }
@@ -852,13 +852,19 @@
     }
 
     async function fetchKcOrdersForUser() {
-        const tok = C.getToken();
-        if (!tok) return { authRequired: true, orders: [], counts: { all: 0, active: 0, preorders: 0, history: 0 } };
+        const sess = await C.ensureSession();
+        if (!sess.ok || !sess.token) return { authRequired: true, orders: [], counts: { all: 0, active: 0, preorders: 0, history: 0 } };
         const res = await fetch(`/api/orders/my-orders?service_type=${C.KC_SERVICE}`, {
-            headers: { "Authorization": `Bearer ${tok}` },
+            headers: { "Authorization": `Bearer ${sess.token}` },
             cache: "no-store"
         });
-        if (res.status === 401) return { authRequired: true, orders: [], counts: { all: 0, active: 0, preorders: 0, history: 0 } };
+        if (res.status === 401) {
+            C.clearSession();
+            return { authRequired: true, orders: [], counts: { all: 0, active: 0, preorders: 0, history: 0 } };
+        }
+        if (!res.ok) {
+            throw new Error(`Orders API ${res.status}`);
+        }
         const data = await res.json();
         const orders = (data.orders || []).filter(o => String(o.service_type || "").toLowerCase() === C.KC_SERVICE);
         return {
@@ -1021,7 +1027,7 @@
                     title: activeTab === "all" ? "No Kari & Catch orders yet" : `No ${cur.label.toLowerCase()} found`,
                     message: "Book fresh chicken, mutton, or coastal seafood cuts for your next scheduled delivery slot.",
                     actionHref: "/kc/shop.html",
-                    actionLabel: "Browse Fresh Cuts"
+                    actionLabel: "Browse Cuts"
                 });
                 return;
             }
@@ -1082,7 +1088,9 @@
     async function renderKCAccountDashboard(mountId) {
         const mount = document.getElementById(mountId);
         if (!mount) return;
-        const user = C.getUser();
+        mount.innerHTML = `<div class="kc-state"><p>Checking your account session...</p></div>`;
+        const sess = await C.ensureSession();
+        const user = sess.ok ? sess.user : null;
         if (!user) {
             mount.innerHTML = `
                 <div class="kc-acc-guest">
@@ -1189,27 +1197,45 @@
             </section>
         `;
 
-        // Live KC counts from server (strictly separated)
+        // Live KC counts from server (strictly separated; never stuck on dashes)
+        const statOrdersEl = document.getElementById("kcStatOrders");
+        const statActiveEl = document.getElementById("kcStatActive");
+        const statAddrsEl = document.getElementById("kcStatAddrs");
+        if (statOrdersEl) statOrdersEl.textContent = "...";
+        if (statActiveEl) statActiveEl.textContent = "...";
+        if (statAddrsEl) statAddrsEl.textContent = "...";
+
         fetchKcOrdersForUser().then(r => {
-            if (r.authRequired) return;
-            document.getElementById("kcStatOrders").textContent = String(r.counts ? r.counts.all : r.orders.length);
-            document.getElementById("kcStatActive").textContent = String(r.counts ? r.counts.active : 0);
-        }).catch(() => {});
+            if (r.authRequired) {
+                if (statOrdersEl) statOrdersEl.textContent = "0";
+                if (statActiveEl) statActiveEl.textContent = "0";
+                return;
+            }
+            if (statOrdersEl) statOrdersEl.textContent = String(r.counts ? r.counts.all : r.orders.length);
+            if (statActiveEl) statActiveEl.textContent = String(r.counts ? r.counts.active : 0);
+        }).catch(() => {
+            if (statOrdersEl) statOrdersEl.textContent = "0";
+            if (statActiveEl) statActiveEl.textContent = "0";
+        });
 
         const loadAddresses = async () => {
-            const uid = String(user.id || "1").replace(/^USR-/i, "");
+            const uid = String(user.id || "").replace(/^USR-/i, "");
             const tok = C.getToken();
-            const d = await fetch(`/api/addresses/user/${encodeURIComponent(uid)}`, {
-                headers: tok ? { "Authorization": `Bearer ${tok}` } : {},
+            if (!uid || !tok) return [];
+            const res = await fetch(`/api/addresses/user/${encodeURIComponent(uid)}`, {
+                headers: { "Authorization": `Bearer ${tok}` },
                 cache: "no-store"
-            }).then(r => r.json());
+            });
+            if (!res.ok) return [];
+            const d = await res.json();
             return Array.isArray(d.addresses) ? d.addresses : [];
         };
 
         loadAddresses().then(addrs => {
-            const el = document.getElementById("kcStatAddrs");
-            if (el) el.textContent = String(addrs.length);
-        }).catch(() => {});
+            if (statAddrsEl) statAddrsEl.textContent = String(addrs.length);
+        }).catch(() => {
+            if (statAddrsEl) statAddrsEl.textContent = "0";
+        });
 
         const openProfileModal = () => {
             const cur = C.getUser() || user;
@@ -1305,18 +1331,27 @@
             };
             bg.querySelectorAll("[data-del-addr]").forEach(btn => {
                 btn.onclick = async () => {
-                    await fetch(`/api/addresses/${encodeURIComponent(btn.dataset.delAddr)}`, { method: "DELETE" });
+                    const tok = C.getToken();
+                    await fetch(`/api/addresses/${encodeURIComponent(btn.dataset.delAddr)}`, {
+                        method: "DELETE",
+                        headers: tok ? { "Authorization": `Bearer ${tok}` } : {}
+                    });
+                    const updatedCount = (await loadAddresses()).length;
+                    if (statAddrsEl) statAddrsEl.textContent = String(updatedCount);
                     openAddressesModal();
                 };
             });
             bg.querySelector("#kcNewAddrForm").onsubmit = async (e) => {
                 e.preventDefault();
+                const tok = C.getToken();
                 const locNow = window.ThulirvaLocation?.getSelected?.();
                 await fetch("/api/addresses", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(tok ? { "Authorization": `Bearer ${tok}` } : {})
+                    },
                     body: JSON.stringify({
-                        user_id: user.id || 1,
                         name: bg.querySelector("#kcAddrName").value.trim(),
                         phone: bg.querySelector("#kcAddrPhone").value.trim(),
                         address: bg.querySelector("#kcAddrLine").value.trim(),
@@ -1327,8 +1362,7 @@
                     })
                 });
                 const updatedCount = (await loadAddresses()).length;
-                const el = document.getElementById("kcStatAddrs");
-                if (el) el.textContent = String(updatedCount);
+                if (statAddrsEl) statAddrsEl.textContent = String(updatedCount);
                 C.toast("Address saved");
                 openAddressesModal();
             };
@@ -1391,7 +1425,7 @@
 
     if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
         const locScript = document.createElement("script");
-        locScript.src = "/js/location-serviceability.js?v=20261225";
+        locScript.src = "/js/location-serviceability.js?v=20261226";
         locScript.async = true;
         document.head.appendChild(locScript);
     }

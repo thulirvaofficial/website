@@ -59,7 +59,49 @@
         window.dispatchEvent(new CustomEvent("kc:cartChanged", { detail: { cart: clean } }));
     }
 
+    function clearSession() {
+        ["thulirva_token", "token", "thulirva_user", "user"].forEach(k => localStorage.removeItem(k));
+    }
+
+    async function ensureSession() {
+        const tok = getToken();
+        const cachedUser = getUser();
+        if (!tok) {
+            return { ok: false, user: null, token: "", reason: "missing_token" };
+        }
+        try {
+            const res = await fetch("/api/auth/profile", {
+                headers: { "Authorization": `Bearer ${tok}` },
+                cache: "no-store"
+            });
+            if (res.status === 401) {
+                clearSession();
+                return { ok: false, user: null, token: "", reason: "invalid_token" };
+            }
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.success && data.user) {
+                    const merged = { ...(cachedUser || {}), ...data.user };
+                    localStorage.setItem("thulirva_user", JSON.stringify(merged));
+                    localStorage.setItem("user", JSON.stringify(merged));
+                    return { ok: true, user: merged, token: tok };
+                }
+            }
+        } catch (_) {
+            // Network offline: allow read from cached session without clearing it
+            if (cachedUser) return { ok: true, user: cachedUser, token: tok, offline: true };
+        }
+        return cachedUser
+            ? { ok: true, user: cachedUser, token: tok }
+            : { ok: false, user: null, token: "", reason: "profile_unavailable" };
+    }
+
     function addToCart(product, opts = {}) {
+        const pSvc = String(product?.service_type || "").toLowerCase().trim();
+        if (pSvc && pSvc !== KC_SERVICE && !["kc", "kari_and_catch"].includes(pSvc)) {
+            toast("Only Kari & Catch products can be added to this cart.");
+            return;
+        }
         const cart = getCart();
         const cut = opts.cut_type || "";
         const cleaning = opts.cleaning_option || "";
@@ -208,6 +250,8 @@
         normalizeImg,
         getToken,
         getUser,
+        clearSession,
+        ensureSession,
         getCart,
         saveCart,
         addToCart,

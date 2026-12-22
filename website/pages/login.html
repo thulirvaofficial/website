@@ -1116,7 +1116,10 @@ async function handleAuthSubmit(e, type) {
                 localStorage.removeItem('thulirva_admin_user');
                 localStorage.removeItem('admin');
 
-                if (data.token) localStorage.setItem('thulirva_token', data.token);
+                if (data.token) {
+                    localStorage.setItem('thulirva_token', data.token);
+                    localStorage.setItem('token', data.token);
+                }
                 const userObj = {
                     id: data.user.id,
                     name: data.user.name,
@@ -1124,6 +1127,7 @@ async function handleAuthSubmit(e, type) {
                     email: data.user.email || ''
                 };
                 localStorage.setItem('thulirva_user', JSON.stringify(userObj));
+                localStorage.setItem('user', JSON.stringify(userObj));
 
                 // Also update local cache
                 const existIdx = registeredUsers.findIndex(u => u.id == userObj.id || (u.phone && u.phone === userObj.phone));
@@ -1139,7 +1143,9 @@ async function handleAuthSubmit(e, type) {
                     toast.style.background = "var(--forest-green)";
                     toast.classList.add('show');
                 }
-                setTimeout(() => { window.location.href = 'account.html'; }, 800);
+                const _nextRaw = new URLSearchParams(window.location.search).get('next') || '';
+                const _safeNext = (_nextRaw.startsWith('/') && !_nextRaw.startsWith('//')) ? _nextRaw : 'account.html';
+                setTimeout(() => { window.location.href = _safeNext; }, 600);
                 return;
             } else {
                 // If backend rejected with specific message, show it
@@ -1147,22 +1153,9 @@ async function handleAuthSubmit(e, type) {
                 return;
             }
         } catch (fetchErr) {
-            console.warn('[AUTH] Offline or direct local fallback:', fetchErr);
-            // Local fallback
-            const user = registeredUsers.find(u => 
-                (u.email && u.email.toLowerCase() === identifier.toLowerCase()) || 
-                (u.phone && u.phone === identifier)
-            );
-            if (!user) {
-                showError(`⚠️ Account not found. Please <a href="#" onclick="switchAuthTab('register')" style="color:#721c24; text-decoration:underline; font-weight:700;">register first</a>.`);
-                return;
-            }
-            if (user.password && user.password !== password) {
-                showError('❌ Incorrect password. Please check and try again.');
-                return;
-            }
-            localStorage.setItem('thulirva_user', JSON.stringify(user));
-            window.location.href = 'account.html';
+            console.warn('[AUTH] Network error during login:', fetchErr);
+            showError('Unable to reach the server right now. Please check your internet connection and try signing in again.');
+            return;
         }
     } else {
         // Register account
@@ -1207,7 +1200,10 @@ async function handleAuthSubmit(e, type) {
                 localStorage.removeItem('thulirva_admin_user');
                 localStorage.removeItem('admin');
 
-                if (data.token) localStorage.setItem('thulirva_token', data.token);
+                if (data.token) {
+                    localStorage.setItem('thulirva_token', data.token);
+                    localStorage.setItem('token', data.token);
+                }
                 const userObj = {
                     id: data.user.id,
                     name: data.user.name,
@@ -1215,6 +1211,7 @@ async function handleAuthSubmit(e, type) {
                     email: data.user.email || email
                 };
                 localStorage.setItem('thulirva_user', JSON.stringify(userObj));
+                localStorage.setItem('user', JSON.stringify(userObj));
                 registeredUsers.push({ ...userObj, password: password });
                 localStorage.setItem('thulirva_registered_users', JSON.stringify(registeredUsers));
 
@@ -1223,27 +1220,18 @@ async function handleAuthSubmit(e, type) {
                     toast.style.background = "var(--forest-green)";
                     toast.classList.add('show');
                 }
-                setTimeout(() => { window.location.href = 'account.html'; }, 900);
+                const _nextReg = new URLSearchParams(window.location.search).get('next') || '';
+                const _safeNextReg = (_nextReg.startsWith('/') && !_nextReg.startsWith('//')) ? _nextReg : 'account.html';
+                setTimeout(() => { window.location.href = _safeNextReg; }, 700);
                 return;
             } else {
                 showError(data.message || 'Registration failed. Please check your inputs.');
                 return;
             }
         } catch (fetchErr) {
-            console.warn('[AUTH] Offline local registration fallback:', fetchErr);
-            const newUserId = "USR-" + (Math.floor(1000 + Math.random() * 9000));
-            const newUser = {
-                id: newUserId,
-                name: name,
-                phone: phone,
-                email: email,
-                password: password,
-                created_at: new Date().toLocaleDateString('en-IN')
-            };
-            registeredUsers.push(newUser);
-            localStorage.setItem('thulirva_registered_users', JSON.stringify(registeredUsers));
-            localStorage.setItem('thulirva_user', JSON.stringify(newUser));
-            window.location.href = 'account.html';
+            console.warn('[AUTH] Network error during registration:', fetchErr);
+            showError('Unable to reach the server right now. Please check your internet connection and try again.');
+            return;
         }
     }
 }
