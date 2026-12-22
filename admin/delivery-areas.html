@@ -552,39 +552,64 @@ async function initGoogleMaps() {
     }
 }
 
-function renderMapOverlays() {
+function renderMapOverlays(fitAll = false) {
     if (!googleMapsReady || !gMap) return;
     overlaysByZone.forEach(ov => ov.setMap(null));
     overlaysByZone.clear();
+    const editingId = Number(document.getElementById("zoneId").value || 0);
+    const bounds = new google.maps.LatLngBounds();
+    let hasBounds = false;
 
     allZones.forEach(z => {
         const color = zoneColor(z);
+        const isEditing = editingId && Number(z.id) === editingId;
         let ov = null;
         if (z.boundary_type === "circle") {
             ov = new google.maps.Circle({
                 center: { lat: Number(z.latitude), lng: Number(z.longitude) },
                 radius: Number(z.radius_meters || 3500),
                 fillColor: color,
-                fillOpacity: z.service_status === "active" ? 0.22 : 0.14,
-                strokeColor: color,
-                strokeWeight: 2,
+                fillOpacity: isEditing ? 0.34 : (z.service_status === "active" ? 0.22 : 0.14),
+                strokeColor: isEditing ? "#0F172A" : color,
+                strokeWeight: isEditing ? 3 : 2,
+                editable: isEditing,
+                draggable: isEditing,
                 map: gMap
             });
+            if (isEditing) {
+                google.maps.event.addListener(ov, "radius_changed", () => captureOverlayGeometry(ov, "circle"));
+                google.maps.event.addListener(ov, "center_changed", () => captureOverlayGeometry(ov, "circle"));
+            }
+            bounds.extend(ov.getCenter());
+            hasBounds = true;
         } else if (Array.isArray(z.boundary_coordinates) && z.boundary_coordinates.length >= 3) {
+            const pts = z.boundary_coordinates.map(p => ({ lat: Number(p.lat ?? p[0]), lng: Number(p.lng ?? p[1]) }));
             ov = new google.maps.Polygon({
-                paths: z.boundary_coordinates.map(p => ({ lat: Number(p.lat ?? p[0]), lng: Number(p.lng ?? p[1]) })),
+                paths: pts,
                 fillColor: color,
-                fillOpacity: z.service_status === "active" ? 0.22 : 0.14,
-                strokeColor: color,
-                strokeWeight: 2,
+                fillOpacity: isEditing ? 0.34 : (z.service_status === "active" ? 0.22 : 0.14),
+                strokeColor: isEditing ? "#0F172A" : color,
+                strokeWeight: isEditing ? 3 : 2,
+                editable: isEditing,
+                draggable: isEditing,
                 map: gMap
             });
+            if (isEditing) {
+                const path = ov.getPath();
+                google.maps.event.addListener(path, "set_at", () => captureOverlayGeometry(ov, "polygon"));
+                google.maps.event.addListener(path, "insert_at", () => captureOverlayGeometry(ov, "polygon"));
+                google.maps.event.addListener(path, "remove_at", () => captureOverlayGeometry(ov, "polygon"));
+            }
+            pts.forEach(pt => { bounds.extend(pt); hasBounds = true; });
         }
         if (ov) {
-            ov.addListener("click", () => editZone(z.id));
+            ov.addListener("click", () => { if (!isEditing) editZone(z.id); });
             overlaysByZone.set(z.id, ov);
         }
     });
+    if (fitAll && hasBounds && !editingId) {
+        gMap.fitBounds(bounds, 40);
+    }
 }
 
 async function loadZones() {
@@ -597,7 +622,7 @@ async function loadZones() {
         document.getElementById("statKc").textContent = allZones.filter(z => z.service_status === "active" && z.kc_enabled).length;
         document.getElementById("statOff").textContent = allZones.filter(z => z.service_status !== "active").length;
         renderZonesTable();
-        renderMapOverlays();
+        renderMapOverlays(true);
     } catch (err) {
         document.getElementById("zonesTableBody").innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Failed to load zones: ${err.message}</td></tr>`;
     }
@@ -645,7 +670,8 @@ function renderZonesTable() {
                 <td class="text-right" style="white-space:nowrap;">
                     <button class="btn btn-secondary btn-sm" onclick="openInsights(${z.id})">Insights</button>
                     <button class="btn btn-secondary btn-sm" onclick="editZone(${z.id})">Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="disableZone(${z.id}, '${encodeURIComponent(z.area_name)}')">Disable</button>
+                    <button class="btn btn-secondary btn-sm" onclick="toggleZoneActive(${z.id}, ${z.service_status !== 'active'})">${z.service_status === 'active' ? 'Pause' : 'Enable'}</button>
+                    <button class="btn btn-danger btn-sm" onclick="disableZone(${z.id}, '${encodeURIComponent(z.area_name)}')">Delete</button>
                 </td>
             </tr>
         `;
@@ -686,6 +712,8 @@ function editZone(id) {
     toggleSuspensionNote();
 
     if (googleMapsReady && gMap) {
+        if (draftOverlay) { draftOverlay.setMap(null); draftOverlay = null; }
+        renderMapOverlays(false);
         gMap.panTo({ lat: Number(z.latitude), lng: Number(z.longitude) });
         gMap.setZoom(13);
     }
@@ -756,6 +784,17 @@ async function saveZone(e) {
     } catch (err) {
         alert("Save error: " + err.message);
     }
+}
+
+async function toggleZoneActive(id, nextActive) {
+    const res = await fetch(`/api/admin/serviceable-areas/areas/${id}/status`, {
+        method: "PATCH",
+        headers: authHeaders(),
+        body: JSON.stringify({ is_active: Boolean(nextActive) })
+    });
+    const data = await res.json();
+    if (data.success) loadZones();
+    else alert(data.message || "Failed to update zone status");
 }
 
 async function disableZone(id, encodedName) {

@@ -30,7 +30,7 @@
     let _cachedProducts = null;
 
     function getSavedLocation() {
-        return localStorage.getItem("thulirva_delivery_area") || "Chennai & Kanchipuram";
+        return localStorage.getItem("thulirva_delivery_area") || "Select Your Delivery Location";
     }
 
     function promptLocation() {
