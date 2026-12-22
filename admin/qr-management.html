@@ -163,7 +163,7 @@
                                 <span class="badge" style="background:#E8F5E9; color:var(--thulirva-forest); font-weight:700;" id="activePurposeBadge">All Orders &amp; Subscriptions</span>
                                 <span class="badge" style="background:#FEF3C7; color:#B45309;" id="activeVerifiedBadge">UPI Verified</span>
                             </div>
-                            <h2 style="font-family:'Playfair Display', serif; font-size:22px; font-weight:800; color:var(--thulirva-forest); margin-top:8px;" id="activeMerchantName">THULIRVA A2 DAIRY</h2>
+                            <h2 style="font-family:'Playfair Display', serif; font-size:22px; font-weight:800; color:var(--thulirva-forest); margin-top:8px;" id="activeMerchantName">THULIRVA DAIRY</h2>
                             
                             <div>
                                 <span style="font-size:12px; color:var(--thulirva-text-muted); display:block;">Active Receiving UPI ID:</span>
@@ -259,7 +259,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Merchant / Business Name</label>
-                        <input type="text" id="uploadMerchantName" class="form-control" placeholder="e.g. THULIRVA A2 DAIRY" value="THULIRVA A2 DAIRY">
+                        <input type="text" id="uploadMerchantName" class="form-control" placeholder="e.g. THULIRVA DAIRY" value="THULIRVA DAIRY">
                     </div>
                 </div>
 
@@ -390,7 +390,7 @@ function renderActiveQr(qr) {
 
     imgEl.src = qr.qr_image_url || "/uploads/payments/sample_qr.png";
     upiText.textContent = qr.upi_id || "7904880944@superyes";
-    merchantName.textContent = qr.merchant_name || "THULIRVA A2 DAIRY";
+    merchantName.textContent = qr.merchant_name || "THULIRVA DAIRY";
     notes.textContent = qr.notes || "Official primary receiving UPI QR for all customer milk subscriptions and doorstep orders.";
     versionTag.textContent = `Version: ${qr.version || 'v1'}`;
 

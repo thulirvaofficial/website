@@ -184,7 +184,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Plan Display Name *</label>
-                                <input type="text" id="planProductName" required placeholder="e.g. Farm Fresh A2 Desi Cow Milk" class="form-control">
+                                <input type="text" id="planProductName" required placeholder="e.g. Fresh Desi Cow Milk" class="form-control">
                             </div>
                         </div>
 
@@ -680,7 +680,7 @@ function renderSubsTable() {
         const status = (s.status || "active").toLowerCase();
         const payStatus = (s.payment_status || "verified").toLowerCase();
         const sId = s.subscription_id || s.id || "SUB-001";
-        const prod = s.product_name || s.plan_name || "Daily Farm Fresh Milk (1L)";
+        const prod = s.product_name || s.plan_name || "Daily Fresh Milk (1L)";
 
         let badgeClass = 'badge-neutral';
         if (status === 'active' || status === 'approved') badgeClass = 'badge-active';

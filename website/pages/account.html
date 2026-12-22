@@ -127,7 +127,7 @@
         <span>🌿 Pure by Nature, Made for You!</span>
         <span>🚚 Morning Doorstep Delivery</span>
         <span>📞 93606 71533</span>
-        <span>📍 Kanchipuram Farm Fresh</span>
+        <span>📍 Kanchipuram Fresh</span>
     </div>
 </div>
 
@@ -211,6 +211,9 @@
                     </button>
                     <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('profile', this)">
                         👤 Profile Settings
+                    </button>
+                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="if(window.enableThulirvaWebPush)window.enableThulirvaWebPush()">
+                        🔔 Enable Order Push Alerts
                     </button>
                     <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; color:#C0392B; padding:10px 14px; border-radius:var(--radius-sm); margin-top:14px; border-top:1px solid var(--border-light);" onclick="userLogout()">
                         🚪 Sign Out
@@ -823,7 +826,7 @@ async function renderUserOrders() {
                 <p style="color:var(--text-muted); font-size:13px; max-width:400px; margin:0 auto 16px;">
                     Your doorstep order history will appear here once you place an order.
                 </p>
-                <a href="shop.html" class="btn btn-primary btn-sm">Shop Farm Fresh Products &rarr;</a>
+                <a href="shop.html" class="btn btn-primary btn-sm">Shop Fresh Products &rarr;</a>
             </div>
         `;
         return;
@@ -1340,7 +1343,7 @@ function renderUserSubscriptions() {
                 <div style="font-size:44px; margin-bottom:12px;">🥛</div>
                 <h4 style="font-size:18px; color:var(--forest-green); margin-bottom:6px;">No Active Milk Subscriptions</h4>
                 <p style="font-size:13px; color:var(--text-muted); max-width:440px; margin:0 auto 18px;">
-                    Enjoy unadulterated farm fresh cow milk delivered to your doorstep every morning before 7:00 AM.
+                    Enjoy unadulterated fresh cow milk delivered to your doorstep every morning before 7:00 AM.
                 </p>
                 <button class="btn btn-primary btn-sm" onclick="openSubscriptionModal()">Start Morning Milk Plan &rarr;</button>
             </div>
@@ -1536,7 +1539,7 @@ function downloadInvoice(orderId) {
                 </tr>
             </thead>
             <tbody>
-                ${itemsRows || `<tr><td colspan="5" style="padding:12px 0;">Farm Fresh Dairy Assortment</td></tr>`}
+                ${itemsRows || `<tr><td colspan="5" style="padding:12px 0;">Fresh Dairy Assortment</td></tr>`}
             </tbody>
         </table>
 

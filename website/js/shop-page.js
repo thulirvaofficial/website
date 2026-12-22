@@ -9,10 +9,21 @@ let shopCategories = [];
 
 async function initShop() {
     const grid = document.getElementById("shopGrid");
+    const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+    const heroTitle = document.querySelector(".shop-hero h1, .page-hero h1");
+    const heroSub = document.querySelector(".shop-hero p, .page-hero p");
+    if (heroTitle) {
+        heroTitle.textContent = activeSvc === "meat_seafood" ? "Meat & Seafood Pre-Orders" : "Our Daily Essentials";
+    }
+    if (heroSub) {
+        heroSub.textContent = activeSvc === "meat_seafood"
+            ? "Custom cuts, hygienically cleaned, and scheduled for your preferred delivery slot."
+            : "Fresh. Natural. Pure.";
+    }
     try {
         const [prodRes, catRes] = await Promise.all([
-            fetch(`/api/products?t=${Date.now()}`, { cache: "no-store" }),
-            fetch(`/api/categories?t=${Date.now()}`, { cache: "no-store" })
+            fetch(`/api/products?service_type=${encodeURIComponent(activeSvc)}&t=${Date.now()}`, { cache: "no-store" }),
+            fetch(`/api/categories?service_type=${encodeURIComponent(activeSvc)}&t=${Date.now()}`, { cache: "no-store" })
         ]);
         if (!prodRes.ok || !catRes.ok) {
             throw new Error("Failed to fetch catalog from server");
@@ -47,6 +58,11 @@ async function initShop() {
 
     updateCounts();
 }
+
+window.addEventListener("thulirva:serviceChanged", () => {
+    currentCat = "all";
+    initShop();
+});
 
 function matchesCategory(product, targetCat, catObj = null) {
     if (!targetCat || targetCat === "all") return true;

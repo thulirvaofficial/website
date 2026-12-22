@@ -68,6 +68,25 @@ async function loadProductDetail() {
                 </div>
             </div>
 
+            ${product.service_type === 'meat_seafood' ? `
+            <div style="background:#FAF8EF;border:1.5px solid #C2A649;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+                <div style="font-size:12.5px;font-weight:700;color:#173F2D;margin-bottom:8px;">🥩 Custom Cut &amp; Cleaning Preferences (Pre-Order)</div>
+                ${Array.isArray(product.cut_options) && product.cut_options.length ? `
+                <div style="margin-bottom:8px;">
+                    <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:4px;">Cut Type</label>
+                    <select id="meatCutSelect" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #CBD5E1;font-weight:600;">
+                        ${product.cut_options.map(c => `<option value="${c}">${c}</option>`).join("")}
+                    </select>
+                </div>` : ""}
+                ${Array.isArray(product.cleaning_options) && product.cleaning_options.length ? `
+                <div>
+                    <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:4px;">Cleaning Option</label>
+                    <select id="meatCleanSelect" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #CBD5E1;font-weight:600;">
+                        ${product.cleaning_options.map(c => `<option value="${c}">${c}</option>`).join("")}
+                    </select>
+                </div>` : ""}
+            </div>` : ""}
+
             <div class="qty-cart-row">
                 <div class="qty-control">
                     <button class="qty-btn" id="qtyMinus">−</button>
@@ -260,7 +279,13 @@ async function loadProductDetail() {
     // Add to cart
     document.getElementById("addToCartBtn").addEventListener("click", function() {
         const qty = parseInt(qtyInput.value) || 1;
-        addToCart(product, qty);
+        const cutType = document.getElementById("meatCutSelect")?.value || null;
+        const cleaningOption = document.getElementById("meatCleanSelect")?.value || null;
+        addToCart({
+            ...product,
+            cut_type: cutType,
+            cleaning_option: cleaningOption
+        }, qty);
         this.textContent = "✓ Added to Cart!";
         setTimeout(() => this.textContent = "Add to Cart", 2000);
     });

@@ -110,6 +110,92 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCheckoutOffers();
     restorePreAppliedCoupon();
     checkStorePickupMode();
+    initMeatPreorderScheduleUI();
+});
+
+let meatScheduleConfig = null;
+let selectedMeatDate = null;
+let selectedMeatSlotId = null;
+let selectedMeatSlotLabel = null;
+
+async function initMeatPreorderScheduleUI() {
+    const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+    const existing = document.getElementById("meatPreorderScheduleCard");
+    if (activeSvc !== "meat_seafood") {
+        if (existing) existing.style.display = "none";
+        return;
+    }
+
+    const step1 = document.getElementById("checkoutStep1Container");
+    if (!step1) return;
+
+    let card = existing;
+    if (!card) {
+        card = document.createElement("div");
+        card.id = "meatPreorderScheduleCard";
+        card.style.cssText = "background:#FAF8EF;border:1.5px solid #C2A649;border-radius:14px;padding:16px;margin-bottom:18px;";
+        step1.insertBefore(card, step1.firstChild);
+    }
+    card.style.display = "block";
+    card.innerHTML = `<div style="font-weight:700;color:#173F2D;">🥩 Loading Meat &amp; Seafood Pre-Order Slots...</div>`;
+
+    try {
+        const res = await fetch(`/api/meat/config${selectedMeatDate ? `?date=${encodeURIComponent(selectedMeatDate)}` : ""}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || "Unable to load slots");
+        meatScheduleConfig = data;
+        const dates = data.available_dates || [];
+        if (!selectedMeatDate || !dates.includes(selectedMeatDate)) {
+            selectedMeatDate = data.selected_date || dates[0] || null;
+        }
+        const slots = data.slots || [];
+
+        card.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <strong style="color:#173F2D;font-size:15px;">🥩 Meat &amp; Seafood Pre-Order Schedule</strong>
+                <span style="font-size:11px;background:#173F2D;color:#FAF8EF;padding:3px 8px;border-radius:999px;">Cutoff: ${data.cutoff_time_label || "21:00"}</span>
+            </div>
+            <div style="margin-bottom:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Select Delivery Date</label>
+                <select id="meatDeliveryDateSelect" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #CBD5E1;font-weight:600;" onchange="onMeatDateChange(this.value)">
+                    ${dates.map(d => `<option value="${d}" ${d === selectedMeatDate ? "selected" : ""}>${d}</option>`).join("")}
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Select Delivery Time Slot</label>
+                <div style="display:grid;gap:8px;">
+                    ${slots.map(s => `
+                        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid ${Number(selectedMeatSlotId) === Number(s.id) ? "#173F2D" : "#CBD5E1"};background:${s.is_full ? "#F1F5F9" : "#FFFFFF"};cursor:${s.is_full ? "not-allowed" : "pointer"};opacity:${s.is_full ? "0.6" : "1"};">
+                            <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#1E293B;">
+                                <input type="radio" name="meatSlotRadio" value="${s.id}" data-label="${s.slot_label}" ${s.is_full ? "disabled" : ""} ${Number(selectedMeatSlotId) === Number(s.id) ? "checked" : ""} onchange="onMeatSlotSelect(${s.id}, '${String(s.slot_label).replace(/'/g, "\\'")}')">
+                                ${s.slot_label}
+                            </span>
+                            <span style="font-size:11px;font-weight:700;color:${s.is_full ? "#DC2626" : "#15803D"};">${s.is_full ? "Full" : `${s.remaining_capacity} left`}</span>
+                        </label>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    } catch (err) {
+        card.innerHTML = `<div style="color:#B91C1C;font-size:13px;">Could not load Meat &amp; Seafood slots: ${err.message}</div>`;
+    }
+}
+
+window.onMeatDateChange = function (dateVal) {
+    selectedMeatDate = dateVal;
+    selectedMeatSlotId = null;
+    selectedMeatSlotLabel = null;
+    initMeatPreorderScheduleUI();
+};
+
+window.onMeatSlotSelect = function (slotId, slotLabel) {
+    selectedMeatSlotId = Number(slotId);
+    selectedMeatSlotLabel = slotLabel;
+};
+
+window.addEventListener("thulirva:serviceChanged", () => {
+    loadCart();
+    initMeatPreorderScheduleUI();
 });
 
 async function checkStorePickupMode() {
@@ -499,7 +585,7 @@ function loadCart() {
                 <div style="text-align:center;padding:30px 10px;color:var(--text-muted)">
                     <p style="font-size:32px;margin-bottom:8px">🛒</p>
                     <p style="font-size:14px;font-weight:600;margin-bottom:12px">Your cart is currently empty</p>
-                    <a href="shop.html" class="btn btn-primary" style="font-size:13px;padding:8px 16px;">Browse Farm Fresh Products</a>
+                    <a href="shop.html" class="btn btn-primary" style="font-size:13px;padding:8px 16px;">Browse Fresh Products</a>
                 </div>
             `;
         }
@@ -628,6 +714,11 @@ function validateAddressStep() {
     }
     if (!cart || cart.length === 0) {
         showToast("Your cart is empty! Add products before checkout.", "error");
+        return false;
+    }
+    const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+    if (activeSvc === "meat_seafood" && (!selectedMeatDate || !selectedMeatSlotId)) {
+        showToast("Please select your Meat & Seafood delivery date and time slot.", "error");
         return false;
     }
     return true;
@@ -783,8 +874,13 @@ async function placeOrder() {
         userId = u.id || null;
     } catch {}
 
+    const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
     await submitOrderBackend({
         user_id: userId,
+        service_type: activeSvc,
+        scheduled_delivery_date: activeSvc === "meat_seafood" ? selectedMeatDate : null,
+        scheduled_slot_id: activeSvc === "meat_seafood" ? selectedMeatSlotId : null,
+        scheduled_slot_label: activeSvc === "meat_seafood" ? selectedMeatSlotLabel : null,
         customer_name: customerName,
         customer_phone: phone,
         customer_email: email,

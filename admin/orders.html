@@ -661,7 +661,7 @@ function renderOrdersTable() {
         if (Array.isArray(o.items) && o.items.length) {
             itemsDesc = o.items.map(i => `${i.name || i.product_name || 'Item'} (${i.quantity || 1}x)`).join(", ");
         } else {
-            itemsDesc = o.items_summary || "Farm Fresh Dairy Pack";
+            itemsDesc = o.items_summary || "Fresh Dairy Pack";
         }
 
         const txnId = o.transaction_id || o.transactionId || o.utr || '';
@@ -826,7 +826,7 @@ function openOrderDetailsModal(orderId) {
     const itemsTbody = document.getElementById("odItemsTable");
     itemsTbody.innerHTML = "";
     let items = Array.isArray(o.items) && o.items.length ? o.items : [
-        { name: o.items_summary || "Farm Fresh Products", quantity: 1, price: o.subtotal || o.total || 0 }
+        { name: o.items_summary || "Fresh Products", quantity: 1, price: o.subtotal || o.total || 0 }
     ];
     let subtotalCalc = 0;
     items.forEach(it => {

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THULIRVA Admin — Meat &amp; Seafood Pre-Orders</title>
+    <link rel="icon" type="image/png" href="assets/images/meat_seafood_logo.png">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .meat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .prep-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .prep-confirmed { background: #FEF3C7; color: #92400E; }
+        .prep-cleaning_cutting { background: #DBEAFE; color: #1E40AF; }
+        .prep-packed { background: #E0E7FF; color: #3730A3; }
+        .prep-out_for_delivery { background: #F3E8FF; color: #6B21A8; }
+        .prep-delivered { background: #DCFCE7; color: #166534; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-navbar" id="adminTopNav"></header>
+        <main class="content-area">
+            <div class="page-header">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="assets/images/meat_seafood_logo.png" alt="Meat & Seafood" style="width:48px;height:48px;border-radius:50%;border:2px solid #C2A649;">
+                    <div>
+                        <h1 class="page-title">Meat &amp; Seafood Pre-Orders</h1>
+                        <p class="page-subtitle">Manage scheduled delivery slots, cutoff rules, and fresh cleaning &amp; cutting preparation</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="loadMeatWorkspace()">🔄 Refresh</button>
+            </div>
+
+            <div class="meat-grid" id="meatCalendarGrid"></div>
+
+            <div class="card mb-4">
+                <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                    <h3 class="card-title">🥩 Meat &amp; Seafood Pre-Order Queue</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Scheduled Date &amp; Slot</th>
+                                    <th>Items &amp; Cuts</th>
+                                    <th>Prep State</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meatOrdersTableBody">
+                                <tr><td colspan="6" style="text-align:center;padding:24px;">Loading pre-orders...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><h3 class="card-title">⏰ Cutoff Time &amp; Advance Booking Rules</h3></div>
+                <div class="card-body">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+                        <div>
+                            <label class="form-label">Cutoff Hour (24h)</label>
+                            <input type="number" id="cfgCutoffHour" class="form-control" min="0" max="23" value="21">
+                        </div>
+                        <div>
+                            <label class="form-label">Cutoff Minute</label>
+                            <input type="number" id="cfgCutoffMin" class="form-control" min="0" max="59" value="0">
+                        </div>
+                        <div>
+                            <label class="form-label">Min Advance Days</label>
+                            <input type="number" id="cfgMinDays" class="form-control" min="0" max="7" value="1">
+                        </div>
+                        <div>
+                            <label class="form-label">Max Advance Days</label>
+                            <input type="number" id="cfgMaxDays" class="form-control" min="1" max="30" value="7">
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <label class="form-label">Blocked Dates (comma-separated YYYY-MM-DD)</label>
+                        <input type="text" id="cfgBlockedDates" class="form-control" placeholder="e.g. 2026-12-25, 2027-01-01">
+                    </div>
+                    <button class="btn btn-primary" style="margin-top:14px;" onclick="saveMeatConfig()">💾 Save Pre-Order Rules</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">📅 Delivery Slot Capacities</h3></div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Slot Label</th>
+                                    <th>Window</th>
+                                    <th>Max Orders / Date</th>
+                                    <th>Status</th>
+                                    <th>Update</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meatSlotsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.initAdminShell === "function") {
+        window._adminShellInitialized = true;
+        window.initAdminShell({ activePage: "meat-preorders" });
+    }
+    loadMeatWorkspace();
+});
+
+async function loadMeatWorkspace() {
+    const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token");
+    const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+
+    try {
+        const [calRes, ordRes, cfgRes, slotsRes] = await Promise.all([
+            fetch("/api/meat/calendar", { headers }),
+            fetch("/api/orders?service_type=meat_seafood", { headers }),
+            fetch("/api/meat/config", { headers }),
+            fetch("/api/meat/slots", { headers })
+        ]);
+
+        const calData = await calRes.json();
+        const calGrid = document.getElementById("meatCalendarGrid");
+        const calRows = calData.calendar || [];
+        calGrid.innerHTML = calRows.length
+            ? calRows.map(c => `
+                <div class="stat-card">
+                    <div class="stat-label">${c.delivery_date} • ${c.scheduled_slot_label || "Slot"}</div>
+                    <div class="stat-value">${c.total_orders} Orders</div>
+                    <div class="stat-sub">Pending: ${c.pending_prep} • Cutting: ${c.cleaning_cutting} • Packed: ${c.packed}</div>
+                </div>`).join("")
+            : `<div class="stat-card"><div class="stat-label">Scheduled Pre-Orders</div><div class="stat-value">0</div><div class="stat-sub">No upcoming pre-orders yet</div></div>`;
+
+        const ordData = await ordRes.json();
+        const orders = (ordData.orders || ordData.data || []).filter(o => (o.service_type || "daily_essentials") === "meat_seafood");
+        const tbody = document.getElementById("meatOrdersTableBody");
+        tbody.innerHTML = orders.length
+            ? orders.map(o => {
+                const prep = (o.preparation_status || "confirmed").toLowerCase();
+                const itemsText = (o.items || []).map(i => `${i.product_name || i.name} x${i.quantity}${i.cut_type ? ` (${i.cut_type})` : ""}${i.cleaning_option ? ` [${i.cleaning_option}]` : ""}`).join("<br>");
+                return `
+                    <tr>
+                        <td><strong>${o.order_number || "#" + o.id}</strong></td>
+                        <td>${o.customer_name || ""}<br><small>${o.customer_phone || ""}</small></td>
+                        <td>${o.scheduled_delivery_date || "-"}<br><small>${o.scheduled_slot_label || ""}</small></td>
+                        <td>${itemsText || "-"}</td>
+                        <td><span class="prep-pill prep-${prep}">${prep.replace(/_/g, " ")}</span></td>
+                        <td>
+                            <select class="form-control" style="min-width:160px;" onchange="updatePrepStatus('${o.id}', this.value)">
+                                <option value="confirmed" ${prep === "confirmed" ? "selected" : ""}>Confirmed</option>
+                                <option value="cleaning_cutting" ${prep === "cleaning_cutting" ? "selected" : ""}>Cleaning &amp; Cutting</option>
+                                <option value="packed" ${prep === "packed" ? "selected" : ""}>Packed</option>
+                                <option value="out_for_delivery" ${prep === "out_for_delivery" ? "selected" : ""}>Out for Delivery</option>
+                                <option value="delivered" ${prep === "delivered" ? "selected" : ""}>Delivered</option>
+                            </select>
+                        </td>
+                    </tr>`;
+            }).join("")
+            : `<tr><td colspan="6" style="text-align:center;padding:24px;">No Meat &amp; Seafood pre-orders found.</td></tr>`;
+
+        const cfgData = await cfgRes.json();
+        if (cfgData.config) {
+            document.getElementById("cfgCutoffHour").value = cfgData.config.cutoff_time_hour ?? 21;
+            document.getElementById("cfgCutoffMin").value = cfgData.config.cutoff_time_minute ?? 0;
+            document.getElementById("cfgMinDays").value = cfgData.config.min_advance_days ?? 1;
+            document.getElementById("cfgMaxDays").value = cfgData.config.max_advance_days ?? 7;
+            document.getElementById("cfgBlockedDates").value = Array.isArray(cfgData.config.blocked_dates) ? cfgData.config.blocked_dates.join(", ") : "";
+        }
+
+        const slotsData = await slotsRes.json();
+        const sBody = document.getElementById("meatSlotsTableBody");
+        sBody.innerHTML = (slotsData.slots || []).map(s => `
+            <tr>
+                <td><strong>${s.slot_label}</strong></td>
+                <td>${s.start_time} – ${s.end_time}</td>
+                <td><input type="number" id="slotMax_${s.id}" class="form-control" style="width:90px;" value="${s.max_orders}"></td>
+                <td>${s.is_active ? "✅ Active" : "Paused"}</td>
+                <td><button class="btn btn-sm btn-secondary" onclick="updateSlotCap(${s.id}, ${!s.is_active})">${s.is_active ? "Save / Pause" : "Save / Enable"}</button></td>
+            </tr>
+        `).join("");
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function updatePrepStatus(orderId, status) {
+    const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token");
+    await fetch(`/api/meat/orders/${orderId}/preparation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { "Authorization": `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ preparation_status: status })
+    });
+    loadMeatWorkspace();
+}
+
+async function saveMeatConfig() {
+    const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token");
+    const blockedRaw = document.getElementById("cfgBlockedDates").value;
+    const blocked_dates = blockedRaw.split(",").map(s => s.trim()).filter(Boolean);
+    await fetch("/api/meat/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...(token ? { "Authorization": `Bearer ${token}` } : {}) },
+        body: JSON.stringify({
+            cutoff_time_hour: Number(document.getElementById("cfgCutoffHour").value),
+            cutoff_time_minute: Number(document.getElementById("cfgCutoffMin").value),
+            min_advance_days: Number(document.getElementById("cfgMinDays").value),
+            max_advance_days: Number(document.getElementById("cfgMaxDays").value),
+            blocked_dates
+        })
+    });
+    alert("Meat & Seafood pre-order rules saved!");
+    loadMeatWorkspace();
+}
+
+async function updateSlotCap(slotId, toggleActive) {
+    const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token");
+    const max_orders = Number(document.getElementById(`slotMax_${slotId}`).value || 40);
+    await fetch(`/api/meat/slots/${slotId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...(token ? { "Authorization": `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ max_orders, is_active: toggleActive })
+    });
+    loadMeatWorkspace();
+}
+</script>
+</body>
+</html>
+

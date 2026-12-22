@@ -42,6 +42,7 @@ const NAV_GROUPS = [
         title: "Commerce & Store",
         items: [
             { key: "orders", label: "Orders & Verification", url: "orders.html", icon: "shopping-bag", badgeId: "badge-orders" },
+            { key: "meat-preorders", label: "Meat & Seafood Pre-Orders", url: "meat-preorders.html", icon: "calendar-clock" },
             { key: "subscriptions", label: "Subscriptions", url: "subscriptions.html", icon: "calendar-clock" },
             { key: "payments", label: "Payment Verification", url: "payment-verification.html", icon: "credit-card", badgeId: "badge-payments" },
             { key: "payment-qr", label: "QR Code Management", url: "qr-management.html", icon: "qr-code" },

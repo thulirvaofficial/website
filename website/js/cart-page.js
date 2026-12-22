@@ -262,3 +262,9 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCartDeliveryConfig();
     renderCartPage();
 });
+
+window.addEventListener("thulirva:serviceChanged", () => {
+    appliedCartPromo = null;
+    cartDiscount = 0;
+    renderCartPage();
+});

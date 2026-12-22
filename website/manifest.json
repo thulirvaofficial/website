@@ -1,7 +1,7 @@
 {
-  "name": "THULIRVA – Rooted in Nature",
+  "name": "THULIRVA – Daily Essentials & Meat & Seafood",
   "short_name": "THULIRVA",
-  "description": "Shop fresh cow milk, pure cow ghee, paneer, curd, cold-pressed oils and natural agro products from THULIRVA. Farm-fresh goodness delivered to your doorstep in Chennai and Kanchipuram.",
+  "description": "Shop fresh cow milk, pure cow ghee, eggs, groceries, and custom-cut Meat & Seafood pre-orders from THULIRVA across Chennai and Kanchipuram.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -23,4 +23,3 @@
     }
   ]
 }
-

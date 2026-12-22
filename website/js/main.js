@@ -4,14 +4,20 @@
 
 const API = "/api";
 
-// Auto-load Global Connectivity & Offline Manager if not already loaded
+// Auto-load Global Connectivity & Dual-Service Ecosystem Managers
 (function() {
+    const isPagesDir = window.location.pathname.includes('/pages/');
+    const prefix = isPagesDir ? '../' : '';
     if (!window.ThulirvaConnectivity && !document.querySelector('script[src*="connectivity.js"]')) {
-        const isPagesDir = window.location.pathname.includes('/pages/');
         const script = document.createElement('script');
-        script.src = (isPagesDir ? '../' : '') + 'js/connectivity.js';
+        script.src = prefix + 'js/connectivity.js';
         script.async = true;
         document.head.appendChild(script);
+    }
+    if (!window.getActiveService && !document.querySelector('script[src*="dual-service.js"]')) {
+        const dsScript = document.createElement('script');
+        dsScript.src = prefix + 'js/dual-service.js?v=20261222';
+        document.head.appendChild(dsScript);
     }
 })();
 
@@ -66,7 +72,7 @@ function initMobileNavigationDrawer() {
         </div>
 
         <div class="mobile-nav-trust-banner">
-            <span>🌿 Pure Dairy &amp; Agro &bull; Farm Fresh Daily</span>
+            <span>🌿 Pure Dairy &amp; Agro &bull; Fresh Daily</span>
         </div>
 
         <div class="mobile-nav-scroll-area">
@@ -299,11 +305,16 @@ function showToast(msg, duration = 3000) {
 /* =========================================================
    CART UTILITIES
 ========================================================= */
-function getCart() {
+function getCart(svc) {
+    if (typeof window.getServiceCart === "function") return window.getServiceCart(svc);
     return JSON.parse(localStorage.getItem("thulirva_cart") || "[]");
 }
 
-function saveCart(cart) {
+function saveCart(cart, svc) {
+    if (typeof window.saveServiceCart === "function") {
+        window.saveServiceCart(cart, svc);
+        return;
+    }
     localStorage.setItem("thulirva_cart", JSON.stringify(cart));
     updateCartCount();
 }
@@ -314,11 +325,28 @@ function updateCartCount() {
 }
 
 function addToCart(product, qty = 1) {
-    const cart = getCart();
-    const ex = cart.find(i => i.id === product.id);
+    const svc = product.service_type || (typeof window.getActiveService === "function" ? window.getActiveService() : "daily_essentials");
+    const cart = getCart(svc);
+    const ex = cart.find(i =>
+        i.id === product.id &&
+        (i.cut_type || "") === (product.cut_type || "") &&
+        (i.cleaning_option || "") === (product.cleaning_option || "")
+    );
     if (ex) ex.quantity += qty;
-    else cart.push({ id: product.id, name: product.name, price: Number(product.price), weight: product.weight || "", emoji: product.emoji || "🥛", image: product.image || "", quantity: qty });
-    saveCart(cart);
+    else cart.push({
+        id: product.id,
+        name: product.name,
+        price: Number(product.price),
+        weight: product.weight || "",
+        emoji: product.emoji || (svc === "meat_seafood" ? "🍗" : "🥛"),
+        image: product.image || "",
+        service_type: svc,
+        cut_type: product.cut_type || null,
+        cleaning_option: product.cleaning_option || null,
+        special_instructions: product.special_instructions || null,
+        quantity: qty
+    });
+    saveCart(cart, svc);
     showToast(`✅ ${product.name} added to cart!`);
 }
 
@@ -524,9 +552,9 @@ function getSampleProducts() {
         { id: 1, name: "Fresh Cow Milk (500 ml)", category: "Milk", price: 44, weight: "500 ml", badge: "Fresh Supply", emoji: "🥛", image: "/assets/images/products/fresh_cow_milk.jpg" },
         { id: 2, name: "Fresh Cow Milk (1 Litre)", category: "Milk", price: 82, weight: "1 Litre", badge: "Everyday Pack", emoji: "🥛", image: "/assets/images/products/fresh_cow_milk.jpg" },
         { id: 3, name: "Fresh Cow Ghee", category: "Ghee", price: 1200, weight: "1 Litre", badge: "Traditional Ghee", emoji: "🧈", image: "/assets/images/products/pure_cow_ghee.jpg" },
-        { id: 13, name: "Tomato (1 kg)", category: "Vegetables", price: 40, weight: "1 kg", badge: "Farm Fresh", emoji: "🍅", image: "/assets/images/products/prod_vegetables_tomato.png" },
-        { id: 14, name: "Onion (1 kg)", category: "Vegetables", price: 40, weight: "1 kg", badge: "Farm Fresh", emoji: "🧅", image: "/assets/images/products/prod_vegetables_onion.png" },
-        { id: 16, name: "Potato (1 kg)", category: "Vegetables", price: 35, weight: "1 kg", badge: "Farm Fresh", emoji: "🥔", image: "/assets/images/products/prod_vegetables_potato.png" },
+        { id: 13, name: "Tomato (1 kg)", category: "Vegetables", price: 40, weight: "1 kg", badge: "Fresh", emoji: "🍅", image: "/assets/images/products/prod_vegetables_tomato.png" },
+        { id: 14, name: "Onion (1 kg)", category: "Vegetables", price: 40, weight: "1 kg", badge: "Fresh", emoji: "🧅", image: "/assets/images/products/prod_vegetables_onion.png" },
+        { id: 16, name: "Potato (1 kg)", category: "Vegetables", price: 35, weight: "1 kg", badge: "Fresh", emoji: "🥔", image: "/assets/images/products/prod_vegetables_potato.png" },
         { id: 48, name: "Arai Keerai (1 bunch)", category: "Leafy Greens", price: 15, weight: "1 bunch", badge: "Daily Keerai", emoji: "🥬", image: "/assets/images/products/prod_leafy_greens_arai_keerai.png" },
         { id: 62, name: "Banana (1 kg)", category: "Fresh Fruits", price: 50, weight: "1 kg", badge: "Juicy & Fresh", emoji: "🍌", image: "/assets/images/products/prod_fruits_banana.png" },
         { id: 63, name: "Apple (1 kg)", category: "Fresh Fruits", price: 180, weight: "1 kg", badge: "Juicy & Fresh", emoji: "🍎", image: "/assets/images/products/prod_fruits_apple.png" },
@@ -683,7 +711,7 @@ async function loadOffersDrawerCoupons() {
                     </span>
                 </div>
                 <div style="font-size:13px; font-weight:700; color:var(--text-dark); margin-bottom:4px;">
-                    ${c.description || 'Exclusive farm fresh discount'}
+                    ${c.description || 'Exclusive fresh discount'}
                 </div>
                 ${c.expiry_date ? `<div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Valid till: ${c.expiry_date}</div>` : ''}
                 <div style="display:flex; justify-content:space-between; align-items:center; background:#f5f7f2; border:1px dashed #c8dbbf; border-radius:8px; padding:6px 10px; margin-top:8px;">
@@ -956,7 +984,7 @@ async function loadDynamicHomepageCategories() {
                     </div>
                     <div class="category-content" style="padding:14px 16px;">
                         <h3>${title}</h3>
-                        ${desc ? `<span>${desc}</span>` : `<span>Farm Fresh &amp; Direct</span>`}
+                        ${desc ? `<span>${desc}</span>` : `<span>Fresh &amp; Direct</span>`}
                     </div>
                 </a>
             `;
@@ -973,7 +1001,7 @@ function initContinuousMarquee() {
 
     const items = [
         "🌿 Pure by Nature, Made for You!",
-        "🌾 Farm Fresh",
+        "🌾 Fresh",
         "✨ Quality Products",
         "🌱 Natural Goodness",
         "✕ No Preservatives",
