@@ -55,21 +55,21 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:22px;">
                 <div style="background:linear-gradient(135deg,#173F2D 0%,#0F2D1F 100%); color:#FFFDF5; border-radius:16px; padding:20px; border:1px solid rgba(212,175,55,0.45);">
                     <div style="font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#E6C15A; font-weight:700;">1. My Wallet &bull; Available Balance</div>
-                    <div style="font-family:'Playfair Display',serif; font-size:34px; font-weight:800; margin:6px 0;">₹${Number(w.available_balance || 0).toFixed(2)}</div>
+                    <div style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:34px; font-weight:800; margin:6px 0;">₹${Number(w.available_balance || 0).toFixed(2)}</div>
                     <div style="font-size:12px; color:#C8DBBF;">Credits: ₹${Number(w.total_credits || 0).toFixed(2)} &bull; Debits: ₹${Number(w.total_debits || 0).toFixed(2)}</div>
                 </div>
 
                 <!-- 3. My Loyalty Points -->
                 <div style="background:#FFFDF6; border:1.5px solid #D8BC7A; border-radius:16px; padding:20px;">
                     <div style="font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#9A7A30; font-weight:700;">3. My Loyalty Points</div>
-                    <div style="font-family:'Playfair Display',serif; font-size:32px; font-weight:800; color:#173F2D; margin:6px 0;">${l.available_points || 0} <span style="font-size:14px; font-weight:600;">pts</span></div>
+                    <div style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:32px; font-weight:800; color:#173F2D; margin:6px 0;">${l.available_points || 0} <span style="font-size:14px; font-weight:600;">pts</span></div>
                     <div style="font-size:12px; color:#4A5D4F;">Value: ₹${Number(l.point_value_inr || 0).toFixed(2)} &bull; Earned: ${l.total_earned || 0} &bull; Redeemed: ${l.total_redeemed || 0}</div>
                 </div>
 
                 <!-- 4. Cashback Rewards -->
                 <div style="background:#FFFDF6; border:1.5px solid #C8DBBF; border-radius:16px; padding:20px;">
                     <div style="font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#2D5A3C; font-weight:700;">4. Cashback Rewards</div>
-                    <div style="font-family:'Playfair Display',serif; font-size:32px; font-weight:800; color:#173F2D; margin:6px 0;">₹${Number(c.available_cashback || 0).toFixed(2)}</div>
+                    <div style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:32px; font-weight:800; color:#173F2D; margin:6px 0;">₹${Number(c.available_cashback || 0).toFixed(2)}</div>
                     <div style="font-size:12px; color:#4A5D4F;">Earned: ₹${Number(c.earned_total || 0).toFixed(2)} &bull; Claimed: ₹${Number(c.claimed_total || 0).toFixed(2)}</div>
                     ${Number(c.available_cashback || 0) > 0 ? `<button type="button" onclick="claimCashbackNow()" class="btn btn-primary btn-sm" style="margin-top:10px; width:100%;">Claim ₹${Number(c.available_cashback).toFixed(2)} to Wallet</button>` : ""}
                 </div>
@@ -77,7 +77,7 @@
                 <!-- 5. Bottle Deposit Rewards -->
                 <div style="background:#FFFDF6; border:1.5px solid #D8BC7A; border-radius:16px; padding:20px;">
                     <div style="font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#9A7A30; font-weight:700;">5. Bottle Deposit Rewards</div>
-                    <div style="font-family:'Playfair Display',serif; font-size:32px; font-weight:800; color:#173F2D; margin:6px 0;">₹${Number(dep.eligible_rewards || 0).toFixed(2)}</div>
+                    <div style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:32px; font-weight:800; color:#173F2D; margin:6px 0;">₹${Number(dep.eligible_rewards || 0).toFixed(2)}</div>
                     <div style="font-size:12px; color:#4A5D4F;">Deposits Paid: ₹${Number(dep.total_deposits_paid || 0).toFixed(2)} &bull; Claimed: ₹${Number(dep.claimed_rewards || 0).toFixed(2)}</div>
                 </div>
             </div>
@@ -85,7 +85,7 @@
             <!-- 6 & 7. Claim Rewards & Redeem Points -->
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px; margin-bottom:22px;">
                 <div style="background:#FAF5E6; border:1px solid rgba(201,157,61,0.45); border-radius:16px; padding:18px;">
-                    <h3 style="font-family:'Playfair Display',serif; font-size:18px; color:#173F2D; margin-bottom:10px;">6. Claim Deposit Rewards</h3>
+                    <h3 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:18px; color:#173F2D; margin-bottom:10px;">6. Claim Deposit Rewards</h3>
                     ${eligibleDeposits.length === 0
                         ? `<p style="font-size:13px; color:#4A5D4F;">No unclaimed bottle/can deposit rewards right now.</p>`
                         : eligibleDeposits.map(r => `
@@ -101,7 +101,7 @@
                 </div>
 
                 <div style="background:#FAF5E6; border:1px solid rgba(201,157,61,0.45); border-radius:16px; padding:18px;">
-                    <h3 style="font-family:'Playfair Display',serif; font-size:18px; color:#173F2D; margin-bottom:10px;">7. Redeem Loyalty Points</h3>
+                    <h3 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:18px; color:#173F2D; margin-bottom:10px;">7. Redeem Loyalty Points</h3>
                     <p style="font-size:12.5px; color:#4A5D4F; margin-bottom:10px;">Convert available loyalty points into THULIRVA Wallet credit (or redeem directly at checkout).</p>
                     <div style="display:flex; gap:8px;">
                         <input type="number" id="redeemPointsInput" min="1" max="${l.available_points || 0}" placeholder="Enter points" style="flex:1; padding:9px 12px; border:1.5px solid #C8DBBF; border-radius:10px; background:#fff;">
@@ -114,7 +114,7 @@
             <!-- 8. Transaction History -->
             <div style="background:#FFFDF6; border:1px solid #DDE8D5; border-radius:16px; padding:18px; margin-bottom:22px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                    <h3 style="font-family:'Playfair Display',serif; font-size:18px; color:#173F2D;">8. Transaction History</h3>
+                    <h3 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:18px; color:#173F2D;">8. Transaction History</h3>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <button type="button" class="btn btn-sm btn-primary" onclick="renderRewardsLedger('wallet')">Wallet (${(w.transactions || []).length})</button>
                         <button type="button" class="btn btn-sm btn-outline" onclick="renderRewardsLedger('loyalty')">Loyalty (${(l.transactions || []).length})</button>
@@ -127,7 +127,7 @@
 
             <!-- 9. Rewards Information -->
             <div style="background:#FAF5E6; border:1px solid rgba(201,157,61,0.4); border-radius:16px; padding:18px;">
-                <h3 style="font-family:'Playfair Display',serif; font-size:18px; color:#173F2D; margin-bottom:8px;">9. Rewards Information</h3>
+                <h3 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:18px; color:#173F2D; margin-bottom:8px;">9. Rewards Information</h3>
                 <ul style="font-size:13px; color:#3D4F32; line-height:1.7; padding-left:18px; list-style:disc;">
                     <li><strong>Loyalty Points:</strong> ${cfgs.loyalty?.is_enabled && cfgs.loyalty?.earn_rate_points > 0 ? `Earn ${cfgs.loyalty.earn_rate_points} pts per ₹${cfgs.loyalty.earn_per_amount} (Min order ₹${cfgs.loyalty.min_order_amount}, 1 pt = ₹${cfgs.loyalty.redemption_value_per_point}).` : "Currently inactive (0 pts/order until enabled by admin)."}</li>
                     <li><strong>Cashback:</strong> ${cfgs.cashback?.is_enabled ? `${cfgs.cashback.mode === "fixed" ? `₹${cfgs.cashback.fixed_cashback_amount} fixed` : `${cfgs.cashback.cashback_percentage}%`} cashback (Min purchase ₹${cfgs.cashback.min_purchase_amount}).` : "Currently inactive."}</li>
