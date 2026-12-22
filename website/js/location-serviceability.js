@@ -718,7 +718,8 @@
             try {
                 const cfg = await fetch("/api/serviceability/maps-config").then(r => r.json());
                 if (!cfg?.keyConfigured || !cfg?.apiKey) {
-                    gMapsAuthError = cfg?.reason || "GOOGLE_MAPS_API_KEY is not configured on the backend server.";
+                    console.warn("[Google Maps Config]:", cfg?.reason || "GOOGLE_MAPS_JS_API_KEY is not configured on the backend server.");
+                    gMapsAuthError = "Live map preview is currently unavailable. Use the address search bar or GPS button to verify exact delivery coverage.";
                     return false;
                 }
                 if (document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]')) {
@@ -1272,7 +1273,7 @@
         if (!ok) {
             if (pinEl) pinEl.style.display = "none";
             if (canvas) {
-                const headline = gMapsAuthError ? "Google Maps Configuration Notice" : "Interactive Map Tiles Unavailable";
+                const headline = gMapsAuthError ? "Map Preview Unavailable" : "Interactive Map Tiles Unavailable";
                 const desc = gMapsAuthError || "Live Google Maps tiles could not load in this browser/network. Use the search bar above or tap the GPS button to verify exact polygon delivery coverage.";
                 canvas.innerHTML = `
                     <div class="th-fullmap-fallback">

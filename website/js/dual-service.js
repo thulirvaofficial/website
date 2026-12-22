@@ -474,7 +474,7 @@
         registerServiceWorkerAndIosPrompt();
         if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
             const locScript = document.createElement("script");
-            locScript.src = "/js/location-serviceability.js?v=20261226";
+            locScript.src = "/js/location-serviceability.js?v=20261227";
             locScript.async = true;
             document.head.appendChild(locScript);
         }

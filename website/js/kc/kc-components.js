@@ -18,10 +18,33 @@
     ];
 
     const KC_ICONS = {
-        home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
-        layoutGrid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
+        home: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+        layoutGrid: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
         search: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-        package: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+        package: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+        meatCut: `<svg class="kc-meat-empty-svg" viewBox="0 0 96 76" width="84" height="66" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="kcGoldRim" x1="12" y1="8" x2="84" y2="62" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#E8C66F"/>
+                    <stop offset="52%" stop-color="#D4A63D"/>
+                    <stop offset="100%" stop-color="#A87D22"/>
+                </linearGradient>
+                <linearGradient id="kcSteakBody" x1="16" y1="14" x2="80" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#252525"/>
+                    <stop offset="100%" stop-color="#111111"/>
+                </linearGradient>
+            </defs>
+            <ellipse cx="48" cy="68" rx="30" ry="4.5" fill="rgba(212,166,61,0.22)"/>
+            <path d="M16 40C14 25 27 12 45 12C64 12 81 21 82 36C83 49 74 59 58 60C48 61 42 56 32 56C22 56 17 49 16 40Z" fill="#0B0B0B" stroke="url(#kcGoldRim)" stroke-width="2.6"/>
+            <path d="M21 39.5C19.5 27.5 30 17 45.5 17C61.5 17 76 24.5 77 36.2C77.8 46.2 70.5 54 57.5 55C48.8 55.6 43 51 33.5 51C26 51 22 46 21 39.5Z" fill="url(#kcSteakBody)" stroke="#FFFDF7" stroke-width="1.6"/>
+            <path d="M26 37C25 29 33 22 44.5 22C54.5 22 61.5 26 62 32.5C62.5 39 56.5 42.5 50 42.5C44.5 42.5 41 46.5 34.5 46.5C29.5 46.5 26.8 42.5 26 37Z" stroke="rgba(232,198,111,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="38" cy="34" r="7.5" fill="#FFFDF7" stroke="url(#kcGoldRim)" stroke-width="2"/>
+            <circle cx="38" cy="34" r="3" fill="#E8C66F" fill-opacity="0.35"/>
+            <path d="M51 26C57 26.5 64 30 67.5 35.5" stroke="#E8C66F" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.72"/>
+            <path d="M47 47.5C53 49 62 47.5 68 42" stroke="#FFFDF7" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.55"/>
+            <path d="M80 14L81.2 17.5L84.7 18.7L81.2 19.9L80 23.4L78.8 19.9L75.3 18.7L78.8 17.5L80 14Z" fill="#D4A63D"/>
+            <circle cx="15" cy="19" r="2" fill="#E8C66F" fill-opacity="0.8"/>
+        </svg>`,
         user: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
         cart: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
         mapPin: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
@@ -959,7 +982,7 @@
             fetched = await fetchKcOrdersForUser();
         } catch (_) {
             mount.innerHTML = renderKCEmptyState({
-                icon: KC_ICONS.package,
+                icon: KC_ICONS.meatCut,
                 title: "Could not load your orders",
                 message: "Please check your connection and try again.",
                 onRetry: "location.reload()"
@@ -969,7 +992,7 @@
 
         if (fetched.authRequired) {
             mount.innerHTML = renderKCEmptyState({
-                icon: KC_ICONS.user,
+                icon: KC_ICONS.meatCut,
                 title: "Sign in to view your orders",
                 message: "Access your Kari & Catch pre-orders, delivery slots, and order history.",
                 actionHref: "/pages/login.html?next=/kc/orders.html",
@@ -1023,7 +1046,7 @@
             const listEl = mount.querySelector("#kcOrdersCardsList");
             if (!cur.list.length) {
                 listEl.innerHTML = renderKCEmptyState({
-                    icon: KC_ICONS.package,
+                    icon: KC_ICONS.meatCut,
                     title: activeTab === "all" ? "No Kari & Catch orders yet" : `No ${cur.label.toLowerCase()} found`,
                     message: "Book fresh chicken, mutton, or coastal seafood cuts for your next scheduled delivery slot.",
                     actionHref: "/kc/shop.html",
@@ -1425,7 +1448,7 @@
 
     if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
         const locScript = document.createElement("script");
-        locScript.src = "/js/location-serviceability.js?v=20261226";
+        locScript.src = "/js/location-serviceability.js?v=20261227";
         locScript.async = true;
         document.head.appendChild(locScript);
     }

@@ -54,8 +54,10 @@
 }
 
 .kc-root a {
-    color: inherit;
     text-decoration: none;
+}
+.kc-root a:not(.kc-btn):not(.kc-cart-pill):not(.kc-nav-link):not(.kc-bnav-item):not(.kc-sw-card):not(.kc-icon-btn):not(.kc-footer a) {
+    color: inherit;
 }
 
 .kc-root button, .kc-root input, .kc-root select, .kc-root textarea {
@@ -403,15 +405,19 @@
     white-space: nowrap;
 }
 
+.kc-root .kc-btn-primary,
 .kc-btn-primary {
     background: var(--kc-primary);
     color: #FFFFFF;
 }
 
+.kc-root .kc-btn-primary:hover,
 .kc-btn-primary:hover {
     background: var(--kc-secondary);
+    color: #FFFFFF;
 }
 
+.kc-root .kc-btn-gold,
 .kc-btn-gold {
     background: var(--kc-accent);
     color: var(--kc-dark);
@@ -1008,31 +1014,55 @@
 /* Loading, Empty & Error States */
 .kc-state {
     grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     background: #FFFFFF;
-    border: 1.5px dashed var(--kc-border);
-    border-radius: 16px;
-    padding: 46px 20px;
+    border: 1.5px solid #EAE3CE;
+    border-radius: 18px;
+    padding: 30px 20px;
+    margin: 4px 0 18px;
     text-align: center;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
 }
 
 .kc-state-icon {
-    font-size: 40px;
-    margin-bottom: 10px;
+    width: 84px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 36px;
+}
+
+.kc-state-icon svg {
+    width: 84px;
+    height: 66px;
+    max-width: 100%;
+    display: block;
 }
 
 .kc-state h3 {
     font-family: var(--kc-font-display);
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--kc-primary);
+    font-size: 18px;
+    font-weight: 800;
+    color: #171717;
     margin: 0 0 6px;
 }
 
 .kc-state p {
-    font-size: 14px;
+    font-size: 13.5px;
+    line-height: 1.48;
     color: var(--kc-muted);
     margin: 0 auto 16px;
-    max-width: 420px;
+    max-width: 310px;
+}
+
+.kc-state .kc-btn {
+    min-height: 42px;
+    padding: 10px 22px;
 }
 
 /* Product Detail */
@@ -1857,9 +1887,12 @@
 }
 .kc-filter-pills {
     display: flex;
+    flex-wrap: nowrap;
     gap: 8px;
     overflow-x: auto;
-    padding: 2px 0 12px;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 10px;
+    margin-bottom: 6px;
     scrollbar-width: none;
 }
 .kc-filter-pills::-webkit-scrollbar { display: none; }
