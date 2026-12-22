@@ -1,0 +1,768 @@
+/* ==========================================================================
+   KC MEAT & SEAFOOD — SWIGGY-INSPIRED MOBILE-FIRST UI/UX DESIGN SYSTEM
+   Unified Brand Palette:
+   - Primary:      #123F46 (Deep Ocean Teal)
+   - Secondary:    #1E6870
+   - Accent:       #D6A85F (Warm Gold)
+   - Background:   #F5F5EF
+   - Surface:      #FFFFFF
+   - Primary Text: #252B2B
+   Typography: Manrope (400, 500, 600, 700, 800)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+body[data-service="meat_seafood"] {
+    --kc-primary: #123F46;
+    --kc-secondary: #1E6870;
+    --kc-accent: #D6A85F;
+    --kc-bg: #F5F5EF;
+    --kc-surface: #FFFFFF;
+    --kc-text: #252B2B;
+    --kc-muted: #5F6B6B;
+    --kc-border: #E2E5DF;
+    --kc-font: 'Manrope', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    background-color: var(--kc-bg) !important;
+    color: var(--kc-text);
+    font-family: var(--kc-font);
+}
+
+body[data-service="meat_seafood"] *:not(i):not(.fa):not(.fas):not(.far) {
+    font-family: var(--kc-font);
+}
+
+/* Override parent header / hero / buttons smoothly when KC Meat & Seafood is active */
+body[data-service="meat_seafood"] .site-header {
+    background: #123F46;
+    border-bottom: 1px solid rgba(214, 168, 95, 0.28);
+}
+
+body[data-service="meat_seafood"] .announcement-bar {
+    background: #0D2F34;
+    color: #F5F5EF;
+}
+
+body[data-service="meat_seafood"] .brand-tagline {
+    color: #D6A85F !important;
+}
+
+body[data-service="meat_seafood"] .page-hero,
+body[data-service="meat_seafood"] .shop-hero {
+    background: linear-gradient(135deg, #123F46 0%, #1E6870 100%) !important;
+    color: #FFFFFF;
+}
+
+body[data-service="meat_seafood"] .page-hero h1,
+body[data-service="meat_seafood"] .shop-hero h1 {
+    font-family: var(--kc-font);
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+}
+
+body[data-service="meat_seafood"] .page-hero p,
+body[data-service="meat_seafood"] .shop-hero p {
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 400;
+}
+
+body[data-service="meat_seafood"] .shop-catalog-section {
+    background: #F5F5EF !important;
+}
+
+body[data-service="meat_seafood"] .thulirva-service-switcher-bar {
+    background: #F5F5EF;
+    border-bottom-color: #E2E5DF;
+}
+
+body[data-service="meat_seafood"] .thulirva-svc-pill.active {
+    background: linear-gradient(135deg, #123F46 0%, #1E6870 100%);
+    border-color: #D6A85F;
+    box-shadow: 0 6px 16px rgba(18, 63, 70, 0.22);
+}
+
+/* =========================================================
+   KC DESKTOP DEDICATED NAVIGATION BAR
+   ========================================================= */
+.kc-desktop-nav {
+    display: none;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E5DF;
+    box-shadow: 0 4px 16px rgba(18, 63, 70, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 95;
+}
+
+body[data-service="meat_seafood"] .kc-desktop-nav {
+    display: block;
+}
+
+.kc-desktop-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 58px;
+}
+
+.kc-desk-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.kc-desk-brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #D6A85F;
+}
+
+.kc-desk-brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #123F46;
+    letter-spacing: -0.01em;
+}
+
+.kc-desk-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.kc-desk-links::-webkit-scrollbar { display: none; }
+
+.kc-desk-link {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #252B2B;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+}
+
+.kc-desk-link:hover,
+.kc-desk-link.active {
+    background: #123F46;
+    color: #FFFFFF;
+}
+
+.kc-desk-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.kc-desk-cart-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #123F46;
+    color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.kc-desk-cart-btn:hover {
+    background: #1E6870;
+}
+
+.kc-desk-cart-count {
+    background: #D6A85F;
+    color: #123F46;
+    font-weight: 700;
+    font-size: 11.5px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+}
+
+/* =========================================================
+   KC MOBILE SWIGGY-INSPIRED STICKY NAVIGATION & SEARCH
+   ========================================================= */
+.kc-mobile-nav-shell {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    body[data-service="meat_seafood"] .kc-desktop-nav {
+        display: none !important;
+    }
+
+    body[data-service="meat_seafood"] .kc-mobile-nav-shell {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 98;
+        background: #FFFFFF;
+        border-bottom: 1px solid #E2E5DF;
+        box-shadow: 0 4px 14px rgba(18, 63, 70, 0.07);
+    }
+
+    /* Hide redundant page hero spacing on mobile shop so Swiggy header + products appear immediately */
+    body[data-service="meat_seafood"] .page-hero {
+        padding: 14px 0 !important;
+        min-height: 0 !important;
+    }
+    body[data-service="meat_seafood"] .page-hero h1 {
+        font-size: 20px !important;
+        margin-bottom: 2px !important;
+    }
+    body[data-service="meat_seafood"] .page-hero p {
+        font-size: 12.5px !important;
+        margin: 0 !important;
+    }
+    body[data-service="meat_seafood"] .page-hero .breadcrumb {
+        display: none;
+    }
+}
+
+.kc-mob-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px 8px;
+    background: #123F46;
+    color: #FFFFFF;
+}
+
+.kc-mob-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+}
+
+.kc-mob-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #D6A85F;
+    flex-shrink: 0;
+    background: #FFFFFF;
+}
+
+.kc-mob-loc-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.kc-mob-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.kc-mob-loc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #D6A85F;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    cursor: pointer;
+    text-align: left;
+}
+
+.kc-mob-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.kc-mob-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    position: relative;
+    text-decoration: none;
+    border: 1px solid rgba(214, 168, 95, 0.28);
+}
+
+.kc-mob-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #D6A85F;
+    color: #123F46;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Horizontal scrollable category tabs */
+.kc-mob-tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: #FFFFFF;
+    border-bottom: 1px solid #ECEEE9;
+}
+
+.kc-mob-tabs-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.kc-mob-tab {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #252B2B;
+    background: #F5F5EF;
+    border: 1px solid #E2E5DF;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.kc-mob-tab.active {
+    background: #123F46;
+    color: #FFFFFF;
+    border-color: #123F46;
+    box-shadow: 0 3px 10px rgba(18, 63, 70, 0.2);
+}
+
+/* Full-width Search Bar with Suggestions */
+.kc-mob-search-wrap {
+    padding: 8px 14px 10px;
+    background: #FFFFFF;
+    position: relative;
+}
+
+.kc-mob-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #F5F5EF;
+    border: 1.5px solid #DCE1DA;
+    border-radius: 12px;
+    padding: 0 12px;
+    height: 42px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kc-mob-search-box:focus-within {
+    border-color: #123F46;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(18, 63, 70, 0.08);
+}
+
+.kc-mob-search-icon {
+    font-size: 15px;
+    color: #123F46;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.kc-mob-search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #252B2B;
+    min-width: 0;
+}
+
+.kc-mob-search-input::placeholder {
+    color: #6B7575;
+}
+
+.kc-mob-search-clear {
+    display: none;
+    background: #DCE1DA;
+    color: #252B2B;
+    border: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.kc-search-suggestions {
+    display: none;
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 52px;
+    background: #FFFFFF;
+    border: 1px solid #E2E5DF;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(18, 63, 70, 0.14);
+    z-index: 120;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.kc-search-suggestion-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #F1F3EE;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #252B2B;
+}
+
+.kc-search-suggestion-item:last-child { border-bottom: none; }
+.kc-search-suggestion-item:hover { background: #F5F5EF; }
+
+/* =========================================================
+   KC VISUAL CATEGORY BROWSING STRIP
+   ========================================================= */
+.kc-category-strip-wrap {
+    margin-bottom: 18px;
+}
+
+.kc-category-strip-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #123F46;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.kc-category-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 900px) {
+    .kc-category-strip {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .kc-category-strip::-webkit-scrollbar { display: none; }
+}
+
+.kc-cat-card {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E5DF;
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    min-width: 82px;
+}
+
+.kc-cat-card:hover,
+.kc-cat-card.active {
+    border-color: #123F46;
+    background: #F0F6F6;
+    box-shadow: 0 4px 12px rgba(18, 63, 70, 0.1);
+}
+
+.kc-cat-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #F5F5EF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 1.5px solid #D6A85F;
+}
+
+.kc-cat-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kc-cat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #252B2B;
+    line-height: 1.2;
+}
+
+/* =========================================================
+   KC PRODUCT GRID & CARDS (2-COL MOBILE, 4-COL DESKTOP)
+   ========================================================= */
+body[data-service="meat_seafood"] .shop-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 1120px) {
+    body[data-service="meat_seafood"] .shop-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    body[data-service="meat_seafood"] .shop-sidebar {
+        display: none !important;
+    }
+    body[data-service="meat_seafood"] .shop-layout {
+        grid-template-columns: 1fr !important;
+    }
+    body[data-service="meat_seafood"] .shop-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+}
+
+@media (max-width: 340px) {
+    body[data-service="meat_seafood"] .shop-product-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+body[data-service="meat_seafood"] .product-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E5DF;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(18, 63, 70, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+body[data-service="meat_seafood"] .product-card .product-image {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    background: #F5F5EF;
+    overflow: hidden;
+}
+
+body[data-service="meat_seafood"] .product-card .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+body[data-service="meat_seafood"] .product-card .product-badge {
+    background: #123F46;
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+body[data-service="meat_seafood"] .product-card .product-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #252B2B;
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+body[data-service="meat_seafood"] .kc-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+body[data-service="meat_seafood"] .kc-fresh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #123F46;
+    background: #E7F1F2;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+body[data-service="meat_seafood"] .kc-avail-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #1E6870;
+}
+
+body[data-service="meat_seafood"] .kc-avail-pill.out {
+    color: #B91C1C;
+}
+
+body[data-service="meat_seafood"] .product-price {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #123F46;
+}
+
+body[data-service="meat_seafood"] .btn-add-cart,
+body[data-service="meat_seafood"] .btn-primary {
+    background: #123F46 !important;
+    color: #FFFFFF !important;
+    border-color: #123F46 !important;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+body[data-service="meat_seafood"] .btn-add-cart:hover,
+body[data-service="meat_seafood"] .btn-primary:hover {
+    background: #1E6870 !important;
+}
+
+.kc-qty-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #123F46;
+    color: #FFFFFF;
+    border-radius: 10px;
+    height: 36px;
+    padding: 0 6px;
+    width: 100%;
+    font-weight: 700;
+    font-size: 13.5px;
+}
+
+.kc-qty-stepper button {
+    background: transparent;
+    color: #FFFFFF;
+    border: none;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================================
+   MOBILE FIXED BOTTOM CART SUMMARY BAR (NO CONTENT OVERLAP)
+   ========================================================= */
+.kc-bottom-cart-bar {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    body[data-service="meat_seafood"].kc-has-cart {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    body[data-service="meat_seafood"].kc-has-cart .kc-bottom-cart-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        background: #123F46;
+        color: #FFFFFF;
+        padding: 12px 16px;
+        border-radius: 14px;
+        border: 1.5px solid #D6A85F;
+        box-shadow: 0 10px 28px rgba(18, 63, 70, 0.28);
+        z-index: 990;
+        text-decoration: none;
+    }
+}
+
+.kc-bottom-cart-left {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.kc-bottom-cart-count {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #D6A85F;
+}
+
+.kc-bottom-cart-total {
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.kc-bottom-cart-cta {
+    background: #D6A85F;
+    color: #123F46;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+

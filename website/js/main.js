@@ -402,11 +402,17 @@ function buildProductCard(product, isShop = false) {
     card.className = "product-card";
     card.dataset.category = product.category || "";
 
-    const isMilkSub = (product.category === 'Milk' || (product.name && product.name.toLowerCase().includes('milk')));
+    const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+    const isKcMeat = product.service_type === "meat_seafood" || activeSvc === "meat_seafood";
+    const isMilkSub = !isKcMeat && (product.category === 'Milk' || (product.name && product.name.toLowerCase().includes('milk')));
     const subHref = isPagesDir ? 'subscriptions.html' : 'pages/subscriptions.html';
+    const inStock = product.in_stock !== false && (product.stock === undefined || Number(product.stock) > 0);
+    const currentCart = (typeof getCart === "function") ? getCart() : [];
+    const existingItem = currentCart.find(i => String(i.id) === String(product.id));
+    const currentQty = existingItem ? Number(existingItem.quantity || 1) : 0;
 
     card.innerHTML = `
-        ${product.badge ? `<div class="product-badge fresh">${product.badge}</div>` : ""}
+        ${product.badge ? `<div class="product-badge fresh">${product.badge}</div>` : (isKcMeat ? `<div class="product-badge fresh">Pre-Order Fresh</div>` : "")}
         <button class="product-wishlist" title="Add to Wishlist" onclick="toggleWishlist(this)" type="button">♡</button>
         <a href="${productHref}" class="product-image">
             ${imgSrc
@@ -417,7 +423,13 @@ function buildProductCard(product, isShop = false) {
             <h3 class="product-name" title="${product.name}">
                 <a href="${productHref}">${product.name}</a>
             </h3>
-            <div class="product-weight">${product.weight || "Standard Pack"}</div>
+            <div class="product-weight">${product.weight || (isKcMeat ? "500g" : "Standard Pack")}</div>
+            ${isKcMeat ? `
+                <div class="kc-meta-row">
+                    <span class="kc-fresh-pill">✓ Fresh Cut</span>
+                    <span class="kc-avail-pill ${inStock ? "" : "out"}">${inStock ? "In Stock" : "Out of Stock"}</span>
+                </div>
+            ` : ""}
             <div class="product-price-row">
                 <span class="product-price">₹${product.price}</span>
                 ${product.mrp && Number(product.mrp) > Number(product.price)
@@ -425,8 +437,16 @@ function buildProductCard(product, isShop = false) {
                     : (product.mrp ? `<span class="product-old-price">₹${product.mrp}</span>` : "")}
             </div>
             <div class="product-actions">
-                <button class="add-to-cart" id="btn-${product.id}" type="button">Add to Cart</button>
-                ${isMilkSub ? `
+                ${isKcMeat && currentQty > 0 ? `
+                    <div class="kc-qty-stepper" data-pid="${product.id}">
+                        <button type="button" class="kc-qty-dec" aria-label="Decrease">−</button>
+                        <span class="kc-qty-val">${currentQty}</span>
+                        <button type="button" class="kc-qty-inc" aria-label="Increase">+</button>
+                    </div>
+                ` : `
+                    <button class="add-to-cart btn-add-cart" id="btn-${product.id}" type="button" ${!inStock ? "disabled" : ""}>${inStock ? (isKcMeat ? "+ ADD" : "Add to Cart") : "Unavailable"}</button>
+                `}
+                ${!isKcMeat ? (isMilkSub ? `
                     <a href="${subHref}" class="sub-card-btn" title="Subscribe daily morning">
                         🥛 Daily Morning Subscription
                     </a>
@@ -434,19 +454,61 @@ function buildProductCard(product, isShop = false) {
                     <div class="sub-card-tag">
                         <span class="sub-card-tag-icon">🌿</span> Fresh Cow Milk
                     </div>
-                `}
+                `) : ""}
             </div>
         </div>
     `;
 
-    card.querySelector(".add-to-cart").addEventListener("click", function(e) {
+    const bindKcStepper = (stepperEl) => {
+        if (!stepperEl) return;
+        const valEl = stepperEl.querySelector(".kc-qty-val");
+        stepperEl.querySelector(".kc-qty-dec").addEventListener("click", (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const cart = getCart();
+            const idx = cart.findIndex(i => String(i.id) === String(product.id));
+            if (idx > -1) {
+                if (Number(cart[idx].quantity || 1) <= 1) {
+                    cart.splice(idx, 1);
+                    saveCart(cart);
+                    const actions = card.querySelector(".product-actions");
+                    actions.innerHTML = `<button class="add-to-cart btn-add-cart" id="btn-${product.id}" type="button">+ ADD</button>`;
+                    actions.querySelector(".add-to-cart").addEventListener("click", onAddClick);
+                } else {
+                    cart[idx].quantity = Number(cart[idx].quantity) - 1;
+                    saveCart(cart);
+                    if (valEl) valEl.textContent = cart[idx].quantity;
+                }
+            }
+        });
+        stepperEl.querySelector(".kc-qty-inc").addEventListener("click", (e) => {
+            e.preventDefault(); e.stopPropagation();
+            addToCart(product);
+            const updated = getCart().find(i => String(i.id) === String(product.id));
+            if (valEl && updated) valEl.textContent = updated.quantity;
+        });
+    };
+
+    const onAddClick = function(e) {
         e.preventDefault();
         e.stopPropagation();
         addToCart(product);
-        this.textContent = "✓ Added!";
-        this.classList.add("added");
-        setTimeout(() => { this.textContent = "Add to Cart"; this.classList.remove("added"); }, 2000);
-    });
+        if (isKcMeat) {
+            const actions = card.querySelector(".product-actions");
+            const updated = getCart().find(i => String(i.id) === String(product.id));
+            const qty = updated ? updated.quantity : 1;
+            actions.innerHTML = `<div class="kc-qty-stepper" data-pid="${product.id}"><button type="button" class="kc-qty-dec">−</button><span class="kc-qty-val">${qty}</span><button type="button" class="kc-qty-inc">+</button></div>`;
+            bindKcStepper(actions.querySelector(".kc-qty-stepper"));
+        } else {
+            this.textContent = "✓ Added!";
+            this.classList.add("added");
+            setTimeout(() => { this.textContent = "Add to Cart"; this.classList.remove("added"); }, 2000);
+        }
+    };
+
+    const addBtn = card.querySelector(".add-to-cart");
+    if (addBtn) addBtn.addEventListener("click", onAddClick);
+    const existingStepper = card.querySelector(".kc-qty-stepper");
+    if (existingStepper) bindKcStepper(existingStepper);
 
     return card;
 }

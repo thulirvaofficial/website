@@ -13,11 +13,11 @@ async function initShop() {
     const heroTitle = document.querySelector(".shop-hero h1, .page-hero h1");
     const heroSub = document.querySelector(".shop-hero p, .page-hero p");
     if (heroTitle) {
-        heroTitle.textContent = activeSvc === "meat_seafood" ? "Meat & Seafood Pre-Orders" : "Our Daily Essentials";
+        heroTitle.textContent = activeSvc === "meat_seafood" ? "KC Meat & Seafood" : "Our Daily Essentials";
     }
     if (heroSub) {
         heroSub.textContent = activeSvc === "meat_seafood"
-            ? "Custom cuts, hygienically cleaned, and scheduled for your preferred delivery slot."
+            ? "Fresh cuts, hygienically cleaned, and scheduled for your preferred delivery slot."
             : "Fresh. Natural. Pure.";
     }
     try {
@@ -31,6 +31,7 @@ async function initShop() {
         const prodData = await prodRes.json();
         const catData = await catRes.json();
         shopAllProducts = (prodData && Array.isArray(prodData.products)) ? prodData.products : [];
+        window.shopAllProducts = shopAllProducts;
         shopCategories = (catData && Array.isArray(catData.categories))
             ? catData.categories.filter(c => c.is_active !== false)
             : [];
@@ -49,6 +50,7 @@ async function initShop() {
     }
 
     renderCategorySidebar();
+    renderKcCategoryStrip(activeSvc);
 
     // Check URL param for category
     const params = new URLSearchParams(window.location.search);
@@ -83,12 +85,72 @@ function matchesCategory(product, targetCat, catObj = null) {
             .filter(Boolean).map(v => String(v).toLowerCase().trim());
         if (candidates.some(c => catNames.includes(c))) return true;
     }
+    if (target === "meat") {
+        return candidates.some(c => c.includes("chicken") || c.includes("mutton") || c.includes("meat") || c.includes("lamb") || c.includes("goat"));
+    }
+    if (target === "seafood") {
+        return candidates.some(c => c.includes("fish") || c.includes("prawn") || c.includes("crab") || c.includes("squid") || c.includes("seafood") || c.includes("shrimp"));
+    }
     return candidates.some(c => c === target || c.includes(target) || target.includes(c));
 }
 
 function countProductsForCat(catKey, catObj = null) {
     if (!shopAllProducts || !shopAllProducts.length) return 0;
     return shopAllProducts.filter(p => matchesCategory(p, catKey, catObj)).length;
+}
+
+function renderKcCategoryStrip(activeSvc) {
+    let stripWrap = document.getElementById("kcCategoryStripWrap");
+    const grid = document.getElementById("shopGrid");
+    if (!grid) return;
+
+    if (activeSvc !== "meat_seafood") {
+        if (stripWrap) stripWrap.remove();
+        return;
+    }
+
+    if (!stripWrap) {
+        stripWrap = document.createElement("div");
+        stripWrap.id = "kcCategoryStripWrap";
+        stripWrap.className = "kc-category-strip-wrap";
+        grid.parentElement.insertBefore(stripWrap, grid);
+    }
+
+    const kcVisualCats = [
+        { key: "Chicken", label: "Chicken", emoji: "🍗" },
+        { key: "Mutton", label: "Mutton", emoji: "🥩" },
+        { key: "Fish", label: "Fish", emoji: "🐟" },
+        { key: "Prawns", label: "Prawns", emoji: "🦐" },
+        { key: "Crab", label: "Crab", emoji: "🦀" },
+        { key: "Squid", label: "Squid", emoji: "🦑" },
+        { key: "Eggs", label: "Eggs", emoji: "🥚" }
+    ];
+
+    stripWrap.innerHTML = `
+        <div class="kc-category-strip-title">
+            <span>Browse by Cut &amp; Catch</span>
+            <button type="button" onclick="filterShop('all')" style="background:none;border:none;color:#1E6870;font-size:12.5px;font-weight:600;cursor:pointer;">View All</button>
+        </div>
+        <div class="kc-category-strip">
+            ${kcVisualCats.map(vc => {
+                const apiCat = shopCategories.find(c =>
+                    (c.name || "").toLowerCase().includes(vc.key.toLowerCase()) ||
+                    (c.display_name || c.displayName || "").toLowerCase().includes(vc.key.toLowerCase())
+                );
+                const imgUrl = apiCat ? (apiCat.image || apiCat.image_url || "").trim() : "";
+                const targetKey = apiCat ? apiCat.name : vc.key;
+                const active = String(currentCat).toLowerCase() === String(targetKey).toLowerCase();
+                return `
+                    <div class="kc-cat-card ${active ? "active" : ""}" data-kc-strip="${targetKey}" onclick="filterShop('${String(targetKey).replace(/'/g, "\\'")}')">
+                        <div class="kc-cat-thumb">
+                            ${imgUrl ? `<img src="${imgUrl}" alt="${vc.label}" loading="lazy" onerror="this.parentElement.textContent='${vc.emoji}';">` : vc.emoji}
+                        </div>
+                        <span class="kc-cat-label">${vc.label}</span>
+                    </div>
+                `;
+            }).join("")}
+        </div>
+    `;
 }
 
 function renderCategorySidebar() {
@@ -152,9 +214,15 @@ function filterShop(cat) {
         shopFilteredProducts = shopAllProducts.filter(p => matchesCategory(p, cat, catObj));
     }
 
-    // Update sidebar active state
+    // Update sidebar active state & KC mobile/desktop tabs
     document.querySelectorAll(".sidebar-category").forEach(el => {
         el.classList.toggle("active", el.dataset.cat === cat);
+    });
+    document.querySelectorAll(".kc-mob-tab, .kc-desk-link[data-kc-cat]").forEach(el => {
+        el.classList.toggle("active", (el.dataset.kcCat || "").toLowerCase() === String(cat).toLowerCase());
+    });
+    document.querySelectorAll(".kc-cat-card").forEach(el => {
+        el.classList.toggle("active", (el.dataset.kcStrip || "").toLowerCase() === String(cat).toLowerCase());
     });
 
     const sort = document.getElementById("sortSelect");

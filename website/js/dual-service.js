@@ -76,15 +76,18 @@
         });
 
         document.querySelectorAll(".brand-tagline, .mobile-nav-drawer-subtitle").forEach(el => {
-            el.textContent = isMeat ? "MEAT & SEAFOOD" : "ROOTED IN NATURE";
+            el.textContent = isMeat ? "KC MEAT & SEAFOOD" : "ROOTED IN NATURE";
         });
 
         document.body.setAttribute("data-service", svc);
+        updateKcBottomCartBar();
     }
 
     function updateSwitcherBadges() {
-        const deCount = window.getServiceCart("daily_essentials").reduce((s, i) => s + Number(i.quantity || 1), 0);
-        const msCount = window.getServiceCart("meat_seafood").reduce((s, i) => s + Number(i.quantity || 1), 0);
+        const deCart = window.getServiceCart("daily_essentials");
+        const msCart = window.getServiceCart("meat_seafood");
+        const deCount = deCart.reduce((s, i) => s + Number(i.quantity || 1), 0);
+        const msCount = msCart.reduce((s, i) => s + Number(i.quantity || 1), 0);
         const deBadge = document.getElementById("svcCartBadgeDaily");
         const msBadge = document.getElementById("svcCartBadgeMeat");
         if (deBadge) {
@@ -94,6 +97,33 @@
         if (msBadge) {
             msBadge.textContent = msCount;
             msBadge.style.display = msCount > 0 ? "inline-flex" : "none";
+        }
+        const deskBadge = document.getElementById("kcDeskCartCount");
+        const mobBadge = document.getElementById("kcMobCartCount");
+        if (deskBadge) deskBadge.textContent = msCount;
+        if (mobBadge) {
+            mobBadge.textContent = msCount;
+            mobBadge.style.display = msCount > 0 ? "inline-flex" : "none";
+        }
+        updateKcBottomCartBar();
+    }
+
+    function updateKcBottomCartBar() {
+        const bar = document.getElementById("kcBottomCartBar");
+        if (!bar) return;
+        const isMeat = window.getActiveService() === "meat_seafood";
+        const msCart = window.getServiceCart("meat_seafood");
+        const count = msCart.reduce((s, i) => s + Number(i.quantity || 1), 0);
+        const total = msCart.reduce((s, i) => s + (Number(i.price || 0) * Number(i.quantity || 1)), 0);
+
+        if (isMeat && count > 0) {
+            document.body.classList.add("kc-has-cart");
+            const cEl = document.getElementById("kcBottomCartCount");
+            const tEl = document.getElementById("kcBottomCartTotal");
+            if (cEl) cEl.textContent = `${count} item${count !== 1 ? "s" : ""} added`;
+            if (tEl) tEl.textContent = `₹${Math.round(total)}`;
+        } else {
+            document.body.classList.remove("kc-has-cart");
         }
     }
 
@@ -138,11 +168,236 @@
         `;
 
         header.insertAdjacentElement("afterend", bar);
+        injectKcNavigation(bar);
         updateSwitcherBadges();
         applyServiceBranding(svc);
     }
 
+    const KC_TABS = [
+        { key: "all", label: "All" },
+        { key: "Meat", label: "Meat" },
+        { key: "Seafood", label: "Seafood" },
+        { key: "Chicken", label: "Chicken" },
+        { key: "Mutton", label: "Mutton" },
+        { key: "Fish", label: "Fish" },
+        { key: "Prawns", label: "Prawns" },
+        { key: "Crab", label: "Crab" },
+        { key: "Eggs", label: "Eggs" }
+    ];
+
+    let kcSearchCatalogCache = null;
+
+    async function getKcSearchCatalog() {
+        if (Array.isArray(window.shopAllProducts) && window.shopAllProducts.length > 0) {
+            return window.shopAllProducts;
+        }
+        if (Array.isArray(kcSearchCatalogCache)) return kcSearchCatalogCache;
+        try {
+            const res = await fetch("/api/products?service_type=meat_seafood");
+            const data = await res.json();
+            kcSearchCatalogCache = Array.isArray(data.products) ? data.products : [];
+        } catch (_) {
+            kcSearchCatalogCache = [];
+        }
+        return kcSearchCatalogCache;
+    }
+
+    window.kcSelectCategory = function (catKey) {
+        document.querySelectorAll(".kc-mob-tab, .kc-desk-link[data-kc-cat]").forEach(el => {
+            el.classList.toggle("active", (el.dataset.kcCat || "").toLowerCase() === String(catKey).toLowerCase());
+        });
+
+        const rootPrefix = getRootPrefix();
+        if (typeof window.filterShop === "function" && window.location.pathname.includes("shop.html")) {
+            if (window.getActiveService() !== "meat_seafood") {
+                window.setActiveService("meat_seafood");
+            }
+            window.filterShop(catKey);
+            const grid = document.getElementById("shopGrid");
+            if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+            const q = catKey && catKey !== "all" ? `&category=${encodeURIComponent(catKey)}` : "";
+            window.location.href = `${rootPrefix}pages/shop.html?service=meat_seafood${q}`;
+        }
+    };
+
+    window.kcPromptLocation = function () {
+        const current = localStorage.getItem("thulirva_delivery_area") || "Chennai & Kanchipuram";
+        const next = window.prompt("Enter your delivery area or pincode:", current);
+        if (next && next.trim()) {
+            localStorage.setItem("thulirva_delivery_area", next.trim());
+            const el = document.getElementById("kcMobLocationText");
+            if (el) el.textContent = next.trim();
+        }
+    };
+
+    function injectKcNavigation(afterEl) {
+        if (document.getElementById("kcDesktopNav")) return;
+        const rootPrefix = getRootPrefix();
+        const savedLoc = localStorage.getItem("thulirva_delivery_area") || "Chennai & Kanchipuram";
+
+        // 1. Desktop Dedicated KC Navigation Bar
+        const deskNav = document.createElement("nav");
+        deskNav.id = "kcDesktopNav";
+        deskNav.className = "kc-desktop-nav";
+        deskNav.setAttribute("aria-label", "KC Meat & Seafood Navigation");
+        deskNav.innerHTML = `
+            <div class="container kc-desktop-nav-inner">
+                <a href="${rootPrefix}index.html?service=meat_seafood" class="kc-desk-brand">
+                    <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood">
+                    <span class="kc-desk-brand-name">KC Meat &amp; Seafood</span>
+                </a>
+                <div class="kc-desk-links">
+                    <a href="${rootPrefix}index.html?service=meat_seafood" class="kc-desk-link">Home</a>
+                    <button type="button" class="kc-desk-link active" data-kc-cat="all" onclick="window.kcSelectCategory('all')">All Products</button>
+                    <button type="button" class="kc-desk-link" data-kc-cat="Meat" onclick="window.kcSelectCategory('Meat')">Meat</button>
+                    <button type="button" class="kc-desk-link" data-kc-cat="Seafood" onclick="window.kcSelectCategory('Seafood')">Seafood</button>
+                    <button type="button" class="kc-desk-link" data-kc-cat="Eggs" onclick="window.kcSelectCategory('Eggs')">Eggs</button>
+                    <a href="${rootPrefix}pages/checkout.html?service=meat_seafood" class="kc-desk-link">Pre-Order</a>
+                    <button type="button" class="kc-desk-link" onclick="const s=document.getElementById('shopSearchInput')||document.getElementById('kcMobSearchInput'); if(s){s.focus(); s.scrollIntoView({behavior:'smooth',block:'center'});}else{window.kcSelectCategory('all');}">Search</button>
+                </div>
+                <div class="kc-desk-actions">
+                    <a href="${rootPrefix}pages/account.html" class="kc-desk-link">Account</a>
+                    <a href="${rootPrefix}pages/cart.html?service=meat_seafood" class="kc-desk-cart-btn">
+                        <span>Cart</span>
+                        <span class="kc-desk-cart-count" id="kcDeskCartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        `;
+
+        // 2. Mobile Swiggy-Inspired Sticky Header + Horizontal Tabs + Search
+        const mobShell = document.createElement("div");
+        mobShell.id = "kcMobileNavShell";
+        mobShell.className = "kc-mobile-nav-shell";
+        mobShell.innerHTML = `
+            <div class="kc-mob-top">
+                <div class="kc-mob-left">
+                    <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood" class="kc-mob-logo">
+                    <div class="kc-mob-loc-wrap">
+                        <div class="kc-mob-brand-row">KC Meat &amp; Seafood</div>
+                        <button type="button" class="kc-mob-loc-btn" onclick="window.kcPromptLocation()" title="Change delivery location">
+                            <span>📍</span>
+                            <span id="kcMobLocationText">${savedLoc}</span>
+                            <span>▾</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="kc-mob-right">
+                    <a href="${rootPrefix}pages/account.html" class="kc-mob-icon-btn" title="Account" aria-label="Account">👤</a>
+                    <a href="${rootPrefix}pages/cart.html?service=meat_seafood" class="kc-mob-icon-btn" title="Cart" aria-label="Shopping Cart">
+                        🛒
+                        <span class="kc-mob-badge" id="kcMobCartCount" style="display:none;">0</span>
+                    </a>
+                </div>
+            </div>
+            <div class="kc-mob-tabs-bar" role="tablist" aria-label="KC Categories">
+                ${KC_TABS.map((t, i) => `
+                    <button type="button" role="tab" class="kc-mob-tab ${i === 0 ? "active" : ""}" data-kc-cat="${t.key}" onclick="window.kcSelectCategory('${t.key}')">${t.label}</button>
+                `).join("")}
+            </div>
+            <div class="kc-mob-search-wrap">
+                <div class="kc-mob-search-box">
+                    <span class="kc-mob-search-icon">🔍</span>
+                    <input type="search" id="kcMobSearchInput" class="kc-mob-search-input" placeholder="Search meat, seafood and more..." autocomplete="off">
+                    <button type="button" id="kcMobSearchClear" class="kc-mob-search-clear" aria-label="Clear search">&times;</button>
+                </div>
+                <div id="kcSearchSuggestions" class="kc-search-suggestions"></div>
+            </div>
+        `;
+
+        afterEl.insertAdjacentElement("afterend", mobShell);
+        afterEl.insertAdjacentElement("afterend", deskNav);
+
+        // 3. Mobile Fixed Bottom Cart Bar
+        if (!document.getElementById("kcBottomCartBar")) {
+            const bottomBar = document.createElement("a");
+            bottomBar.id = "kcBottomCartBar";
+            bottomBar.className = "kc-bottom-cart-bar";
+            bottomBar.href = `${rootPrefix}pages/cart.html?service=meat_seafood`;
+            bottomBar.innerHTML = `
+                <div class="kc-bottom-cart-left">
+                    <span class="kc-bottom-cart-count" id="kcBottomCartCount">0 items</span>
+                    <span class="kc-bottom-cart-total" id="kcBottomCartTotal">₹0</span>
+                </div>
+                <span class="kc-bottom-cart-cta">View Cart →</span>
+            `;
+            document.body.appendChild(bottomBar);
+        }
+
+        // Wire search input + clear + suggestions
+        const searchInput = document.getElementById("kcMobSearchInput");
+        const clearBtn = document.getElementById("kcMobSearchClear");
+        const suggBox = document.getElementById("kcSearchSuggestions");
+
+        if (searchInput) {
+            searchInput.addEventListener("input", async () => {
+                const q = searchInput.value.trim();
+                if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
+
+                if (typeof window.handleShopSearch === "function" && window.location.pathname.includes("shop.html")) {
+                    const desktopInput = document.getElementById("shopSearchInput");
+                    if (desktopInput) desktopInput.value = q;
+                    window.handleShopSearch(q);
+                }
+
+                if (!q || q.length < 2) {
+                    if (suggBox) suggBox.style.display = "none";
+                    return;
+                }
+
+                const items = await getKcSearchCatalog();
+                const matches = items.filter(p =>
+                    (p.name || "").toLowerCase().includes(q.toLowerCase()) ||
+                    (p.category || "").toLowerCase().includes(q.toLowerCase())
+                ).slice(0, 6);
+
+                if (!suggBox) return;
+                if (!matches.length) {
+                    suggBox.innerHTML = `<div class="kc-search-suggestion-item" style="color:#6B7575;">No matching cuts found</div>`;
+                } else {
+                    suggBox.innerHTML = matches.map(m => `
+                        <div class="kc-search-suggestion-item" onclick="window.location.href='${rootPrefix}pages/product.html?id=${m.id}'">
+                            <span>${m.name}</span>
+                            <span style="color:#123F46;font-weight:700;">₹${m.price}</span>
+                        </div>
+                    `).join("");
+                }
+                suggBox.style.display = "block";
+            });
+
+            searchInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && !window.location.pathname.includes("shop.html")) {
+                    window.location.href = `${rootPrefix}pages/shop.html?service=meat_seafood`;
+                }
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener("click", () => {
+                    searchInput.value = "";
+                    clearBtn.style.display = "none";
+                    if (suggBox) suggBox.style.display = "none";
+                    if (typeof window.handleShopSearch === "function") window.handleShopSearch("");
+                });
+            }
+
+            document.addEventListener("click", (e) => {
+                if (suggBox && !mobShell.contains(e.target)) {
+                    suggBox.style.display = "none";
+                }
+            });
+        }
+    }
+
     function injectSwitcherStyles() {
+        const rootPrefix = getRootPrefix();
+        if (!document.getElementById("kcMeatCssLink")) {
+            const link = document.createElement("link");
+            link.id = "kcMeatCssLink";
+            link.rel = "stylesheet";
+            link.href = `${rootPrefix}css/kc-meat.css?v=20261222`;
+            document.head.appendChild(link);
+        }
         if (document.getElementById("thulirvaDualServiceStyles")) return;
         const style = document.createElement("style");
         style.id = "thulirvaDualServiceStyles";
