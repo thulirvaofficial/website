@@ -10,7 +10,7 @@
    Typography: Manrope (400, 500, 600, 700, 800)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap');
 
 body[data-service="meat_seafood"] {
     --kc-primary: #123F46;
@@ -21,6 +21,7 @@ body[data-service="meat_seafood"] {
     --kc-text: #252B2B;
     --kc-muted: #5F6B6B;
     --kc-border: #E2E5DF;
+    --kc-heading-font: 'DM Serif Display', Georgia, serif;
     --kc-font: 'Manrope', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
 
     background-color: var(--kc-bg) !important;
@@ -30,6 +31,21 @@ body[data-service="meat_seafood"] {
 
 body[data-service="meat_seafood"] *:not(i):not(.fa):not(.fas):not(.far) {
     font-family: var(--kc-font);
+}
+
+body[data-service="meat_seafood"] .hero-title,
+body[data-service="meat_seafood"] .hero h1,
+body[data-service="meat_seafood"] .page-hero h1,
+body[data-service="meat_seafood"] .shop-hero h1,
+body[data-service="meat_seafood"] .section-title,
+body[data-service="meat_seafood"] .section-header h2,
+body[data-service="meat_seafood"] .home-section h2,
+body[data-service="meat_seafood"] .kc-category-strip-title span,
+body[data-service="meat_seafood"] .checkout-card h2,
+body[data-service="meat_seafood"] .cart-section h2 {
+    font-family: var(--kc-heading-font) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.015em;
 }
 
 /* Override parent header / hero / buttons smoothly when KC Meat & Seafood is active */
@@ -55,10 +71,7 @@ body[data-service="meat_seafood"] .shop-hero {
 
 body[data-service="meat_seafood"] .page-hero h1,
 body[data-service="meat_seafood"] .shop-hero h1 {
-    font-family: var(--kc-font);
-    font-weight: 800;
     color: #FFFFFF;
-    letter-spacing: -0.02em;
 }
 
 body[data-service="meat_seafood"] .page-hero p,
@@ -67,19 +80,34 @@ body[data-service="meat_seafood"] .shop-hero p {
     font-weight: 400;
 }
 
-body[data-service="meat_seafood"] .shop-catalog-section {
+body[data-service="meat_seafood"] .shop-catalog-section,
+body[data-service="meat_seafood"] section[style*="light-cream"] {
     background: #F5F5EF !important;
 }
 
-body[data-service="meat_seafood"] .thulirva-service-switcher-bar {
-    background: #F5F5EF;
-    border-bottom-color: #E2E5DF;
+/* KC Checkout & Cart Unified Theme */
+body[data-service="meat_seafood"] .checkout-step-num,
+body[data-service="meat_seafood"] #stepCircle1,
+body[data-service="meat_seafood"] #stepProgressLine,
+body[data-service="meat_seafood"] .copy-upi-btn {
+    background: #123F46 !important;
+    color: #FFFFFF !important;
 }
-
-body[data-service="meat_seafood"] .thulirva-svc-pill.active {
-    background: linear-gradient(135deg, #123F46 0%, #1E6870 100%);
-    border-color: #D6A85F;
-    box-shadow: 0 6px 16px rgba(18, 63, 70, 0.22);
+body[data-service="meat_seafood"] #stepText1 {
+    color: #123F46 !important;
+}
+body[data-service="meat_seafood"] .upi-box {
+    background: #E7F1F2 !important;
+    border-color: #B7D3D6 !important;
+}
+body[data-service="meat_seafood"] .upi-id-text {
+    color: #123F46 !important;
+}
+body[data-service="meat_seafood"] .checkout-form-section,
+body[data-service="meat_seafood"] .order-summary-card,
+body[data-service="meat_seafood"] .cart-summary {
+    border-color: #E2E5DF !important;
+    box-shadow: 0 4px 18px rgba(18, 63, 70, 0.06) !important;
 }
 
 /* =========================================================
@@ -205,7 +233,8 @@ body[data-service="meat_seafood"] .kc-desktop-nav {
 }
 
 @media (max-width: 900px) {
-    body[data-service="meat_seafood"] .kc-desktop-nav {
+    body[data-service="meat_seafood"] .site-header,
+    body[data-service="meat_seafood"] .announcement-bar {
         display: none !important;
     }
 

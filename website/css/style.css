@@ -3,27 +3,27 @@
    Complete Stylesheet v2.0
 ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap');
 @import url('offline.css');
 
 :root {
-    --forest-green:   #173F2D;
+    --forest-green:   #174B36;
     --dark-green:     #0f3320;
     --deep-green:     #0a2518;
     --medium-green:   #2d6b45;
-    --light-green-bg: #e8f0e0;
+    --light-green-bg: #EAF1E6;
     --natural-green:  #4a7c3f;
     --olive-green:    #7a9a6a;
     --soft-green:     #c8dbbf;
-    --pale-green:     #eaf2e4;
+    --pale-green:     #EAF1E6;
     --sage:           #DDEBDD;
 
-    --cream:          #FFF9E9;
-    --light-cream:    #FFFDF5;
+    --cream:          #F8F7EE;
+    --light-cream:    #F8F7EE;
     --ivory:          #fffef9;
     --warm-white:     #ffffff;
 
-    --gold:           #E6B943;
+    --gold:           #D6B45C;
     --light-gold:     #F7D97B;
     --dark-gold:      #9a7a30;
     --warm-gold:      #f0d97a;
@@ -50,7 +50,7 @@
     --radius-pill:    50px;
 
     --font-sans:      "Manrope", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-display:   "Manrope", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display:   "DM Serif Display", Georgia, serif;
     --font-tamil:     "Noto Sans Tamil", "Manrope", sans-serif;
 
     --transition:     all .25s cubic-bezier(.4,0,.2,1);
@@ -5791,70 +5791,96 @@ body.mobile-nav-open {
 }
 
 /* =========================================================
-   GLOBAL TYPOGRAPHY REDESIGN (Manrope + Noto Sans Tamil)
+   GLOBAL TYPOGRAPHY SYSTEM (DM Serif Display + Manrope)
    ========================================================= */
 html, body, input, textarea, select, button {
     font-family: var(--font-sans);
 }
 
-/* Hero headings: 36-48px desktop, responsive on mobile, weight 800 */
+/* Heading font: DM Serif Display */
+.hero-title,
+.hero h1,
+.page-hero h1,
+.shop-hero h1,
+.section-title,
+.section-header h2,
+.home-section h2,
+.collection-heading,
+.editorial-heading,
+.checkout-page-title,
+.checkout-card h2,
+.cart-section h2,
+.order-summary-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    overflow-wrap: break-word;
+}
+
 .hero-title,
 .hero h1,
 .page-hero h1,
 .shop-hero h1 {
-    font-family: var(--font-sans);
-    font-size: clamp(28px, 4.2vw, 48px);
-    font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: -0.025em;
-    overflow-wrap: break-word;
+    font-size: clamp(30px, 4.4vw, 48px);
+    line-height: 1.12;
 }
 
-/* Section headings: 24-30px, weight 700 */
 .section-title,
 .section-header h2,
 .home-section h2,
+.collection-heading,
+.editorial-heading,
 .checkout-card h2,
 .cart-section h2 {
-    font-family: var(--font-sans);
-    font-size: clamp(22px, 2.5vw, 30px);
-    font-weight: 700;
-    line-height: 1.22;
-    letter-spacing: -0.018em;
+    font-size: clamp(24px, 2.8vw, 32px);
+    line-height: 1.18;
 }
 
-/* Product names: 15-17px, weight 600 */
+/* Interface font: Manrope (400 / 500 / 600 / 700) */
+.main-navigation,
+.nav-link,
+.breadcrumb,
+.site-footer,
+.product-title,
+.product-name,
+.product-card h3,
+.product-card-title,
+.product-price,
+.form-label,
+label,
+.toast,
+.announcement-bar {
+    font-family: var(--font-sans);
+}
+
 .product-title,
 .product-name,
 .product-card h3,
 .product-card-title {
-    font-family: var(--font-sans);
-    font-size: clamp(14.5px, 1.4vw, 17px);
+    font-size: clamp(14.5px, 1.4vw, 16.5px);
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.01em;
 }
 
-/* Body text: 14-16px, weight 400-500 */
 p, .section-subtitle, .hero-subtitle, .product-desc {
     font-family: var(--font-sans);
-    font-size: clamp(14px, 1.2vw, 16px);
+    font-size: clamp(14px, 1.2vw, 15.5px);
     font-weight: 400;
     line-height: 1.6;
 }
 
-/* Buttons: 15-17px desktop, weight 700 */
 .btn-primary,
 .btn-secondary,
 .btn-hero,
-.checkout-btn {
+.checkout-btn,
+.add-to-cart {
     font-family: var(--font-sans);
-    font-size: clamp(14px, 1.2vw, 16.5px);
-    font-weight: 700;
+    font-size: clamp(13.5px, 1.15vw, 15.5px);
+    font-weight: 600;
     letter-spacing: 0.01em;
 }
 
-/* Small labels & badges: 12-13px, weight 600 */
 .badge,
 .product-badge,
 .category-pill,
@@ -5862,8 +5888,53 @@ p, .section-subtitle, .hero-subtitle, .product-desc {
 label {
     font-family: var(--font-sans);
     font-size: clamp(12px, 1vw, 13px);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.01em;
 }
+
+/* =========================================================
+   CHECKOUT & CART VISUAL OVERHAUL
+   ========================================================= */
+.checkout-form-section,
+.order-summary-card,
+.cart-summary {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(23, 75, 54, 0.06);
+}
+
+.checkout-form-section .form-input,
+.checkout-form-section .form-select {
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 500;
+    border-radius: 10px;
+    min-height: 44px;
+    border: 1.5px solid #D8DFD4;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.checkout-form-section .form-input:focus,
+.checkout-form-section .form-select:focus {
+    outline: none;
+    border-color: var(--forest-green);
+    box-shadow: 0 0 0 3px rgba(23, 75, 54, 0.1);
+}
+
+@media (max-width: 640px) {
+    .checkout-layout {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .checkout-form-section {
+        padding: 14px !important;
+    }
+    .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+}
+
 
 

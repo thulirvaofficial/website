@@ -218,7 +218,7 @@ function filterShop(cat) {
     document.querySelectorAll(".sidebar-category").forEach(el => {
         el.classList.toggle("active", el.dataset.cat === cat);
     });
-    document.querySelectorAll(".kc-mob-tab, .kc-desk-link[data-kc-cat]").forEach(el => {
+    document.querySelectorAll(".kc-mob-tab, .kc-desk-link[data-kc-cat], .kc-nav-cat[data-kc-cat]").forEach(el => {
         el.classList.toggle("active", (el.dataset.kcCat || "").toLowerCase() === String(cat).toLowerCase());
     });
     document.querySelectorAll(".kc-cat-card").forEach(el => {

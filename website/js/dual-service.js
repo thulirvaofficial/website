@@ -64,6 +64,8 @@
         return window.location.pathname.replace(/\\/g, "/").includes("/pages/") ? "../" : "";
     }
 
+    let savedDailyNavHtml = null;
+
     function applyServiceBranding(svc) {
         const rootPrefix = getRootPrefix();
         const isMeat = svc === "meat_seafood";
@@ -79,7 +81,26 @@
             el.textContent = isMeat ? "KC MEAT & SEAFOOD" : "ROOTED IN NATURE";
         });
 
+        // Swap main-navigation links cleanly without creating a second stacked navbar
+        const mainNav = document.querySelector(".site-header .main-navigation");
+        if (mainNav) {
+            if (savedDailyNavHtml === null) savedDailyNavHtml = mainNav.innerHTML;
+            if (isMeat) {
+                mainNav.innerHTML = `
+                    <a href="${rootPrefix}index.html?service=meat_seafood" class="nav-link">Home</a>
+                    <a href="javascript:void(0)" class="nav-link kc-nav-cat active" data-kc-cat="all" onclick="window.kcSelectCategory('all')">All Products</a>
+                    <a href="javascript:void(0)" class="nav-link kc-nav-cat" data-kc-cat="Meat" onclick="window.kcSelectCategory('Meat')">Meat</a>
+                    <a href="javascript:void(0)" class="nav-link kc-nav-cat" data-kc-cat="Seafood" onclick="window.kcSelectCategory('Seafood')">Seafood</a>
+                    <a href="javascript:void(0)" class="nav-link kc-nav-cat" data-kc-cat="Eggs" onclick="window.kcSelectCategory('Eggs')">Eggs</a>
+                    <a href="${rootPrefix}pages/checkout.html?service=meat_seafood" class="nav-link">Pre-Order</a>
+                `;
+            } else {
+                mainNav.innerHTML = savedDailyNavHtml;
+            }
+        }
+
         document.body.setAttribute("data-service", svc);
+        updateSwitcherUI(svc);
         updateKcBottomCartBar();
     }
 
@@ -128,60 +149,113 @@
     }
 
     function updateSwitcherUI(svc) {
-        document.querySelectorAll(".thulirva-svc-pill").forEach(btn => {
+        const rootPrefix = getRootPrefix();
+        const isMeat = svc === "meat_seafood";
+        const triggerImg = document.getElementById("svcTriggerLogo");
+        const triggerLabel = document.getElementById("svcTriggerLabel");
+        if (triggerImg) {
+            triggerImg.src = isMeat
+                ? `${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222`
+                : `${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221`;
+        }
+        if (triggerLabel) {
+            triggerLabel.textContent = isMeat ? "KC Meat" : "Daily";
+        }
+        document.querySelectorAll(".thulirva-svc-option").forEach(btn => {
             const active = btn.dataset.service === svc;
             btn.classList.toggle("active", active);
-            btn.setAttribute("aria-pressed", active ? "true" : "false");
+            btn.setAttribute("aria-checked", active ? "true" : "false");
         });
     }
 
     function injectServiceSwitcher() {
-        if (document.getElementById("thulirvaServiceSwitcher")) return;
+        if (document.getElementById("thulirvaServiceDropdownWrap")) return;
         const header = document.querySelector(".site-header");
-        if (!header) return;
+        const headerContainer = document.querySelector(".site-header .header-container");
+        if (!header || !headerContainer) return;
 
         const rootPrefix = getRootPrefix();
         const svc = window.getActiveService();
+        const isMeat = svc === "meat_seafood";
 
-        const bar = document.createElement("div");
-        bar.id = "thulirvaServiceSwitcher";
-        bar.className = "thulirva-service-switcher-bar";
-        bar.innerHTML = `
-            <div class="container thulirva-svc-inner">
-                <button type="button" class="thulirva-svc-pill ${svc === "daily_essentials" ? "active" : ""}" data-service="daily_essentials" onclick="window.setActiveService('daily_essentials')">
-                    <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="Daily Essentials" class="svc-pill-logo">
-                    <div class="svc-pill-text">
-                        <span class="svc-pill-title">Daily Essentials</span>
-                        <span class="svc-pill-sub">Milk, Eggs &amp; Groceries</span>
+        const wrap = document.createElement("div");
+        wrap.id = "thulirvaServiceDropdownWrap";
+        wrap.className = "thulirva-svc-dropdown-wrap";
+        wrap.innerHTML = `
+            <button type="button" id="thulirvaServiceTrigger" class="thulirva-svc-trigger" aria-haspopup="menu" aria-expanded="false" title="Switch Shopping Service">
+                <img id="svcTriggerLogo" src="${isMeat ? `${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222` : `${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221`}" alt="Service" class="svc-trigger-logo">
+                <span id="svcTriggerLabel" class="svc-trigger-label">${isMeat ? "KC Meat" : "Daily"}</span>
+                <span class="svc-trigger-caret">▾</span>
+            </button>
+            <div id="thulirvaServiceMenu" class="thulirva-svc-menu" role="menu">
+                <button type="button" role="menuitemradio" class="thulirva-svc-option ${!isMeat ? "active" : ""}" data-service="daily_essentials" aria-checked="${!isMeat}">
+                    <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="Daily Essentials" class="svc-opt-logo">
+                    <div class="svc-opt-text">
+                        <span class="svc-opt-title">Daily Essentials</span>
+                        <span class="svc-opt-sub">Milk, Eggs &amp; Groceries</span>
                     </div>
                     <span class="svc-cart-badge" id="svcCartBadgeDaily" style="display:none;">0</span>
+                    <span class="svc-opt-check">✓</span>
                 </button>
-                <button type="button" class="thulirva-svc-pill ${svc === "meat_seafood" ? "active" : ""}" data-service="meat_seafood" onclick="window.setActiveService('meat_seafood')">
-                    <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="Meat &amp; Seafood" class="svc-pill-logo">
-                    <div class="svc-pill-text">
-                        <span class="svc-pill-title">Meat &amp; Seafood</span>
-                        <span class="svc-pill-sub">Fresh Cuts &bull; Pre-Order</span>
+                <button type="button" role="menuitemradio" class="thulirva-svc-option ${isMeat ? "active" : ""}" data-service="meat_seafood" aria-checked="${isMeat}">
+                    <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood" class="svc-opt-logo">
+                    <div class="svc-opt-text">
+                        <span class="svc-opt-title">KC Meat &amp; Seafood</span>
+                        <span class="svc-opt-sub">Fresh Cuts &amp; Pre-Order</span>
                     </div>
                     <span class="svc-cart-badge" id="svcCartBadgeMeat" style="display:none;">0</span>
+                    <span class="svc-opt-check">✓</span>
                 </button>
             </div>
         `;
 
-        header.insertAdjacentElement("afterend", bar);
-        injectKcNavigation(bar);
+        const brandEl = headerContainer.querySelector(".brand");
+        if (brandEl) brandEl.insertAdjacentElement("afterend", wrap);
+        else headerContainer.prepend(wrap);
+
+        const trigger = document.getElementById("thulirvaServiceTrigger");
+        const menu = document.getElementById("thulirvaServiceMenu");
+        const closeMenu = () => {
+            wrap.classList.remove("open");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+        };
+
+        if (trigger && menu) {
+            trigger.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const willOpen = !wrap.classList.contains("open");
+                wrap.classList.toggle("open", willOpen);
+                trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+            });
+
+            menu.querySelectorAll(".thulirva-svc-option").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    window.setActiveService(btn.dataset.service);
+                    closeMenu();
+                });
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!wrap.contains(e.target)) closeMenu();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeMenu();
+            });
+        }
+
+        injectKcNavigation(header);
         updateSwitcherBadges();
         applyServiceBranding(svc);
     }
 
     const KC_TABS = [
         { key: "all", label: "All" },
-        { key: "Meat", label: "Meat" },
-        { key: "Seafood", label: "Seafood" },
         { key: "Chicken", label: "Chicken" },
         { key: "Mutton", label: "Mutton" },
         { key: "Fish", label: "Fish" },
         { key: "Prawns", label: "Prawns" },
         { key: "Crab", label: "Crab" },
+        { key: "Squid", label: "Squid" },
         { key: "Eggs", label: "Eggs" }
     ];
 
@@ -203,7 +277,7 @@
     }
 
     window.kcSelectCategory = function (catKey) {
-        document.querySelectorAll(".kc-mob-tab, .kc-desk-link[data-kc-cat]").forEach(el => {
+        document.querySelectorAll(".kc-mob-tab, .kc-desk-link[data-kc-cat], .kc-nav-cat[data-kc-cat]").forEach(el => {
             el.classList.toggle("active", (el.dataset.kcCat || "").toLowerCase() === String(catKey).toLowerCase());
         });
 
@@ -232,41 +306,11 @@
     };
 
     function injectKcNavigation(afterEl) {
-        if (document.getElementById("kcDesktopNav")) return;
+        if (document.getElementById("kcMobileNavShell")) return;
         const rootPrefix = getRootPrefix();
         const savedLoc = localStorage.getItem("thulirva_delivery_area") || "Chennai & Kanchipuram";
 
-        // 1. Desktop Dedicated KC Navigation Bar
-        const deskNav = document.createElement("nav");
-        deskNav.id = "kcDesktopNav";
-        deskNav.className = "kc-desktop-nav";
-        deskNav.setAttribute("aria-label", "KC Meat & Seafood Navigation");
-        deskNav.innerHTML = `
-            <div class="container kc-desktop-nav-inner">
-                <a href="${rootPrefix}index.html?service=meat_seafood" class="kc-desk-brand">
-                    <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood">
-                    <span class="kc-desk-brand-name">KC Meat &amp; Seafood</span>
-                </a>
-                <div class="kc-desk-links">
-                    <a href="${rootPrefix}index.html?service=meat_seafood" class="kc-desk-link">Home</a>
-                    <button type="button" class="kc-desk-link active" data-kc-cat="all" onclick="window.kcSelectCategory('all')">All Products</button>
-                    <button type="button" class="kc-desk-link" data-kc-cat="Meat" onclick="window.kcSelectCategory('Meat')">Meat</button>
-                    <button type="button" class="kc-desk-link" data-kc-cat="Seafood" onclick="window.kcSelectCategory('Seafood')">Seafood</button>
-                    <button type="button" class="kc-desk-link" data-kc-cat="Eggs" onclick="window.kcSelectCategory('Eggs')">Eggs</button>
-                    <a href="${rootPrefix}pages/checkout.html?service=meat_seafood" class="kc-desk-link">Pre-Order</a>
-                    <button type="button" class="kc-desk-link" onclick="const s=document.getElementById('shopSearchInput')||document.getElementById('kcMobSearchInput'); if(s){s.focus(); s.scrollIntoView({behavior:'smooth',block:'center'});}else{window.kcSelectCategory('all');}">Search</button>
-                </div>
-                <div class="kc-desk-actions">
-                    <a href="${rootPrefix}pages/account.html" class="kc-desk-link">Account</a>
-                    <a href="${rootPrefix}pages/cart.html?service=meat_seafood" class="kc-desk-cart-btn">
-                        <span>Cart</span>
-                        <span class="kc-desk-cart-count" id="kcDeskCartCount">0</span>
-                    </a>
-                </div>
-            </div>
-        `;
-
-        // 2. Mobile Swiggy-Inspired Sticky Header + Horizontal Tabs + Search
+        // Mobile Swiggy-Inspired Sticky Header + Horizontal Tabs + Search
         const mobShell = document.createElement("div");
         mobShell.id = "kcMobileNavShell";
         mobShell.className = "kc-mobile-nav-shell";
@@ -284,6 +328,7 @@
                     </div>
                 </div>
                 <div class="kc-mob-right">
+                    <button type="button" class="kc-mob-icon-btn" title="Switch to Daily Essentials" aria-label="Switch Service" onclick="window.setActiveService('daily_essentials')" style="width:auto;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;gap:4px;">🌿 Daily</button>
                     <a href="${rootPrefix}pages/account.html" class="kc-mob-icon-btn" title="Account" aria-label="Account">👤</a>
                     <a href="${rootPrefix}pages/cart.html?service=meat_seafood" class="kc-mob-icon-btn" title="Cart" aria-label="Shopping Cart">
                         🛒
@@ -307,7 +352,6 @@
         `;
 
         afterEl.insertAdjacentElement("afterend", mobShell);
-        afterEl.insertAdjacentElement("afterend", deskNav);
 
         // 3. Mobile Fixed Bottom Cart Bar
         if (!document.getElementById("kcBottomCartBar")) {
@@ -402,98 +446,139 @@
         const style = document.createElement("style");
         style.id = "thulirvaDualServiceStyles";
         style.textContent = `
-            .thulirva-service-switcher-bar {
-                background: #FAF8EF;
-                border-bottom: 1px solid #EADBBE;
-                padding: 10px 0;
+            /* Compact Header Service Selector Dropdown */
+            .thulirva-svc-dropdown-wrap {
                 position: relative;
-                z-index: 90;
+                display: inline-flex;
+                align-items: center;
+                flex-shrink: 0;
             }
-            .thulirva-svc-inner {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-                max-width: 780px;
-                margin: 0 auto;
+            .thulirva-svc-trigger {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px 4px 5px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.13);
+                border: 1px solid rgba(214, 180, 92, 0.45);
+                color: #FFFFFF;
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1;
+                transition: background 0.18s ease, border-color 0.18s ease;
+                white-space: nowrap;
             }
-            .thulirva-svc-pill {
+            .thulirva-svc-trigger:hover {
+                background: rgba(255, 255, 255, 0.22);
+            }
+            .svc-trigger-logo {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                object-fit: cover;
+                background: #FFFFFF;
+                border: 1px solid #D6B45C;
+                flex-shrink: 0;
+            }
+            .svc-trigger-caret {
+                font-size: 10px;
+                opacity: 0.9;
+            }
+            .thulirva-svc-menu {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                width: 268px;
+                background: #FFFFFF;
+                border: 1px solid #DDE2D8;
+                border-radius: 14px;
+                box-shadow: 0 14px 34px rgba(18, 45, 34, 0.18);
+                padding: 6px;
+                z-index: 9999;
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-6px);
+                transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+            }
+            .thulirva-svc-dropdown-wrap.open .thulirva-svc-menu {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+            .thulirva-svc-option {
+                width: 100%;
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                padding: 8px 14px;
-                border-radius: 14px;
-                border: 1.5px solid #D9CBA8;
-                background: #FFFFFF;
+                padding: 9px 10px;
+                border-radius: 10px;
+                border: none;
+                background: transparent;
                 cursor: pointer;
                 text-align: left;
-                transition: all 0.2s ease;
-                position: relative;
-                min-width: 0;
+                transition: background 0.15s ease;
             }
-            .thulirva-svc-pill:hover {
-                border-color: #173F2D;
-                transform: translateY(-1px);
+            .thulirva-svc-option:hover {
+                background: #F4F6F1;
             }
-            .thulirva-svc-pill.active {
-                background: linear-gradient(135deg, #173F2D 0%, #23573E 100%);
-                border-color: #C2A649;
-                box-shadow: 0 6px 16px rgba(23, 63, 45, 0.18);
+            .thulirva-svc-option.active {
+                background: #EAF1E6;
             }
-            .svc-pill-logo {
-                width: 38px;
-                height: 38px;
+            body[data-service="meat_seafood"] .thulirva-svc-option.active {
+                background: #E7F1F2;
+            }
+            .svc-opt-logo {
+                width: 32px;
+                height: 32px;
                 border-radius: 50%;
                 object-fit: cover;
+                border: 1px solid #D6B45C;
                 flex-shrink: 0;
-                border: 1.5px solid #C2A649;
-                background: #FAF8EF;
             }
-            .svc-pill-text {
+            .svc-opt-text {
                 display: flex;
                 flex-direction: column;
-                min-width: 0;
                 flex: 1;
+                min-width: 0;
             }
-            .svc-pill-title {
-                font-size: 13.5px;
+            .svc-opt-title {
+                font-size: 13px;
                 font-weight: 700;
-                color: #173F2D;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                color: #174B36;
+                line-height: 1.25;
             }
-            .thulirva-svc-pill.active .svc-pill-title {
-                color: #FFFFFF;
-            }
-            .svc-pill-sub {
+            .svc-opt-sub {
                 font-size: 11px;
-                color: #64748B;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                font-weight: 500;
+                color: #5F6B6B;
             }
-            .thulirva-svc-pill.active .svc-pill-sub {
-                color: #EADBBE;
+            .svc-opt-check {
+                font-size: 13px;
+                font-weight: 700;
+                color: #174B36;
+                opacity: 0;
+            }
+            .thulirva-svc-option.active .svc-opt-check {
+                opacity: 1;
             }
             .svc-cart-badge {
-                min-width: 20px;
-                height: 20px;
-                padding: 0 6px;
+                min-width: 18px;
+                height: 18px;
+                padding: 0 5px;
                 border-radius: 999px;
-                background: #D97706;
-                color: #FFFFFF;
-                font-size: 11px;
+                background: #D6A85F;
+                color: #123F46;
+                font-size: 10.5px;
                 font-weight: 700;
                 align-items: center;
                 justify-content: center;
                 flex-shrink: 0;
             }
             @media (max-width: 540px) {
-                .thulirva-svc-inner { gap: 8px; }
-                .thulirva-svc-pill { padding: 7px 10px; gap: 8px; }
-                .svc-pill-logo { width: 32px; height: 32px; }
-                .svc-pill-title { font-size: 12.5px; }
-                .svc-pill-sub { font-size: 10px; }
+                .svc-trigger-label { display: none; }
+                .thulirva-svc-trigger { padding: 3px 7px 3px 3px; gap: 4px; }
+                .thulirva-svc-menu { left: -40px; width: 256px; }
             }
             /* iOS Safe Area & PWA Install Prompt */
             body { padding-bottom: env(safe-area-inset-bottom, 0px); }
