@@ -16,7 +16,8 @@ const API = "/api";
     }
     if (!window.getActiveService && !document.querySelector('script[src*="dual-service.js"]')) {
         const dsScript = document.createElement('script');
-        dsScript.src = prefix + 'js/dual-service.js?v=20261222';
+        dsScript.src = prefix + 'js/dual-service.js?v=20261223';
+        dsScript.async = false;
         document.head.appendChild(dsScript);
     }
 })();

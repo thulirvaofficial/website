@@ -1,0 +1,218 @@
+/* ==========================================================================
+   KC MEAT & SEAFOOD — ISOLATED CORE MODULE
+   Maintains strict separation from Thulirva storefront & cart,
+   while preserving the shared authenticated customer session.
+   ========================================================================== */
+(function () {
+    const KC_SERVICE = "meat_seafood";
+    const KC_CART_KEY = "thulirva_cart_meat_seafood";
+    const KC_LOGO = "/assets/images/meat_seafood_logo.png?v=20261222";
+    const THULIRVA_LOGO = "/assets/images/thulirva-favicon-512.png?v=20261221";
+
+    function esc(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function normalizeImg(raw) {
+        let src = String(raw || "").trim();
+        if (!src) return KC_LOGO;
+        if (src.startsWith("/images/meat_seafood_logo.png")) return KC_LOGO;
+        if (!src.startsWith("http") && !src.startsWith("/") && !src.startsWith("data:")) {
+            src = "/" + src.replace(/^\.\//, "");
+        }
+        return src;
+    }
+
+    function getToken() {
+        return localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
+    }
+
+    function getUser() {
+        try {
+            const raw = localStorage.getItem("thulirva_user") || localStorage.getItem("user") || "";
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function getCart() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(KC_CART_KEY) || "[]");
+            if (!Array.isArray(parsed)) return [];
+            // Strict isolation: keep only KC meat_seafood items
+            return parsed.filter(i => !i.service_type || i.service_type === KC_SERVICE);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveCart(items) {
+        const clean = (Array.isArray(items) ? items : []).map(i => ({ ...i, service_type: KC_SERVICE }));
+        localStorage.setItem(KC_CART_KEY, JSON.stringify(clean));
+        syncCartBadges();
+        window.dispatchEvent(new CustomEvent("kc:cartChanged", { detail: { cart: clean } }));
+    }
+
+    function addToCart(product, opts = {}) {
+        const cart = getCart();
+        const cut = opts.cut_type || "";
+        const cleaning = opts.cleaning_option || "";
+        const qty = Math.max(1, Number(opts.quantity) || 1);
+        const key = `${product.id}__${cut}__${cleaning}`;
+        const existing = cart.find(i => (i._key || `${i.id}__${i.cut_type || ""}__${i.cleaning_option || ""}`) === key);
+        if (existing) {
+            existing.quantity = Number(existing.quantity || 1) + qty;
+        } else {
+            cart.push({
+                _key: key,
+                id: product.id,
+                product_id: product.id,
+                name: product.name,
+                price: Number(product.price) || 0,
+                weight: opts.weight || product.weight || "500 g",
+                image: normalizeImg(product.image || product.image_url),
+                category: product.category || product.category_name || "Meat & Seafood",
+                quantity: qty,
+                cut_type: cut,
+                cleaning_option: cleaning,
+                service_type: KC_SERVICE
+            });
+        }
+        saveCart(cart);
+        toast(`${product.name} added to KC Cart`);
+    }
+
+    function updateQty(itemKey, delta) {
+        const cart = getCart();
+        const idx = cart.findIndex(i => (i._key || `${i.id}__${i.cut_type || ""}__${i.cleaning_option || ""}`) === itemKey);
+        if (idx === -1) return;
+        const nextQty = Number(cart[idx].quantity || 1) + delta;
+        if (nextQty <= 0) cart.splice(idx, 1);
+        else cart[idx].quantity = nextQty;
+        saveCart(cart);
+    }
+
+    function removeItem(itemKey) {
+        const cart = getCart().filter(i => (i._key || `${i.id}__${i.cut_type || ""}__${i.cleaning_option || ""}`) !== itemKey);
+        saveCart(cart);
+    }
+
+    function clearCart() {
+        saveCart([]);
+    }
+
+    function getCartTotals() {
+        const cart = getCart();
+        const count = cart.reduce((s, i) => s + Number(i.quantity || 1), 0);
+        const subtotal = cart.reduce((s, i) => s + (Number(i.price || 0) * Number(i.quantity || 1)), 0);
+        const deliveryFee = subtotal === 0 || subtotal >= 500 ? 0 : 40;
+        const total = subtotal + deliveryFee;
+        return { count, subtotal, deliveryFee, total };
+    }
+
+    function syncCartBadges() {
+        const { count, subtotal } = getCartTotals();
+        document.querySelectorAll(".kc-js-cart-count").forEach(el => {
+            el.textContent = count;
+            if (el.dataset.hideZero === "true") {
+                el.style.display = count > 0 ? "inline-flex" : "none";
+            }
+        });
+        const bar = document.getElementById("kcBottomBar");
+        const barCount = document.getElementById("kcBottomCount");
+        const barTotal = document.getElementById("kcBottomTotal");
+        const isCartOrCheckout = /\/(cart|checkout)\.html$/i.test(window.location.pathname);
+        if (bar && count > 0 && !isCartOrCheckout) {
+            document.body.classList.add("kc-has-cart");
+            if (barCount) barCount.textContent = `${count} item${count !== 1 ? "s" : ""} in KC Cart`;
+            if (barTotal) barTotal.textContent = `₹${Math.round(subtotal)}`;
+        } else {
+            document.body.classList.remove("kc-has-cart");
+        }
+    }
+
+    function toast(msg) {
+        let el = document.getElementById("kcToast");
+        if (!el) {
+            el = document.createElement("div");
+            el.id = "kcToast";
+            el.className = "kc-toast";
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    async function fetchProducts() {
+        const res = await fetch(`/api/products?service_type=${KC_SERVICE}&_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Catalog API ${res.status}`);
+        const data = await res.json();
+        return Array.isArray(data.products) ? data.products : [];
+    }
+
+    async function fetchCategories() {
+        const res = await fetch(`/api/categories?service_type=${KC_SERVICE}&_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Categories API ${res.status}`);
+        const data = await res.json();
+        return Array.isArray(data.categories) ? data.categories.filter(c => c.is_active !== false) : [];
+    }
+
+    async function fetchProductById(id) {
+        const res = await fetch(`/api/products/${encodeURIComponent(id)}?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Product API ${res.status}`);
+        const data = await res.json();
+        return data.product || null;
+    }
+
+    function matchesCategory(product, catKey) {
+        if (!catKey || catKey === "all") return true;
+        const t = String(catKey).toLowerCase().replace(/_/g, " ").trim();
+        const cands = [
+            product.category,
+            product.category_name,
+            product.category_display_name,
+            product.category_slug,
+            product.category_key
+        ].filter(Boolean).map(v => String(v).toLowerCase().replace(/_/g, " ").trim());
+        if (t === "meat") {
+            return cands.some(c => c.includes("chicken") || c.includes("mutton") || c.includes("meat"));
+        }
+        if (t === "seafood") {
+            return cands.some(c => c.includes("fish") || c.includes("prawn") || c.includes("crab") || c.includes("squid") || c.includes("seafood"));
+        }
+        return cands.some(c => c === t || c.includes(t) || t.includes(c));
+    }
+
+    window.KCCore = {
+        KC_SERVICE,
+        KC_CART_KEY,
+        KC_LOGO,
+        THULIRVA_LOGO,
+        esc,
+        normalizeImg,
+        getToken,
+        getUser,
+        getCart,
+        saveCart,
+        addToCart,
+        updateQty,
+        removeItem,
+        clearCart,
+        getCartTotals,
+        syncCartBadges,
+        toast,
+        fetchProducts,
+        fetchCategories,
+        fetchProductById,
+        matchesCategory
+    };
+})();
+

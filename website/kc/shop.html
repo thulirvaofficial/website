@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Shop All Cuts | KC Meat &amp; Seafood</title>
+    <meta name="theme-color" content="#123F46">
+    <link rel="icon" type="image/png" href="/thulirva-meat-favicon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/kc-theme.css?v=20261223">
+</head>
+<body class="kc-root">
+    <div id="kcHeaderMount"></div>
+
+    <div class="kc-page-hero">
+        <div class="kc-container">
+            <div class="kc-breadcrumb"><a href="/kc/index.html">KC Home</a><span>&rsaquo;</span><span id="kcHeroCrumb">All Products</span></div>
+            <h1 class="kc-h1" id="kcHeroTitle" style="margin-bottom:6px;">KC Meat &amp; Seafood</h1>
+            <p>Freshly cut, hygienically cleaned, and scheduled for your preferred delivery slot.</p>
+        </div>
+    </div>
+
+    <main class="kc-section">
+        <div class="kc-container kc-shop-layout">
+            <aside class="kc-sidebar">
+                <h3>Categories</h3>
+                <div id="kcSideCats"></div>
+                <h3 style="margin-top:18px;">Sort By</h3>
+                <select id="kcSortSelect" class="kc-sort-select" style="width:100%;">
+                    <option value="default">Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name">Name: A to Z</option>
+                </select>
+            </aside>
+            <section>
+                <div class="kc-shop-toolbar">
+                    <p class="kc-result-count" id="kcResultCount">Loading KC Meat &amp; Seafood catalog...</p>
+                    <div id="kcDeskSearchMount" style="flex:1;max-width:340px;"></div>
+                </div>
+                <div class="kc-product-grid" id="kcShopGrid"></div>
+            </section>
+        </div>
+    </main>
+
+    <div id="kcFooterMount"></div>
+
+    <script src="/js/kc/kc-core.js?v=20261223"></script>
+    <script src="/js/kc/kc-components.js?v=20261223"></script>
+    <script>
+        (async function () {
+            const params = new URLSearchParams(window.location.search);
+            let activeCat = params.get("category") || "all";
+            let searchQuery = params.get("q") || "";
+            let allProducts = [];
+            let allCategories = [];
+
+            const activeNavKey = activeCat.toLowerCase() === "meat" ? "meat"
+                : activeCat.toLowerCase() === "seafood" ? "seafood"
+                : activeCat.toLowerCase() === "eggs" ? "eggs" : "shop";
+            KCUI.KCHeader(activeNavKey);
+            KCUI.KCFooter();
+            KCUI.KCSearch("kcDeskSearchMount");
+
+            function renderSidebar() {
+                const side = document.getElementById("kcSideCats");
+                if (!side) return;
+                side.innerHTML = `<button type="button" class="kc-side-cat ${activeCat === "all" ? "active" : ""}" data-c="all"><span>All Products</span><span class="kc-side-count">${allProducts.length}</span></button>` +
+                    `<button type="button" class="kc-side-cat ${activeCat === "Meat" ? "active" : ""}" data-c="Meat"><span>Meat</span><span class="kc-side-count">${allProducts.filter(p => KCCore.matchesCategory(p, "Meat")).length}</span></button>` +
+                    `<button type="button" class="kc-side-cat ${activeCat === "Seafood" ? "active" : ""}" data-c="Seafood"><span>Seafood</span><span class="kc-side-count">${allProducts.filter(p => KCCore.matchesCategory(p, "Seafood")).length}</span></button>` +
+                    allCategories.map(c => {
+                        const key = c.name || c.slug;
+                        const label = c.displayName || c.display_name || c.name;
+                        const cnt = allProducts.filter(p => KCCore.matchesCategory(p, key)).length;
+                        return `<button type="button" class="kc-side-cat ${activeCat.toLowerCase() === key.toLowerCase() ? "active" : ""}" data-c="${KCCore.esc(key)}"><span>${KCCore.esc(label)}</span><span class="kc-side-count">${cnt}</span></button>`;
+                    }).join("");
+                side.querySelectorAll(".kc-side-cat").forEach(btn => {
+                    btn.addEventListener("click", () => applyCategory(btn.dataset.c));
+                });
+            }
+
+            function syncMobileTabs() {
+                document.querySelectorAll(".kc-mob-tab").forEach(t => {
+                    t.classList.toggle("active", (t.dataset.kcTab || "").toLowerCase() === activeCat.toLowerCase());
+                });
+            }
+
+            function renderGrid() {
+                let list = allProducts.filter(p => KCCore.matchesCategory(p, activeCat));
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    list = list.filter(p =>
+                        (p.name || "").toLowerCase().includes(q) ||
+                        (p.category || "").toLowerCase().includes(q) ||
+                        (p.weight || "").toLowerCase().includes(q)
+                    );
+                }
+                const sort = document.getElementById("kcSortSelect").value;
+                if (sort === "price-asc") list.sort((a, b) => Number(a.price) - Number(b.price));
+                if (sort === "price-desc") list.sort((a, b) => Number(b.price) - Number(a.price));
+                if (sort === "name") list.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+
+                const countEl = document.getElementById("kcResultCount");
+                if (countEl) countEl.textContent = `Showing ${list.length} product${list.length !== 1 ? "s" : ""}`;
+                const crumb = document.getElementById("kcHeroCrumb");
+                if (crumb) crumb.textContent = activeCat === "all" ? "All Products" : activeCat;
+
+                KCUI.KCProductListing("kcShopGrid", list, {
+                    emptyTitle: searchQuery ? `No KC cuts matching "${searchQuery}"` : "No cuts in this category yet",
+                    emptyMessage: "Try another category or view all fresh KC Meat & Seafood items."
+                });
+            }
+
+            function applyCategory(cat) {
+                activeCat = cat || "all";
+                const url = new URL(window.location.href);
+                if (activeCat === "all") url.searchParams.delete("category");
+                else url.searchParams.set("category", activeCat);
+                window.history.replaceState({}, "", url.toString());
+                renderSidebar();
+                syncMobileTabs();
+                renderGrid();
+            }
+
+            window.onKcSelectCategory = applyCategory;
+            window.onKcSearch = (q) => { searchQuery = q; renderGrid(); };
+            document.getElementById("kcSortSelect").addEventListener("change", renderGrid);
+
+            try {
+                [allCategories, allProducts] = await Promise.all([KCCore.fetchCategories(), KCCore.fetchProducts()]);
+                renderSidebar();
+                syncMobileTabs();
+                renderGrid();
+            } catch (_) {
+                document.getElementById("kcResultCount").textContent = "Unable to load products";
+                document.getElementById("kcShopGrid").innerHTML = KCUI.KCEmptyState({
+                    icon: "⚠️",
+                    title: "Unable to load KC Meat & Seafood catalog",
+                    message: "Please check your connection and try again.",
+                    onRetry: "location.reload()"
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
+

@@ -55,7 +55,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css?v=20261204m">
     <style>
         .sub-plan-card {
@@ -317,7 +317,7 @@
             <div style="display:flex; align-items:center; gap:12px;">
                 <img id="modalPlanImg" src="../assets/images/products/fresh_cow_milk.jpg" alt="Plan" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
                 <div>
-                    <h3 id="modalPlanTitle" style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:20px; color:var(--forest-green); margin:0;">Subscribe Plan</h3>
+                    <h3 id="modalPlanTitle" style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:20px; color:var(--forest-green); margin:0;">Subscribe Plan</h3>
                     <div id="modalPlanSubtitle" style="font-size:12.5px; color:var(--text-muted);">Daily Morning Doorstep Delivery</div>
                 </div>
             </div>
@@ -333,7 +333,7 @@
                 </div>
                 <div style="text-align:right;">
                     <div style="font-size:11.5px; color:var(--text-mid);">Total Subscription Price</div>
-                    <div id="modalPlanPrice" style="font-size:24px; font-weight:800; color:var(--forest-green); font-family:'Manrope', 'Noto Sans Tamil', sans-serif;">₹1,320</div>
+                    <div id="modalPlanPrice" style="font-size:24px; font-weight:800; color:var(--forest-green); font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;">₹1,320</div>
                 </div>
             </div>
 
@@ -490,7 +490,7 @@
 <div class="modal-overlay" id="confirmSubModal">
     <div class="modal-box" style="max-width:560px; text-align:center; padding:32px;">
         <div style="font-size:56px; margin-bottom:12px;">🎉</div>
-        <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; color:var(--forest-green); font-size:24px; margin-bottom:8px;">Subscription Confirmed!</h2>
+        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:var(--forest-green); font-size:24px; margin-bottom:8px;">Subscription Confirmed!</h2>
         <p style="font-size:13.5px; color:var(--text-mid); margin-bottom:18px;">
             Thank you! Your farm doorstep subscription has been activated. Our dawn dispatch team will deliver fresh before 7:00 AM.
         </p>
@@ -512,7 +512,7 @@
 <div class="modal-overlay" id="invoiceModal" onclick="if(event.target === this) closeInvoiceModal()">
     <div class="modal-box" style="max-width:700px; padding:0; overflow:hidden;">
         <div style="background:var(--forest-green); color:white; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;" class="no-print">
-            <h3 style="margin:0; font-size:16px; font-family:'Manrope', 'Noto Sans Tamil', sans-serif; color:#e5c97a;">Tax Invoice Preview</h3>
+            <h3 style="margin:0; font-size:16px; font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#e5c97a;">Tax Invoice Preview</h3>
             <div style="display:flex; gap:10px;">
                 <button class="btn btn-primary btn-sm" onclick="window.print()" style="background:#c8a84b; color:#1a4a2e; border:none; font-weight:700;">
                     🖨️ Print / Save as PDF
@@ -520,7 +520,7 @@
                 <button onclick="closeInvoiceModal()" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">✕</button>
             </div>
         </div>
-        <div class="modal-body invoice-box" id="invoicePrintArea" style="padding:28px; background:white; font-family:'Manrope', 'Noto Sans Tamil', sans-serif; color:#333; line-height:1.4;">
+        <div class="modal-body invoice-box" id="invoicePrintArea" style="padding:28px; background:white; font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#333; line-height:1.4;">
             <!-- Dynamic Invoice Content -->
         </div>
     </div>
@@ -629,7 +629,7 @@ function renderPlansGrid(plans) {
         grid.innerHTML = `
             <div style="grid-column:1/-1; text-align:center; padding:50px 20px; background:white; border-radius:16px; border:1px dashed var(--border); margin:20px 0;">
                 <div style="font-size:42px; margin-bottom:12px;">🥛</div>
-                <h3 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:22px; color:var(--forest-green); margin-bottom:8px;">No Subscription Plans Available Right Now</h3>
+                <h3 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:22px; color:var(--forest-green); margin-bottom:8px;">No Subscription Plans Available Right Now</h3>
                 <p style="font-size:13.5px; color:var(--text-muted); max-width:480px; margin:0 auto 18px;">
                     Our farm subscription plans are being refreshed. Please try again or check back shortly.
                 </p>
@@ -658,7 +658,7 @@ function renderPlansGrid(plans) {
                 <div style="font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
                     ${p.frequency || 'Daily Morning Plan'}
                 </div>
-                <h3 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:20px; color:var(--forest-green); margin-bottom:6px;">
+                <h3 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:20px; color:var(--forest-green); margin-bottom:6px;">
                     ${p.product_name}
                 </h3>
                 <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
@@ -1186,7 +1186,7 @@ function generateAndPrintInvoice() {
             <div style="display:flex; align-items:center; gap:12px;">
                 <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA" style="width:60px; height:60px; border-radius:50%; object-fit:contain; border:2px solid #c8a84b; background:#fff; padding:2px;">
                 <div>
-                    <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
+                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
                     <div style="font-size:10px; color:#9a7a30; font-weight:700; letter-spacing:2px;">ROOTED IN NATURE</div>
                     <div style="font-size:11px; color:#666; margin-top:3px;">Pure Agro &amp; Dairy Farm Subscriptions</div>
                 </div>

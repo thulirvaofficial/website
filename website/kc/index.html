@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>KC Meat &amp; Seafood | Fresh Cuts &amp; Pre-Order</title>
+    <meta name="description" content="Order fresh chicken, country chicken, tender mutton, fish, prawns, and coastal seafood cut to order from KC Meat & Seafood.">
+    <meta name="theme-color" content="#123F46">
+    <link rel="icon" type="image/png" href="/thulirva-meat-favicon-192.png">
+    <link rel="apple-touch-icon" href="/assets/images/meat_seafood_logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/kc-theme.css?v=20261223">
+</head>
+<body class="kc-root">
+    <div id="kcHeaderMount"></div>
+
+    <main>
+        <section class="kc-hero">
+            <div class="kc-container kc-hero-grid">
+                <div>
+                    <span class="kc-hero-badge">Pre-Order Fresh &bull; Chilled Delivery</span>
+                    <h1 class="kc-h1">Fresh Cuts &amp; Coastal Catch, Prepared to Order</h1>
+                    <p>Hygienically cleaned chicken, tender goat mutton, wild-caught fish, prawns, and crab—custom cut right before your scheduled delivery slot.</p>
+                    <div class="kc-hero-actions">
+                        <a href="/kc/shop.html" class="kc-btn kc-btn-gold">Explore All Cuts →</a>
+                        <a href="/kc/shop.html?category=Seafood" class="kc-btn kc-btn-ghost">Fresh Seafood</a>
+                        <a href="/kc/checkout.html" class="kc-btn kc-btn-ghost">Schedule Pre-Order</a>
+                    </div>
+                </div>
+                <div class="kc-hero-card">
+                    <img src="/assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood" class="kc-hero-logo-lg">
+                    <div class="kc-hero-metrics">
+                        <div class="kc-hero-metric"><strong>Cut Fresh</strong><span>After Booking</span></div>
+                        <div class="kc-hero-metric"><strong>Cleaned</strong><span>Hygienic Prep</span></div>
+                        <div class="kc-hero-metric"><strong>Chilled</strong><span>Slot Delivery</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="kc-section">
+            <div class="kc-container">
+                <div class="kc-section-head">
+                    <div>
+                        <h2 class="kc-h2">Shop by Category</h2>
+                        <p class="kc-section-sub">Choose fresh poultry, tender mutton, or coastal seafood</p>
+                    </div>
+                    <a href="/kc/shop.html" class="kc-btn kc-btn-outline">View All →</a>
+                </div>
+                <div id="kcHomeCategories"></div>
+            </div>
+        </section>
+
+        <section class="kc-section" style="padding-top:8px;">
+            <div class="kc-container">
+                <div class="kc-section-head">
+                    <div>
+                        <h2 class="kc-h2">Popular Pre-Order Cuts</h2>
+                        <p class="kc-section-sub">Select cuts, cleaning preferences, and your delivery slot</p>
+                    </div>
+                    <a href="/kc/shop.html" class="kc-btn kc-btn-primary">Browse Catalog</a>
+                </div>
+                <div class="kc-product-grid" id="kcFeaturedGrid"></div>
+            </div>
+        </section>
+
+        <section class="kc-section" style="padding-top:8px;">
+            <div class="kc-container">
+                <div class="kc-section-head">
+                    <div>
+                        <h2 class="kc-h2">How KC Pre-Orders Work</h2>
+                        <p class="kc-section-sub">No frozen stock—every order is prepared fresh for your slot</p>
+                    </div>
+                </div>
+                <div class="kc-how-grid">
+                    <div class="kc-how-card"><span class="kc-how-num">1</span><h3 class="kc-h3">Select Your Cut</h3><p style="font-size:13.5px;color:var(--kc-muted);margin:6px 0 0;">Pick chicken, mutton, fish, prawns, or crab with custom weight.</p></div>
+                    <div class="kc-how-card"><span class="kc-how-num">2</span><h3 class="kc-h3">Choose Prep</h3><p style="font-size:13.5px;color:var(--kc-muted);margin:6px 0 0;">Set curry cut, biryani cut, boneless, deveined, or turmeric washed.</p></div>
+                    <div class="kc-how-card"><span class="kc-how-num">3</span><h3 class="kc-h3">Reserve Slot</h3><p style="font-size:13.5px;color:var(--kc-muted);margin:6px 0 0;">Pick your delivery date and morning or evening slot at checkout.</p></div>
+                    <div class="kc-how-card"><span class="kc-how-num">4</span><h3 class="kc-h3">Fresh Delivery</h3><p style="font-size:13.5px;color:var(--kc-muted);margin:6px 0 0;">Prepared fresh, sealed hygienically, and delivered chilled to your door.</p></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="kcFooterMount"></div>
+
+    <script src="/js/kc/kc-core.js?v=20261223"></script>
+    <script src="/js/kc/kc-components.js?v=20261223"></script>
+    <script>
+        (async function () {
+            KCUI.KCHeader("home");
+            KCUI.KCFooter();
+            const grid = document.getElementById("kcFeaturedGrid");
+            try {
+                const [cats, prods] = await Promise.all([KCCore.fetchCategories(), KCCore.fetchProducts()]);
+                KCUI.KCProductCategories("kcHomeCategories", cats);
+                KCUI.KCProductListing("kcFeaturedGrid", prods.slice(0, 8));
+            } catch (_) {
+                if (grid) {
+                    grid.innerHTML = KCUI.KCEmptyState({
+                        icon: "⚠️",
+                        title: "Could not load KC catalog",
+                        message: "Please check your connection and retry.",
+                        onRetry: "location.reload()"
+                    });
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
+

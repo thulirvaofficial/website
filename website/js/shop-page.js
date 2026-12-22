@@ -40,9 +40,10 @@ async function initShop() {
         shopAllProducts = [];
         shopCategories = [];
         if (grid) {
+            const isKc = activeSvc === "meat_seafood";
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-                <div class="empty-icon">🌾</div>
-                <h3>Unable to load products right now</h3>
+                <div class="empty-icon">${isKc ? "🐟" : "🌾"}</div>
+                <h3>${isKc ? "Unable to load KC Meat & Seafood catalog" : "Unable to load products right now"}</h3>
                 <p>Please check your connection and try again.</p>
                 <button class="btn btn-primary mt-2" onclick="initShop()">🔄 Retry</button>
             </div>`;
@@ -251,10 +252,12 @@ function renderShopGrid(products) {
 
     grid.innerHTML = "";
     if (!products.length) {
+        const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+        const isKc = activeSvc === "meat_seafood";
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-            <div class="empty-icon">🌾</div>
-            <h3>No products in this category</h3>
-            <p>Check back soon or browse other categories.</p>
+            <div class="empty-icon">${isKc ? "🥩" : "🌾"}</div>
+            <h3>${isKc ? "No cuts available in this category" : "No products in this category"}</h3>
+            <p>${isKc ? "Explore our fresh Chicken, Mutton, Fish, Prawns & Seafood pre-orders." : "Check back soon or browse other categories."}</p>
         </div>`;
         return;
     }

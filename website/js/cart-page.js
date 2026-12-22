@@ -64,12 +64,14 @@ function renderCartPage() {
         : "Your cart is empty";
 
     if (!cart.length) {
+        const activeSvc = (typeof window.getActiveService === "function") ? window.getActiveService() : "daily_essentials";
+        const isKc = activeSvc === "meat_seafood";
         layout.innerHTML = `
             <div class="empty-state" style="grid-column:1/-1;padding:80px 20px">
-                <div class="empty-icon">🛒</div>
-                <h3>Your cart is empty</h3>
-                <p>Looks like you haven't added anything yet.</p>
-                <a href="shop.html" class="btn btn-primary" style="margin-top:24px">Start Shopping →</a>
+                <div class="empty-icon">${isKc ? "🐟" : "🛒"}</div>
+                <h3>${isKc ? "Your KC Meat & Seafood cart is empty" : "Your cart is empty"}</h3>
+                <p>${isKc ? "Browse fresh Chicken, Mutton, Fish, Prawns & Seafood cuts for scheduled pre-order." : "Looks like you haven't added anything yet."}</p>
+                <a href="shop.html?service=${encodeURIComponent(activeSvc)}" class="btn btn-primary" style="margin-top:24px">Start Shopping →</a>
             </div>`;
         return;
     }

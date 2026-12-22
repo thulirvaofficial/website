@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pre-Order Checkout | KC Meat &amp; Seafood</title>
+    <meta name="theme-color" content="#123F46">
+    <link rel="icon" type="image/png" href="/thulirva-meat-favicon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/kc-theme.css?v=20261223">
+</head>
+<body class="kc-root">
+    <div id="kcHeaderMount"></div>
+
+    <div class="kc-page-hero">
+        <div class="kc-container">
+            <div class="kc-breadcrumb"><a href="/kc/index.html">KC Home</a><span>&rsaquo;</span><a href="/kc/cart.html">KC Cart</a><span>&rsaquo;</span><span>Pre-Order Checkout</span></div>
+            <h1 class="kc-h1" style="margin-bottom:4px;">Pre-Order Checkout</h1>
+            <p>Reserve your delivery date, slot, and confirm payment for fresh KC cuts.</p>
+        </div>
+    </div>
+
+    <main class="kc-section">
+        <div class="kc-container" id="kcCheckoutMount"></div>
+    </main>
+
+    <div id="kcFooterMount"></div>
+
+    <script src="/js/kc/kc-core.js?v=20261223"></script>
+    <script src="/js/kc/kc-components.js?v=20261223"></script>
+    <script>
+        KCUI.KCHeader("checkout");
+        KCUI.KCFooter();
+        KCUI.KCCheckout("kcCheckoutMount");
+    </script>
+</body>
+</html>
+

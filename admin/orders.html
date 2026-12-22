@@ -144,6 +144,12 @@
                             <option value="delivery">Doorstep Delivery</option>
                             <option value="pickup">Store Pickup</option>
                         </select>
+
+                        <select id="serviceFilter" onchange="filterOrders()" class="form-select" style="width:165px;">
+                            <option value="">All Services</option>
+                            <option value="daily_essentials">Thulirva Daily</option>
+                            <option value="meat_seafood">KC Meat &amp; Seafood</option>
+                        </select>
                     </div>
 
                     <div style="font-size:12px; color:var(--thulirva-text-muted);">
@@ -571,6 +577,7 @@ function filterOrders() {
     const dropdownStatus = document.getElementById("statusFilter").value;
     const payment = document.getElementById("paymentFilter").value;
     const type = document.getElementById("typeFilter").value;
+    const svcFilter = (document.getElementById("serviceFilter") ? document.getElementById("serviceFilter").value : "").toLowerCase();
 
     filteredOrders = allOrders.filter(o => {
         const idMatch = String(o.id || o.order_number || "").toLowerCase().includes(q);
@@ -604,7 +611,11 @@ function filterOrders() {
         if (type === "pickup") matchesType = isPickup;
         else if (type === "delivery") matchesType = !isPickup;
 
-        return matchesQ && matchesStatus && matchesPayment && matchesType;
+        let matchesService = true;
+        const orderSvc = String(o.service_type || "daily_essentials").toLowerCase();
+        if (svcFilter) matchesService = orderSvc === svcFilter;
+
+        return matchesQ && matchesStatus && matchesPayment && matchesType && matchesService;
     });
 
     currentPage = 1;
@@ -693,11 +704,18 @@ function renderOrdersTable() {
 
         const safeCustomerPhone = o.customer_phone || o.customerPhone || "";
 
+        const orderSvc = String(o.service_type || "daily_essentials").toLowerCase();
+        const isKcOrder = orderSvc === "meat_seafood";
+        const svcBadgeHtml = isKcOrder
+            ? `<div style="margin-top:3px;"><span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#123F46;color:#FFFFFF;">KC Meat &amp; Seafood</span></div>`
+            : `<div style="margin-top:3px;"><span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#EAF1E6;color:#174B36;">Thulirva Daily</span></div>`;
+
         row.innerHTML = `
             <td>
                 <a href="javascript:void(0)" onclick="openOrderDetailsModal('${o.id}')" style="color:var(--thulirva-forest); font-weight:800; text-decoration:underline;">
                     #${o.id || o.order_number}
                 </a>
+                ${svcBadgeHtml}
             </td>
             <td><small style="color:var(--thulirva-text-muted);">${(o.created_at || "Recent").slice(0, 16).replace("T", " ")}</small></td>
             <td>

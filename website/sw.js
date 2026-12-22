@@ -1,4 +1,4 @@
-const CACHE_VERSION = "thulirva-pwa-v2026-12-22";
+const CACHE_VERSION = "thulirva-kc-v2026-12-23";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -9,6 +9,18 @@ const SHELL_ASSETS = [
   "/css/style.css",
   "/js/dual-service.js",
   "/js/main.js",
+  "/kc/index.html",
+  "/kc/shop.html",
+  "/kc/product.html",
+  "/kc/cart.html",
+  "/kc/checkout.html",
+  "/kc/account.html",
+  "/kc/about.html",
+  "/kc/contact.html",
+  "/css/kc-theme.css",
+  "/js/service-config.js",
+  "/js/kc/kc-core.js",
+  "/js/kc/kc-components.js",
   "/manifest.json",
   "/thulirva-favicon-192.png",
   "/thulirva-meat-favicon-192.png"

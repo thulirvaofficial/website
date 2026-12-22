@@ -33,11 +33,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css?v=20261204m">
     <style>
         .invoice-box {
-            font-family: 'Manrope', 'Noto Sans Tamil', sans-serif;
+            font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
             color: #333;
             line-height: 1.4;
         }
@@ -226,7 +226,7 @@
                 <!-- Tab 1: Orders -->
                 <div id="tabOrders" class="account-tab-content">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:24px; color:var(--forest-green);">My Farm Orders</h2>
+                        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">My Farm Orders</h2>
                         <a href="shop.html" class="btn btn-primary btn-sm">Shop Fresh Produce &rarr;</a>
                     </div>
                     <div id="userOrdersList">
@@ -238,7 +238,7 @@
                 <div id="tabSubscriptions" class="account-tab-content" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
                         <div>
-                            <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:24px; color:var(--forest-green);">Daily Morning Milk Subscription</h2>
+                            <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">Daily Morning Milk Subscription</h2>
                             <p style="font-size:13px; color:var(--text-muted); margin:0;">Delivered fresh to your doorstep before 7:00 AM every morning</p>
                         </div>
                         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -254,7 +254,7 @@
                 <!-- Tab: Wallet & Rewards -->
                 <div id="tabRewards" class="account-tab-content" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:24px; color:var(--forest-green);">Wallet, Loyalty &amp; Deposit Rewards</h2>
+                        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">Wallet, Loyalty &amp; Deposit Rewards</h2>
                         <button type="button" class="btn btn-outline btn-sm" onclick="loadAccountRewardsDashboard()">🔄 Refresh</button>
                     </div>
                     <div id="rewardsDashboardRoot"></div>
@@ -263,7 +263,7 @@
                 <!-- Tab 3: Addresses -->
                 <div id="tabAddresses" class="account-tab-content" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:24px; color:var(--forest-green);">Saved Delivery Addresses</h2>
+                        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">Saved Delivery Addresses</h2>
                         <button class="btn btn-primary btn-sm" onclick="openAddressModal()">＋ Add New Address</button>
                     </div>
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;" id="addressesGrid">
@@ -273,7 +273,7 @@
 
                 <!-- Tab 4: Profile -->
                 <div id="tabProfile" class="account-tab-content" style="display:none;">
-                    <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:24px; color:var(--forest-green); margin-bottom:20px;">Profile Information</h2>
+                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green); margin-bottom:20px;">Profile Information</h2>
                     <div class="contact-form-card" style="box-shadow:none; border:1px solid var(--border); border-radius:var(--radius-lg); background:white; padding:30px;">
                         
                         <!-- Profile Photo Upload -->
@@ -360,7 +360,7 @@
     <div class="modal-box" style="max-width:620px; max-height:92vh; overflow-y:auto; padding:24px;">
         <div class="modal-header" style="border-bottom:1.5px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
             <div>
-                <h3 style="margin:0; font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:20px; color:var(--forest-green);">
+                <h3 style="margin:0; font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:20px; color:var(--forest-green);">
                     🥛 Start Daily Milk Subscription
                 </h3>
                 <small style="color:var(--text-muted); font-size:12px;">Doorstep morning dispatch before 7:00 AM</small>
@@ -1494,7 +1494,7 @@ function downloadInvoice(orderId) {
             <div style="display:flex; align-items:center; gap:12px;">
                 <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA" style="width:60px; height:60px; border-radius:50%; object-fit:contain; border:2px solid #c8a84b; background:#fff; padding:2px;">
                 <div>
-                    <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
+                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
                     <div style="font-size:10px; color:#9a7a30; font-weight:700; letter-spacing:2px;">ROOTED IN NATURE</div>
                     <div style="font-size:11px; color:#666; margin-top:3px;">Pure Agro &amp; Dairy Products</div>
                 </div>
@@ -1591,7 +1591,7 @@ function downloadSubscriptionInvoice(subId) {
             <div style="display:flex; align-items:center; gap:12px;">
                 <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA" style="width:60px; height:60px; border-radius:50%; object-fit:contain; border:2px solid #c8a84b; background:#fff; padding:2px;">
                 <div>
-                    <h2 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
+                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
                     <div style="font-size:10px; color:#9a7a30; font-weight:700; letter-spacing:2px;">ROOTED IN NATURE</div>
                     <div style="font-size:11px; color:#666; margin-top:3px;">Pure Agro &amp; Dairy Farm Subscriptions</div>
                 </div>
