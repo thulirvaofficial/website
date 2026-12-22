@@ -51,13 +51,29 @@
         updateSwitcherBadges();
     };
 
-    window.setActiveService = function (svc) {
+    window.setActiveService = function (svc, opts) {
         if (!VALID_SERVICES.includes(svc)) return;
         localStorage.setItem(SERVICE_STORAGE_KEY, svc);
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("service", svc);
+            window.history.replaceState({}, "", url.toString());
+        } catch (_) {}
+
         applyServiceBranding(svc);
         updateSwitcherUI(svc);
         if (typeof window.updateCartCount === "function") window.updateCartCount();
         window.dispatchEvent(new CustomEvent("thulirva:serviceChanged", { detail: { service: svc } }));
+
+        if (opts && opts.navigate) {
+            const p = window.location.pathname.replace(/\\/g, "/").toLowerCase();
+            const stayPages = ["shop.html", "cart.html", "checkout.html", "account.html"];
+            const shouldStay = stayPages.some(name => p.endsWith("/" + name) || p.endsWith(name));
+            if (!shouldStay) {
+                const rootPrefix = getRootPrefix();
+                window.location.href = `${rootPrefix}pages/shop.html?service=${encodeURIComponent(svc)}`;
+            }
+        }
     };
 
     function getRootPrefix() {
@@ -151,16 +167,22 @@
     function updateSwitcherUI(svc) {
         const rootPrefix = getRootPrefix();
         const isMeat = svc === "meat_seafood";
+        const logoSrc = isMeat
+            ? `${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222`
+            : `${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221`;
+
         const triggerImg = document.getElementById("svcTriggerLogo");
         const triggerLabel = document.getElementById("svcTriggerLabel");
-        if (triggerImg) {
-            triggerImg.src = isMeat
-                ? `${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222`
-                : `${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221`;
-        }
-        if (triggerLabel) {
-            triggerLabel.textContent = isMeat ? "KC Meat" : "Daily";
-        }
+        if (triggerImg) triggerImg.src = logoSrc;
+        if (triggerLabel) triggerLabel.textContent = isMeat ? "KC Meat" : "Daily";
+
+        const mobLogo = document.getElementById("mobSvcLogo");
+        const mobTitle = document.getElementById("mobSvcTitle");
+        const mobSub = document.getElementById("mobSvcSub");
+        if (mobLogo) mobLogo.src = logoSrc;
+        if (mobTitle) mobTitle.textContent = isMeat ? "KC Meat & Seafood" : "Daily Essentials";
+        if (mobSub) mobSub.textContent = isMeat ? "Fresh Cuts & Pre-Order" : "Milk, Eggs & Groceries";
+
         document.querySelectorAll(".thulirva-svc-option").forEach(btn => {
             const active = btn.dataset.service === svc;
             btn.classList.toggle("active", active);
@@ -230,7 +252,7 @@
 
             menu.querySelectorAll(".thulirva-svc-option").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    window.setActiveService(btn.dataset.service);
+                    window.setActiveService(btn.dataset.service, { navigate: true });
                     closeMenu();
                 });
             });
@@ -243,9 +265,74 @@
             });
         }
 
-        injectKcNavigation(header);
+        injectMobileServiceStrip(header, rootPrefix, isMeat);
+        injectKcNavigation(document.getElementById("thulirvaMobileServiceStrip") || header);
         updateSwitcherBadges();
         applyServiceBranding(svc);
+    }
+
+    function injectMobileServiceStrip(header, rootPrefix, isMeat) {
+        if (document.getElementById("thulirvaMobileServiceStrip")) return;
+        const strip = document.createElement("div");
+        strip.id = "thulirvaMobileServiceStrip";
+        strip.className = "thulirva-mobile-svc-strip";
+        strip.innerHTML = `
+            <button type="button" id="mobSvcTrigger" class="mob-svc-trigger" aria-haspopup="menu" aria-expanded="false">
+                <img id="mobSvcLogo" src="${isMeat ? `${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222` : `${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221`}" alt="Service Logo" class="mob-svc-logo">
+                <div class="mob-svc-info">
+                    <span id="mobSvcTitle" class="mob-svc-title">${isMeat ? "KC Meat & Seafood" : "Daily Essentials"}</span>
+                    <span class="mob-svc-sep">&ndash;</span>
+                    <span id="mobSvcSub" class="mob-svc-sub">${isMeat ? "Fresh Cuts & Pre-Order" : "Milk, Eggs & Groceries"}</span>
+                </div>
+                <span class="mob-svc-caret">▾</span>
+            </button>
+            <div id="mobSvcMenu" class="thulirva-svc-menu mob-svc-menu" role="menu">
+                <button type="button" role="menuitemradio" class="thulirva-svc-option ${!isMeat ? "active" : ""}" data-service="daily_essentials" aria-checked="${!isMeat}">
+                    <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="Daily Essentials" class="svc-opt-logo">
+                    <div class="svc-opt-text">
+                        <span class="svc-opt-title">Daily Essentials</span>
+                        <span class="svc-opt-sub">Milk, Eggs &amp; Groceries</span>
+                    </div>
+                    <span class="svc-opt-check">✓</span>
+                </button>
+                <button type="button" role="menuitemradio" class="thulirva-svc-option ${isMeat ? "active" : ""}" data-service="meat_seafood" aria-checked="${isMeat}">
+                    <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood" class="svc-opt-logo">
+                    <div class="svc-opt-text">
+                        <span class="svc-opt-title">KC Meat &amp; Seafood</span>
+                        <span class="svc-opt-sub">Fresh Cuts &amp; Pre-Order</span>
+                    </div>
+                    <span class="svc-opt-check">✓</span>
+                </button>
+            </div>
+        `;
+        header.insertAdjacentElement("afterend", strip);
+
+        const mobBtn = document.getElementById("mobSvcTrigger");
+        const mobMenu = document.getElementById("mobSvcMenu");
+        const closeMob = () => {
+            strip.classList.remove("open");
+            if (mobBtn) mobBtn.setAttribute("aria-expanded", "false");
+        };
+        if (mobBtn && mobMenu) {
+            mobBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const open = !strip.classList.contains("open");
+                strip.classList.toggle("open", open);
+                mobBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            mobMenu.querySelectorAll(".thulirva-svc-option").forEach(opt => {
+                opt.addEventListener("click", () => {
+                    window.setActiveService(opt.dataset.service, { navigate: true });
+                    closeMob();
+                });
+            });
+            document.addEventListener("click", (e) => {
+                if (!strip.contains(e.target)) closeMob();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeMob();
+            });
+        }
     }
 
     const KC_TABS = [
@@ -575,10 +662,94 @@
                 justify-content: center;
                 flex-shrink: 0;
             }
-            @media (max-width: 540px) {
-                .svc-trigger-label { display: none; }
-                .thulirva-svc-trigger { padding: 3px 7px 3px 3px; gap: 4px; }
-                .thulirva-svc-menu { left: -40px; width: 256px; }
+            @media (max-width: 900px) {
+                .thulirva-svc-dropdown-wrap { display: none !important; }
+                .thulirva-mobile-svc-strip {
+                    display: block;
+                    position: relative;
+                    z-index: 99;
+                    background: #F8F7EE;
+                    border-bottom: 1px solid #DCE3D6;
+                    padding: 6px 12px;
+                }
+                body[data-service="meat_seafood"] .thulirva-mobile-svc-strip {
+                    background: #123F46;
+                    border-bottom: 1px solid rgba(214, 168, 95, 0.32);
+                }
+            }
+            @media (min-width: 901px) {
+                .thulirva-mobile-svc-strip { display: none !important; }
+            }
+            .mob-svc-trigger {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 10px;
+                border-radius: 10px;
+                background: #FFFFFF;
+                border: 1px solid #D3DDD0;
+                color: #174B36;
+                cursor: pointer;
+                text-align: left;
+                min-height: 36px;
+                transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            }
+            body[data-service="meat_seafood"] .mob-svc-trigger {
+                background: rgba(255, 255, 255, 0.12);
+                border-color: rgba(214, 168, 95, 0.45);
+                color: #FFFFFF;
+            }
+            .mob-svc-logo {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 1px solid #D6A85F;
+                flex-shrink: 0;
+                background: #FFFFFF;
+            }
+            .mob-svc-info {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+            .mob-svc-title {
+                font-size: 12.5px;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
+            .mob-svc-sep {
+                font-size: 12px;
+                opacity: 0.65;
+                flex-shrink: 0;
+            }
+            .mob-svc-sub {
+                font-size: 11.5px;
+                font-weight: 500;
+                opacity: 0.82;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .mob-svc-caret {
+                font-size: 11px;
+                flex-shrink: 0;
+                opacity: 0.85;
+            }
+            .mob-svc-menu {
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                top: calc(100% + 4px) !important;
+            }
+            .thulirva-mobile-svc-strip.open .mob-svc-menu {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
             }
             /* iOS Safe Area & PWA Install Prompt */
             body { padding-bottom: env(safe-area-inset-bottom, 0px); }
