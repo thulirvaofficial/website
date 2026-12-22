@@ -63,6 +63,7 @@ const NAV_GROUPS = [
             { key: "kyc", label: "Partner KYC", url: "partner-kyc.html", icon: "shield-check", badgeId: "badge-kyc" },
             { key: "earnings", label: "Partner Earnings", url: "partner-earnings.html", icon: "wallet" },
             { key: "withdrawals", label: "Partner Withdrawals", url: "partner-withdrawals.html", icon: "arrow-up-right", badgeId: "badge-withdrawals" },
+            { key: "delivery-areas", label: "Delivery Area Management", url: "delivery-areas.html", icon: "map-pin" },
             { key: "locations", label: "Delivery Locations", url: "locations.html", icon: "map-pin" }
         ]
     },

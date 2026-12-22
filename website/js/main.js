@@ -542,7 +542,9 @@ async function loadProducts() {
         });
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
-        allProducts = (data && Array.isArray(data.products)) ? data.products : [];
+        allProducts = (data && Array.isArray(data.products))
+            ? data.products.filter(p => String(p.service_type || "daily_essentials").toLowerCase() === activeSvc)
+            : [];
         if (allProducts.length > 0) {
             renderProductGrid(allProducts, grid);
         } else {

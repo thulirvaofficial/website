@@ -155,21 +155,29 @@
         const res = await fetch(`/api/products?service_type=${KC_SERVICE}&_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Catalog API ${res.status}`);
         const data = await res.json();
-        return Array.isArray(data.products) ? data.products : [];
+        return Array.isArray(data.products)
+            ? data.products.filter(p => String(p.service_type || "").toLowerCase() === KC_SERVICE)
+            : [];
     }
 
     async function fetchCategories() {
         const res = await fetch(`/api/categories?service_type=${KC_SERVICE}&_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Categories API ${res.status}`);
         const data = await res.json();
-        return Array.isArray(data.categories) ? data.categories.filter(c => c.is_active !== false) : [];
+        return Array.isArray(data.categories)
+            ? data.categories.filter(c => c.is_active !== false && String(c.service_type || "").toLowerCase() === KC_SERVICE)
+            : [];
     }
 
     async function fetchProductById(id) {
-        const res = await fetch(`/api/products/${encodeURIComponent(id)}?_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`/api/products/${encodeURIComponent(id)}?service_type=${KC_SERVICE}&_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`Product API ${res.status}`);
         const data = await res.json();
-        return data.product || null;
+        const product = data.product || null;
+        if (product && String(product.service_type || "").toLowerCase() !== KC_SERVICE) {
+            return null;
+        }
+        return product;
     }
 
     function matchesCategory(product, catKey) {

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Delivery Area Management — Thulirva &amp; Kari &amp; Catch Admin</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .dam-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.9fr);
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 1100px) {
+            .dam-layout { grid-template-columns: 1fr; }
+        }
+        .dam-map-card {
+            background: #fff;
+            border: 1px solid var(--thulirva-border, #e2e8f0);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .dam-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 14px;
+            background: #FAF8F2;
+            border-bottom: 1px solid #E5E7EB;
+            align-items: center;
+        }
+        .dam-search-input {
+            flex: 1;
+            min-width: 210px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #CBD5E1;
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .dam-tool-btn {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #CBD5E1;
+            background: #fff;
+            color: #1E293B;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .dam-tool-btn:hover { background: #F1F5F9; }
+        .dam-tool-btn.active {
+            background: #174B36;
+            color: #fff;
+            border-color: #174B36;
+        }
+        #zoneMap {
+            width: 100%;
+            height: 520px;
+            background: #E8F0E8;
+            position: relative;
+        }
+        @media (max-width: 640px) {
+            #zoneMap { height: 380px; }
+        }
+        .dam-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            background: #F8FAFC;
+            border-top: 1px solid #E5E7EB;
+        }
+        .dam-dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .dam-form-card {
+            background: #fff;
+            border: 1px solid var(--thulirva-border, #e2e8f0);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .svc-box {
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1.5px solid #E2E8F0;
+        }
+        .svc-box.th { background: #F3F8F3; border-color: #BBDCBF; }
+        .svc-box.kc { background: #FFFBF0; border-color: #E8C66F; }
+        .svc-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+        .dam-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .dam-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (max-width: 520px) {
+            .dam-grid-2, .dam-grid-3 { grid-template-columns: 1fr; }
+        }
+        .chip-th { background: #EAF3EC; color: #174B36; border: 1px solid #B7D4BC; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .chip-kc { background: #171717; color: #E8C66F; border: 1px solid #D4A63D; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .chip-off { background: #F1F5F9; color: #64748B; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .chip-susp { background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .dam-map-fallback {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 28px;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+
+        <div class="page-container">
+            <div class="page-header flex-between" style="flex-wrap:wrap;gap:12px;">
+                <div>
+                    <h1 class="page-title">Delivery Area Management</h1>
+                    <p class="page-subtitle">Draw custom Google Maps polygons &amp; circles and configure independent serviceability for Thulirva &amp; Kari &amp; Catch.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary" onclick="resetZoneForm()">+ New Zone</button>
+                    <button type="button" class="btn btn-primary" onclick="loadZones()">Refresh Map</button>
+                </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom:18px;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Zones</div>
+                    <div class="stat-value" id="statTotal">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Thulirva Active</div>
+                    <div class="stat-value text-success" id="statTh">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Kari &amp; Catch Active</div>
+                    <div class="stat-value text-gold" id="statKc">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Suspended / Inactive</div>
+                    <div class="stat-value" id="statOff">—</div>
+                </div>
+            </div>
+
+            <div class="dam-layout">
+                <!-- Interactive Google Map -->
+                <div class="dam-map-card">
+                    <div class="dam-toolbar">
+                        <input type="text" id="mapSearchInput" class="dam-search-input" placeholder="Search area, street, locality, PIN code or landmark...">
+                        <button type="button" class="dam-tool-btn active" id="toolSelect" onclick="setDrawMode(null)">Pan / Select</button>
+                        <button type="button" class="dam-tool-btn" id="toolPolygon" onclick="setDrawMode('polygon')">Draw Polygon</button>
+                        <button type="button" class="dam-tool-btn" id="toolCircle" onclick="setDrawMode('circle')">Draw Circle</button>
+                        <button type="button" class="dam-tool-btn" onclick="clearDraftShape()">Clear Shape</button>
+                    </div>
+                    <div id="zoneMap">
+                        <div class="dam-map-fallback" id="mapLoadingState">
+                            <strong>Loading Google Maps Delivery Area Editor...</strong>
+                            <p style="font-size:13px;color:#64748B;margin-top:6px;">If the map is blocked or key is restricted, you can still create/edit zones using coordinates in the form on the right.</p>
+                        </div>
+                    </div>
+                    <div class="dam-legend">
+                        <span><span class="dam-dot" style="background:#15803D;"></span>Both Active</span>
+                        <span><span class="dam-dot" style="background:#174B36;"></span>Thulirva Only</span>
+                        <span><span class="dam-dot" style="background:#D4A63D;"></span>Kari &amp; Catch Only</span>
+                        <span><span class="dam-dot" style="background:#D97706;"></span>Temporarily Suspended</span>
+                        <span><span class="dam-dot" style="background:#94A3B8;"></span>Inactive / Disabled</span>
+                    </div>
+                </div>
+
+                <!-- Zone Editor Form -->
+                <div class="dam-form-card">
+                    <h3 id="formHeading" style="margin:0 0 12px;font-size:16px;font-weight:800;color:#173F2D;">Add Delivery Zone</h3>
+                    <form id="zoneForm" onsubmit="saveZone(event)">
+                        <input type="hidden" id="zoneId">
+                        <input type="hidden" id="zoneBoundaryType" value="polygon">
+                        <input type="hidden" id="zoneCoordsJson">
+
+                        <div class="form-group mb-2">
+                            <label class="form-label required">Zone / Locality Name</label>
+                            <input type="text" id="zoneName" class="form-control" placeholder="e.g. Velachery East" required>
+                        </div>
+
+                        <div class="dam-grid-2 mb-2">
+                            <div class="form-group">
+                                <label class="form-label required">City</label>
+                                <input type="text" id="zoneCity" class="form-control" value="Chennai" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">PIN Code(s)</label>
+                                <input type="text" id="zonePincode" class="form-control" placeholder="600042, 600096" required>
+                            </div>
+                        </div>
+
+                        <div class="dam-grid-3 mb-2">
+                            <div class="form-group">
+                                <label class="form-label">Latitude</label>
+                                <input type="number" step="any" id="zoneLat" class="form-control" value="13.0403">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Longitude</label>
+                                <input type="number" step="any" id="zoneLng" class="form-control" value="80.1994">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Radius (m)</label>
+                                <input type="number" id="zoneRadius" class="form-control" value="3500">
+                            </div>
+                        </div>
+
+                        <div class="dam-grid-2 mb-2">
+                            <div class="form-group">
+                                <label class="form-label">Operating Status</label>
+                                <select id="zoneStatus" class="form-control" onchange="toggleSuspensionNote()">
+                                    <option value="active">Active</option>
+                                    <option value="suspended">Temporarily Suspended</option>
+                                    <option value="inactive">Disabled / Inactive</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Assigned Hub</label>
+                                <input type="text" id="zoneHub" class="form-control" value="Padur Central Hub">
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-2" id="suspensionWrap" style="display:none;">
+                            <label class="form-label">Suspension Reason (shown to customers)</label>
+                            <input type="text" id="zoneSuspensionReason" class="form-control" placeholder="e.g. Heavy rain / temporary dispatch hold">
+                        </div>
+
+                        <!-- Independent Thulirva Serviceability -->
+                        <div class="svc-box th">
+                            <div class="svc-head">
+                                <span style="color:#174B36;">Thulirva — Dairy, Veg &amp; Grocery</span>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;">
+                                    <input type="checkbox" id="zoneThEnabled" checked> Enabled
+                                </label>
+                            </div>
+                            <div class="dam-grid-3">
+                                <div>
+                                    <label style="font-size:11px;font-weight:600;">Charge (₹)</label>
+                                    <input type="number" id="zoneThCharge" class="form-control" value="0">
+                                </div>
+                                <div>
+                                    <label style="font-size:11px;font-weight:600;">Min Order (₹)</label>
+                                    <input type="number" id="zoneThMin" class="form-control" value="149">
+                                </div>
+                                <div>
+                                    <label style="font-size:11px;font-weight:600;">ETA</label>
+                                    <input type="text" id="zoneThEta" class="form-control" value="25-35 mins">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Independent Kari & Catch Serviceability -->
+                        <div class="svc-box kc">
+                            <div class="svc-head">
+                                <span style="color:#171717;">Kari &amp; Catch — Meat, Seafood &amp; Eggs</span>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;">
+                                    <input type="checkbox" id="zoneKcEnabled"> Enabled
+                                </label>
+                            </div>
+                            <div class="dam-grid-3 mb-2">
+                                <div>
+                                    <label style="font-size:11px;font-weight:600;">Charge (₹)</label>
+                                    <input type="number" id="zoneKcCharge" class="form-control" value="40">
+                                </div>
+                                <div>
+                                    <label style="font-size:11px;font-weight:600;">Min Order (₹)</label>
+                                    <input type="number" id="zoneKcMin" class="form-control" value="299">
+                                </div>
+                                <div>
+                                    <label style="font-size:11px;font-weight:600;">ETA</label>
+                                    <input type="text" id="zoneKcEta" class="form-control" value="Pre-order slot">
+                                </div>
+                            </div>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;">
+                                <input type="checkbox" id="zoneKcPreorder" checked> Allow KC Advance Pre-Orders in this zone
+                            </label>
+                        </div>
+
+                        <div class="form-group mb-2">
+                            <label class="form-label">Delivery Slots (comma-separated)</label>
+                            <input type="text" id="zoneSlots" class="form-control" value="6:00 AM - 8:00 AM, 8:00 AM - 10:00 AM, 5:00 PM - 7:00 PM">
+                        </div>
+
+                        <div class="dam-grid-2 mb-3">
+                            <div class="form-group">
+                                <label class="form-label">Allowed Categories (blank = all)</label>
+                                <input type="text" id="zoneCategories" class="form-control" placeholder="Milk, Ghee, Vegetables">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Blocked Product IDs</label>
+                                <input type="text" id="zoneBlockedProds" class="form-control" placeholder="e.g. 12, 9006">
+                            </div>
+                        </div>
+
+                        <div style="font-size:11.5px;color:#64748B;margin-bottom:10px;" id="shapeSummary">Shape: default polygon around center lat/lng</div>
+
+                        <div style="display:flex;gap:8px;">
+                            <button type="submit" class="btn btn-primary" style="flex:1;" id="btnSaveZone">Save Delivery Zone</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetZoneForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Zones Table -->
+            <div class="card" style="margin-top:20px;">
+                <div class="card-body" style="padding:14px 16px;border-bottom:1px solid #E5E7EB;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                    <h3 style="margin:0;font-size:15px;font-weight:800;">Configured Delivery Zones</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" id="zoneTableSearch" class="form-control" placeholder="Filter by zone or PIN..." oninput="renderZonesTable()" style="width:200px;">
+                        <select id="zoneServiceFilter" class="form-control" onchange="renderZonesTable()" style="width:170px;">
+                            <option value="">All Services</option>
+                            <option value="thulirva">Thulirva Enabled</option>
+                            <option value="kc">Kari &amp; Catch Enabled</option>
+                            <option value="suspended">Suspended Only</option>
+                            <option value="inactive">Inactive Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Zone</th>
+                                <th>PIN Codes</th>
+                                <th>Type</th>
+                                <th>Services Enabled</th>
+                                <th>Charges / Min</th>
+                                <th>Status</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="zonesTableBody">
+                            <tr><td colspan="7" class="text-center py-4">Loading delivery zones...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Zone Customers & Orders Modal -->
+<div class="modal" id="insightsModal">
+    <div class="modal-dialog" style="max-width:680px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="insightsTitle">Zone Customers &amp; Orders</h3>
+                <button class="modal-close" onclick="document.getElementById('insightsModal').classList.remove('active')">&times;</button>
+            </div>
+            <div class="modal-body" id="insightsBody" style="max-height:70vh;overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js?v=20261222dam"></script>
+<script>
+const token = localStorage.getItem("thulirva_admin_token");
+let allZones = [];
+let gMap = null;
+let drawingManager = null;
+let overlaysByZone = new Map();
+let draftOverlay = null;
+let googleMapsReady = false;
+
+function authHeaders() {
+    return { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+}
+
+function zoneColor(z) {
+    if (z.service_status === "suspended") return "#D97706";
+    if (z.service_status !== "active") return "#94A3B8";
+    if (z.thulirva_enabled && z.kc_enabled) return "#15803D";
+    if (z.thulirva_enabled) return "#174B36";
+    if (z.kc_enabled) return "#D4A63D";
+    return "#94A3B8";
+}
+
+function toggleSuspensionNote() {
+    document.getElementById("suspensionWrap").style.display =
+        document.getElementById("zoneStatus").value === "suspended" ? "block" : "none";
+}
+
+function setDrawMode(mode) {
+    document.querySelectorAll("#toolSelect, #toolPolygon, #toolCircle").forEach(b => b.classList.remove("active"));
+    if (mode === "polygon") document.getElementById("toolPolygon").classList.add("active");
+    else if (mode === "circle") document.getElementById("toolCircle").classList.add("active");
+    else document.getElementById("toolSelect").classList.add("active");
+
+    if (!drawingManager) return;
+    if (mode === "polygon") drawingManager.setDrawingMode(google.maps.drawing.OverlayType.POLYGON);
+    else if (mode === "circle") drawingManager.setDrawingMode(google.maps.drawing.OverlayType.CIRCLE);
+    else drawingManager.setDrawingMode(null);
+}
+
+function clearDraftShape() {
+    if (draftOverlay) { draftOverlay.setMap(null); draftOverlay = null; }
+    document.getElementById("zoneCoordsJson").value = "";
+    document.getElementById("shapeSummary").textContent = "Shape cleared (will use default polygon around center lat/lng)";
+    setDrawMode(null);
+}
+
+function captureOverlayGeometry(overlay, type) {
+    if (type === "circle") {
+        const c = overlay.getCenter();
+        document.getElementById("zoneBoundaryType").value = "circle";
+        document.getElementById("zoneLat").value = c.lat().toFixed(6);
+        document.getElementById("zoneLng").value = c.lng().toFixed(6);
+        document.getElementById("zoneRadius").value = Math.round(overlay.getRadius());
+        document.getElementById("zoneCoordsJson").value = "";
+        document.getElementById("shapeSummary").textContent = `Circle: ${Math.round(overlay.getRadius())}m radius at (${c.lat().toFixed(4)}, ${c.lng().toFixed(4)})`;
+    } else {
+        const path = overlay.getPath();
+        const pts = [];
+        let sumLat = 0, sumLng = 0;
+        for (let i = 0; i < path.getLength(); i++) {
+            const p = path.getAt(i);
+            pts.push({ lat: Number(p.lat().toFixed(6)), lng: Number(p.lng().toFixed(6)) });
+            sumLat += p.lat();
+            sumLng += p.lng();
+        }
+        if (pts.length >= 3) {
+            document.getElementById("zoneBoundaryType").value = "polygon";
+            document.getElementById("zoneLat").value = (sumLat / pts.length).toFixed(6);
+            document.getElementById("zoneLng").value = (sumLng / pts.length).toFixed(6);
+            document.getElementById("zoneCoordsJson").value = JSON.stringify(pts);
+            document.getElementById("shapeSummary").textContent = `Polygon: ${pts.length} vertices captured (drag vertices to adjust)`;
+        }
+    }
+}
+
+async function initGoogleMaps() {
+    try {
+        const cfgRes = await fetch("/api/serviceability/maps-config");
+        const cfg = await cfgRes.json();
+        if (!cfg.keyConfigured || !cfg.apiKey) throw new Error("Google Maps key not configured");
+
+        await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.apiKey)}&libraries=drawing,places,geometry`;
+            s.async = true;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error("Google Maps SDK blocked or unavailable"));
+            document.head.appendChild(s);
+        });
+
+        gMap = new google.maps.Map(document.getElementById("zoneMap"), {
+            center: { lat: 13.0403, lng: 80.1723 },
+            zoom: 11,
+            mapTypeControl: true,
+            streetViewControl: false
+        });
+        googleMapsReady = true;
+
+        drawingManager = new google.maps.drawing.DrawingManager({
+            drawingMode: null,
+            drawingControl: false,
+            polygonOptions: {
+                fillColor: "#174B36",
+                fillOpacity: 0.25,
+                strokeWeight: 2.5,
+                strokeColor: "#174B36",
+                editable: true,
+                draggable: true
+            },
+            circleOptions: {
+                fillColor: "#D4A63D",
+                fillOpacity: 0.22,
+                strokeWeight: 2.5,
+                strokeColor: "#D4A63D",
+                editable: true,
+                draggable: true
+            }
+        });
+        drawingManager.setMap(gMap);
+
+        google.maps.event.addListener(drawingManager, "overlaycomplete", (evt) => {
+            if (draftOverlay) draftOverlay.setMap(null);
+            draftOverlay = evt.overlay;
+            const kind = evt.type === google.maps.drawing.OverlayType.CIRCLE ? "circle" : "polygon";
+            captureOverlayGeometry(draftOverlay, kind);
+            setDrawMode(null);
+
+            if (kind === "polygon") {
+                const path = draftOverlay.getPath();
+                google.maps.event.addListener(path, "set_at", () => captureOverlayGeometry(draftOverlay, "polygon"));
+                google.maps.event.addListener(path, "insert_at", () => captureOverlayGeometry(draftOverlay, "polygon"));
+            } else {
+                google.maps.event.addListener(draftOverlay, "radius_changed", () => captureOverlayGeometry(draftOverlay, "circle"));
+                google.maps.event.addListener(draftOverlay, "center_changed", () => captureOverlayGeometry(draftOverlay, "circle"));
+            }
+        });
+
+        // Google Places Autocomplete search
+        const searchInput = document.getElementById("mapSearchInput");
+        const ac = new google.maps.places.Autocomplete(searchInput, { componentRestrictions: { country: "in" } });
+        ac.bindTo("bounds", gMap);
+        ac.addListener("place_changed", () => {
+            const place = ac.getPlace();
+            if (!place.geometry || !place.geometry.location) return;
+            const loc = place.geometry.location;
+            gMap.panTo(loc);
+            gMap.setZoom(13);
+            if (!document.getElementById("zoneId").value) {
+                document.getElementById("zoneLat").value = loc.lat().toFixed(6);
+                document.getElementById("zoneLng").value = loc.lng().toFixed(6);
+                if (place.name) document.getElementById("zoneName").value = place.name;
+                (place.address_components || []).forEach(c => {
+                    if (c.types.includes("postal_code")) document.getElementById("zonePincode").value = c.long_name;
+                    if (c.types.includes("locality")) document.getElementById("zoneCity").value = c.long_name;
+                });
+            }
+        });
+
+        renderMapOverlays();
+    } catch (err) {
+        const el = document.getElementById("mapLoadingState");
+        if (el) {
+            el.innerHTML = `<strong>Interactive Map Unavailable</strong><p style="font-size:13px;color:#64748B;margin-top:6px;">${err.message}. Verify <code>GOOGLE_MAPS_API_KEY</code> and HTTP referrer restrictions. Coordinate-based editing remains fully active in the right panel.</p>`;
+        }
+    }
+}
+
+function renderMapOverlays() {
+    if (!googleMapsReady || !gMap) return;
+    overlaysByZone.forEach(ov => ov.setMap(null));
+    overlaysByZone.clear();
+
+    allZones.forEach(z => {
+        const color = zoneColor(z);
+        let ov = null;
+        if (z.boundary_type === "circle") {
+            ov = new google.maps.Circle({
+                center: { lat: Number(z.latitude), lng: Number(z.longitude) },
+                radius: Number(z.radius_meters || 3500),
+                fillColor: color,
+                fillOpacity: z.service_status === "active" ? 0.22 : 0.14,
+                strokeColor: color,
+                strokeWeight: 2,
+                map: gMap
+            });
+        } else if (Array.isArray(z.boundary_coordinates) && z.boundary_coordinates.length >= 3) {
+            ov = new google.maps.Polygon({
+                paths: z.boundary_coordinates.map(p => ({ lat: Number(p.lat ?? p[0]), lng: Number(p.lng ?? p[1]) })),
+                fillColor: color,
+                fillOpacity: z.service_status === "active" ? 0.22 : 0.14,
+                strokeColor: color,
+                strokeWeight: 2,
+                map: gMap
+            });
+        }
+        if (ov) {
+            ov.addListener("click", () => editZone(z.id));
+            overlaysByZone.set(z.id, ov);
+        }
+    });
+}
+
+async function loadZones() {
+    try {
+        const res = await fetch("/api/admin/serviceable-areas/areas", { headers: authHeaders() });
+        const data = await res.json();
+        allZones = Array.isArray(data.areas) ? data.areas : [];
+        document.getElementById("statTotal").textContent = allZones.length;
+        document.getElementById("statTh").textContent = allZones.filter(z => z.service_status === "active" && z.thulirva_enabled).length;
+        document.getElementById("statKc").textContent = allZones.filter(z => z.service_status === "active" && z.kc_enabled).length;
+        document.getElementById("statOff").textContent = allZones.filter(z => z.service_status !== "active").length;
+        renderZonesTable();
+        renderMapOverlays();
+    } catch (err) {
+        document.getElementById("zonesTableBody").innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Failed to load zones: ${err.message}</td></tr>`;
+    }
+}
+
+function renderZonesTable() {
+    const q = (document.getElementById("zoneTableSearch").value || "").trim().toLowerCase();
+    const f = document.getElementById("zoneServiceFilter").value;
+    const rows = allZones.filter(z => {
+        const mq = !q || z.area_name.toLowerCase().includes(q) || (z.pincode || "").includes(q) || (z.city || "").toLowerCase().includes(q);
+        const mf = !f ||
+            (f === "thulirva" && z.thulirva_enabled) ||
+            (f === "kc" && z.kc_enabled) ||
+            (f === "suspended" && z.service_status === "suspended") ||
+            (f === "inactive" && z.service_status === "inactive");
+        return mq && mf;
+    });
+
+    const tbody = document.getElementById("zonesTableBody");
+    if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No matching delivery zones.</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = rows.map(z => {
+        const statusChip = z.service_status === "active"
+            ? `<span class="badge badge-success">Active</span>`
+            : z.service_status === "suspended"
+                ? `<span class="chip-susp">Suspended</span>`
+                : `<span class="chip-off">Inactive</span>`;
+        const svcChips = [
+            z.thulirva_enabled ? `<span class="chip-th">Thulirva</span>` : "",
+            z.kc_enabled ? `<span class="chip-kc">Kari &amp; Catch</span>` : ""
+        ].filter(Boolean).join(" ") || `<span class="chip-off">None</span>`;
+        return `
+            <tr>
+                <td><strong>${z.area_name}</strong><div style="font-size:11px;color:#64748B;">${z.city || ""} • ${z.assigned_hub || ""}</div></td>
+                <td><code style="font-size:11.5px;">${z.pincode}</code></td>
+                <td style="text-transform:capitalize;">${z.boundary_type}</td>
+                <td>${svcChips}</td>
+                <td style="font-size:11.5px;">
+                    ${z.thulirva_enabled ? `TH: ₹${z.thulirva_delivery_charge} / min ₹${z.thulirva_min_order}<br>` : ""}
+                    ${z.kc_enabled ? `KC: ₹${z.kc_delivery_charge} / min ₹${z.kc_min_order}` : ""}
+                </td>
+                <td>${statusChip}</td>
+                <td class="text-right" style="white-space:nowrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="openInsights(${z.id})">Insights</button>
+                    <button class="btn btn-secondary btn-sm" onclick="editZone(${z.id})">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="disableZone(${z.id}, '${encodeURIComponent(z.area_name)}')">Disable</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function editZone(id) {
+    const z = allZones.find(a => a.id === id);
+    if (!z) return;
+    document.getElementById("formHeading").textContent = `Edit Zone: ${z.area_name}`;
+    document.getElementById("zoneId").value = z.id;
+    document.getElementById("zoneName").value = z.area_name;
+    document.getElementById("zoneCity").value = z.city || "Chennai";
+    document.getElementById("zonePincode").value = z.pincode || "";
+    document.getElementById("zoneLat").value = z.latitude;
+    document.getElementById("zoneLng").value = z.longitude;
+    document.getElementById("zoneRadius").value = z.radius_meters || 3500;
+    document.getElementById("zoneBoundaryType").value = z.boundary_type || "polygon";
+    document.getElementById("zoneCoordsJson").value = z.boundary_type === "polygon" && Array.isArray(z.boundary_coordinates) ? JSON.stringify(z.boundary_coordinates) : "";
+    document.getElementById("zoneStatus").value = z.service_status || "active";
+    document.getElementById("zoneHub").value = z.assigned_hub || "Padur Central Hub";
+    document.getElementById("zoneSuspensionReason").value = z.suspension_reason || "";
+    document.getElementById("zoneThEnabled").checked = Boolean(z.thulirva_enabled);
+    document.getElementById("zoneThCharge").value = z.thulirva_delivery_charge ?? 0;
+    document.getElementById("zoneThMin").value = z.thulirva_min_order ?? 149;
+    document.getElementById("zoneThEta").value = z.thulirva_eta || "25-35 mins";
+    document.getElementById("zoneKcEnabled").checked = Boolean(z.kc_enabled);
+    document.getElementById("zoneKcCharge").value = z.kc_delivery_charge ?? 40;
+    document.getElementById("zoneKcMin").value = z.kc_min_order ?? 299;
+    document.getElementById("zoneKcEta").value = z.kc_eta || "Pre-order slot";
+    document.getElementById("zoneKcPreorder").checked = z.kc_preorder_enabled !== false;
+    document.getElementById("zoneSlots").value = (z.delivery_slots || []).join(", ");
+    document.getElementById("zoneCategories").value = (z.available_categories || []).join(", ");
+    document.getElementById("zoneBlockedProds").value = (z.unavailable_product_ids || []).join(", ");
+    document.getElementById("shapeSummary").textContent = z.boundary_type === "circle"
+        ? `Circle: ${z.radius_meters}m around (${Number(z.latitude).toFixed(4)}, ${Number(z.longitude).toFixed(4)})`
+        : `Polygon: ${(z.boundary_coordinates || []).length} vertices loaded`;
+    toggleSuspensionNote();
+
+    if (googleMapsReady && gMap) {
+        gMap.panTo({ lat: Number(z.latitude), lng: Number(z.longitude) });
+        gMap.setZoom(13);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetZoneForm() {
+    document.getElementById("formHeading").textContent = "Add Delivery Zone";
+    document.getElementById("zoneForm").reset();
+    document.getElementById("zoneId").value = "";
+    document.getElementById("zoneCoordsJson").value = "";
+    document.getElementById("zoneBoundaryType").value = "polygon";
+    document.getElementById("zoneThEnabled").checked = true;
+    document.getElementById("zoneKcEnabled").checked = false;
+    document.getElementById("zoneKcPreorder").checked = true;
+    clearDraftShape();
+    toggleSuspensionNote();
+}
+
+async function saveZone(e) {
+    e.preventDefault();
+    const id = document.getElementById("zoneId").value;
+    const coordsRaw = document.getElementById("zoneCoordsJson").value.trim();
+    const status = document.getElementById("zoneStatus").value;
+    const payload = {
+        area_name: document.getElementById("zoneName").value.trim(),
+        city: document.getElementById("zoneCity").value.trim(),
+        pincode: document.getElementById("zonePincode").value.trim(),
+        latitude: Number(document.getElementById("zoneLat").value),
+        longitude: Number(document.getElementById("zoneLng").value),
+        radius_meters: Number(document.getElementById("zoneRadius").value) || 3500,
+        boundary_type: document.getElementById("zoneBoundaryType").value,
+        boundary_coordinates: coordsRaw ? JSON.parse(coordsRaw) : undefined,
+        service_status: status,
+        is_active: status === "active",
+        is_serviceable: status === "active",
+        suspension_reason: document.getElementById("zoneSuspensionReason").value.trim(),
+        assigned_hub: document.getElementById("zoneHub").value.trim(),
+        thulirva_enabled: document.getElementById("zoneThEnabled").checked,
+        thulirva_delivery_charge: Number(document.getElementById("zoneThCharge").value) || 0,
+        thulirva_min_order: Number(document.getElementById("zoneThMin").value) || 0,
+        thulirva_eta: document.getElementById("zoneThEta").value.trim(),
+        kc_enabled: document.getElementById("zoneKcEnabled").checked,
+        kc_delivery_charge: Number(document.getElementById("zoneKcCharge").value) || 0,
+        kc_min_order: Number(document.getElementById("zoneKcMin").value) || 0,
+        kc_eta: document.getElementById("zoneKcEta").value.trim(),
+        kc_preorder_enabled: document.getElementById("zoneKcPreorder").checked,
+        delivery_slots: document.getElementById("zoneSlots").value.split(",").map(s => s.trim()).filter(Boolean),
+        available_categories: document.getElementById("zoneCategories").value.split(",").map(s => s.trim()).filter(Boolean),
+        unavailable_product_ids: document.getElementById("zoneBlockedProds").value.split(",").map(s => Number(s.trim())).filter(n => !isNaN(n) && n > 0)
+    };
+
+    try {
+        const url = id ? `/api/admin/serviceable-areas/areas/${id}` : "/api/admin/serviceable-areas/areas";
+        const res = await fetch(url, {
+            method: id ? "PUT" : "POST",
+            headers: authHeaders(),
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert(id ? "Delivery zone updated!" : "Delivery zone created!");
+            resetZoneForm();
+            loadZones();
+        } else {
+            alert(data.message || "Could not save zone");
+        }
+    } catch (err) {
+        alert("Save error: " + err.message);
+    }
+}
+
+async function disableZone(id, encodedName) {
+    if (!confirm(`Disable delivery zone "${decodeURIComponent(encodedName)}"? Existing orders will be preserved.`)) return;
+    const res = await fetch(`/api/admin/serviceable-areas/areas/${id}`, { method: "DELETE", headers: authHeaders() });
+    const data = await res.json();
+    if (data.success) loadZones();
+    else alert(data.message || "Failed to disable zone");
+}
+
+async function openInsights(id) {
+    const modal = document.getElementById("insightsModal");
+    const body = document.getElementById("insightsBody");
+    body.innerHTML = "Loading zone customers, orders, and partners...";
+    modal.classList.add("active");
+    try {
+        const res = await fetch(`/api/admin/serviceable-areas/areas/${id}/insights`, { headers: authHeaders() });
+        const data = await res.json();
+        if (!data.success) { body.innerHTML = "Unable to load insights."; return; }
+        document.getElementById("insightsTitle").textContent = `Insights: ${data.zone.area_name}`;
+        const m = data.metrics;
+        body.innerHTML = `
+            <div class="dam-grid-3" style="margin-bottom:16px;">
+                <div class="stat-card"><div class="stat-label">Unique Customers</div><div class="stat-value">${m.unique_customers}</div></div>
+                <div class="stat-card"><div class="stat-label">Thulirva Orders</div><div class="stat-value text-success">${m.thulirva_orders}</div></div>
+                <div class="stat-card"><div class="stat-label">KC Orders</div><div class="stat-value text-gold">${m.kc_orders}</div></div>
+            </div>
+            <h4 style="margin:10px 0 6px;">Assigned Partners (${m.assigned_partners})</h4>
+            <p style="font-size:12.5px;color:#475569;">${data.partners.length ? data.partners.map(p => `${p.name} (${p.phone || ""})`).join(", ") : "No partners mapped to this zone yet."}</p>
+            <h4 style="margin:14px 0 6px;">Recent Orders (${m.total_orders})</h4>
+            ${data.orders.length ? `<table class="table"><thead><tr><th>Order</th><th>Service</th><th>Customer</th><th>Total</th></tr></thead><tbody>${data.orders.map(o => `<tr><td>${o.order_number || '#' + o.id}</td><td>${String(o.service_type||'daily_essentials')==='meat_seafood'?'<span class="chip-kc">KC</span>':'<span class="chip-th">Thulirva</span>'}</td><td>${o.customer_name || ''}</td><td>₹${o.total || 0}</td></tr>`).join("")}</tbody></table>` : `<p style="font-size:12.5px;color:#64748B;">No orders recorded in this zone yet.</p>`}
+        `;
+    } catch (err) {
+        body.innerHTML = `Error: ${err.message}`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.initAdminShell === "function") {
+        window.initAdminShell({ activePage: "delivery-areas" });
+    }
+    loadZones();
+    initGoogleMaps();
+});
+</script>
+</body>
+</html>
+

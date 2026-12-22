@@ -34,6 +34,10 @@
     }
 
     function promptLocation() {
+        if (window.ThulirvaLocation && typeof window.ThulirvaLocation.openModal === "function") {
+            window.ThulirvaLocation.openModal();
+            return;
+        }
         const cur = getSavedLocation();
         const next = window.prompt("Enter your delivery area or pincode:", cur);
         if (next && next.trim()) {
@@ -736,6 +740,7 @@
                 const headers = { "Content-Type": "application/json" };
                 const tok = C.getToken();
                 if (tok) headers["Authorization"] = `Bearer ${tok}`;
+                const selLoc = window.ThulirvaLocation?.getSelected?.() || null;
                 const res = await fetch("/api/orders", {
                     method: "POST",
                     headers,
@@ -747,6 +752,8 @@
                         address: document.getElementById("kcAddr").value.trim(),
                         city: document.getElementById("kcCity").value.trim(),
                         pincode: document.getElementById("kcPin").value.trim(),
+                        latitude: selLoc?.latitude ?? undefined,
+                        longitude: selLoc?.longitude ?? undefined,
                         state: "Tamil Nadu",
                         payment_method: document.getElementById("kcPay").value,
                         transaction_id: (document.getElementById("kcUtr").value || "").trim(),
@@ -846,5 +853,12 @@
         KCCheckout: renderKCCheckout,
         KCOrderHistory: renderKCOrderHistory
     };
+
+    if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
+        const locScript = document.createElement("script");
+        locScript.src = "/js/location-serviceability.js?v=20261222";
+        locScript.async = true;
+        document.head.appendChild(locScript);
+    }
 })();
 

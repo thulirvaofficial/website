@@ -12,13 +12,25 @@ async function loadProductDetail() {
     let product = null;
     let loadError = false;
     try {
-        const res = await fetch(`/api/products/${id}?_t=${Date.now()}`, {
+        const res = await fetch(`/api/products/${id}?service_type=daily_essentials&_t=${Date.now()}`, {
             cache: "no-store",
             headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
         });
+        if (res.status === 404) {
+            const probe = await res.json().catch(() => null);
+            if (probe && probe.actual_service_type === "meat_seafood") {
+                window.location.replace(`/kc/product.html?id=${encodeURIComponent(id)}`);
+                return;
+            }
+            throw new Error("API status 404");
+        }
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
         product = data.product || null;
+        if (product && String(product.service_type || "").toLowerCase() === "meat_seafood") {
+            window.location.replace(`/kc/product.html?id=${encodeURIComponent(id)}`);
+            return;
+        }
     } catch {
         loadError = true;
     }
@@ -398,10 +410,12 @@ async function loadRelated(category, currentId) {
     const grid = document.getElementById("relatedProducts");
     if (!grid) return;
     try {
-        const res = await fetch(`/api/products?_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`/api/products?service_type=daily_essentials&_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("API status " + res.status);
         const data = await res.json();
-        const products = (data && Array.isArray(data.products)) ? data.products : [];
+        const products = (data && Array.isArray(data.products))
+            ? data.products.filter(p => String(p.service_type || "daily_essentials").toLowerCase() === "daily_essentials")
+            : [];
         const catLower = String(category || "").toLowerCase().trim();
         const related = products.filter(p => {
             const pCat = String(p.category || p.category_name || "").toLowerCase().trim();

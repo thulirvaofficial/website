@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=20261204m">
+    <link rel="stylesheet" href="css/style.css?v=20261222dl">
 
     <style>
         .download-hero {
@@ -194,6 +194,42 @@
         }
         .faq-item.active .faq-chevron {
             transform: rotate(180deg);
+        }
+        /* Download page scoped drawer fixes (matches main Thulirva drawer without touching shared files) */
+        #mobileNavigation {
+            height: 100vh;
+            height: 100dvh;
+            max-width: 340px;
+            width: 82vw;
+            right: 0;
+            left: auto;
+            overscroll-behavior: contain;
+        }
+        #mobileNavigation .mobile-nav-link[href*="download-app"].active {
+            background: #123F2B !important;
+            border: 1px solid #E6B943 !important;
+            color: #FAF8EF !important;
+        }
+        #mobileNavigation .mobile-nav-link[href*="download-app"].active .nav-link-label {
+            color: #FAF8EF !important;
+            font-weight: 700 !important;
+        }
+        #mobileNavigation .mobile-nav-link[href*="download-app"].active .nav-link-icon {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border-color: rgba(230, 185, 67, 0.55) !important;
+            color: #FAF8EF !important;
+        }
+        #mobileNavigation .mobile-nav-link[href*="download-app"].active .nav-link-badge {
+            background: #E6B943 !important;
+            color: #123F2B !important;
+        }
+        #mobileNavigation .mobile-nav-link[href*="download-app"].active .nav-link-chevron {
+            color: #E6B943 !important;
+        }
+        @media (max-width: 991px) {
+            body.mobile-nav-open {
+                overscroll-behavior: none;
+            }
         }
     </style>
 </head>
@@ -489,9 +525,9 @@
 </footer>
 
 <div class="toast" id="toast"></div>
-<script src="js/connectivity.js"></script>
-<script src="js/main.js?v=20261203"></script>
-<script src="js/ai-assistant.js?v=20261203"></script>
+<script src="js/connectivity.js?v=20261222dl"></script>
+<script src="js/main.js?v=20261222dl"></script>
+<script src="js/ai-assistant.js?v=20261222dl"></script>
 
 <script>
 // Toggle FAQ

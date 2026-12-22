@@ -30,10 +30,12 @@ async function initShop() {
         }
         const prodData = await prodRes.json();
         const catData = await catRes.json();
-        shopAllProducts = (prodData && Array.isArray(prodData.products)) ? prodData.products : [];
+        shopAllProducts = (prodData && Array.isArray(prodData.products))
+            ? prodData.products.filter(p => String(p.service_type || "daily_essentials").toLowerCase() === activeSvc)
+            : [];
         window.shopAllProducts = shopAllProducts;
         shopCategories = (catData && Array.isArray(catData.categories))
-            ? catData.categories.filter(c => c.is_active !== false)
+            ? catData.categories.filter(c => c.is_active !== false && String(c.service_type || "daily_essentials").toLowerCase() === activeSvc)
             : [];
     } catch (err) {
         console.error("Shop catalog load failed:", err);

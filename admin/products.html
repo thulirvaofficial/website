@@ -103,6 +103,13 @@
                             <input type="text" id="searchInput" placeholder="Search product name, category..."
                                 onkeyup="filterProducts()" class="form-control" style="width:260px;">
 
+                            <select id="serviceFilter" onchange="filterProducts()" class="form-select"
+                                style="width:170px;">
+                                <option value="">All Services</option>
+                                <option value="daily_essentials">Thulirva (Daily)</option>
+                                <option value="meat_seafood">Kari &amp; Catch (Meat)</option>
+                            </select>
+
                             <select id="categoryFilter" onchange="filterProducts()" class="form-select"
                                 style="width:160px;">
                                 <option value="">All Categories</option>
@@ -141,6 +148,7 @@
                                 <tr>
                                     <th>Photo</th>
                                     <th>Product Details</th>
+                                    <th>Service</th>
                                     <th>Category</th>
                                     <th>Unit / Weight</th>
                                     <th>Selling Price</th>
@@ -188,6 +196,13 @@
 
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
                                 <div class="form-group">
+                                    <label class="form-label">Service Owner *</label>
+                                    <select id="prodServiceType" required class="form-select">
+                                        <option value="daily_essentials">Thulirva — Dairy, Grocery &amp; Veg</option>
+                                        <option value="meat_seafood">Kari &amp; Catch — Meat, Seafood &amp; Eggs</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
                                     <label class="form-label">Category *</label>
                                     <select id="prodCategory" required class="form-select" onchange="updateLivePreview()">
                                         <option value="">-- Select Category --</option>
@@ -196,10 +211,10 @@
                                         ⚠️ Previous category was deleted or is missing. Please select a valid category.
                                     </small>
                                 </div>
-                                <div class="form-group">
-                                    <label class="form-label">Weight / Volume *</label>
-                                    <input type="text" id="prodWeight" placeholder="e.g. 500 ml / 1 Litre / 200 g" class="form-control" oninput="updateLivePreview()">
-                                </div>
+                            </div>
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label class="form-label">Weight / Volume *</label>
+                                <input type="text" id="prodWeight" placeholder="e.g. 500 ml / 1 Litre / 200 g" class="form-control" oninput="updateLivePreview()">
                             </div>
 
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
@@ -517,6 +532,7 @@
 
         function filterProducts() {
             const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+            const svc = (document.getElementById("serviceFilter")?.value || "").toLowerCase();
             const cat = (document.getElementById("categoryFilter").value || "").toLowerCase();
             const stock = document.getElementById("stockFilter").value;
             const sortMode = (document.getElementById("stockSort")?.value || "");
@@ -536,6 +552,8 @@
             }
 
             filteredCatalog = catalog.filter(p => {
+                const prodSvc = String(p.service_type || "daily_essentials").toLowerCase();
+                const matchesSvc = !svc || prodSvc === svc;
                 const catName = (p.category_name || p.category || "").toLowerCase();
                 const matchesQ = !q || (p.name || "").toLowerCase().includes(q) || catName.includes(q);
                 const matchesCat = !cat || catName === cat;
@@ -547,7 +565,7 @@
                 else if (stock === "in_stock") matchesStock = qty > 0;
                 else if (stock === "out_of_stock") matchesStock = qty <= 0;
 
-                return matchesQ && matchesCat && matchesStock;
+                return matchesSvc && matchesQ && matchesCat && matchesStock;
             });
 
             if (sortMode === "stock_asc") {
@@ -565,7 +583,7 @@
             table.innerHTML = "";
 
             if (!filteredCatalog.length) {
-                table.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:36px; color:var(--thulirva-text-muted);">No products found in catalog.</td></tr>`;
+                table.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:36px; color:var(--thulirva-text-muted);">No products found in catalog.</td></tr>`;
                 return;
             }
 
@@ -598,6 +616,11 @@
             <td>
                 <strong style="color:var(--thulirva-forest-deep); font-size:13.5px;">${p.name}</strong>
                 ${p.badge ? `<span class="badge badge-active" style="margin-left:6px; font-size:10px;">${p.badge}</span>` : ''}
+            </td>
+            <td>
+                ${String(p.service_type || "daily_essentials").toLowerCase() === "meat_seafood"
+                    ? `<span class="badge" style="background:#171717;color:#E8C66F;border:1px solid #D4A63D;">Kari &amp; Catch</span>`
+                    : `<span class="badge badge-active">Thulirva</span>`}
             </td>
             <td>
                 ${catDisplayHtml}
@@ -962,6 +985,9 @@
             }
             document.getElementById("prodWeight").value = p.weight || "";
             document.getElementById("prodPrice").value = p.price || "";
+            if (document.getElementById("prodServiceType")) {
+                document.getElementById("prodServiceType").value = String(p.service_type || "daily_essentials").toLowerCase() === "meat_seafood" ? "meat_seafood" : "daily_essentials";
+            }
             document.getElementById("prodComparePrice").value = p.compare_price || "";
             document.getElementById("prodStock").value = p.stock || 0;
             document.getElementById("prodBadge").value = p.badge || "";
@@ -1018,6 +1044,7 @@
 
             const payload = {
                 name: document.getElementById("prodName").value.trim(),
+                service_type: document.getElementById("prodServiceType")?.value || "daily_essentials",
                 category_id: Number(selectedCatId),
                 category: selectedCatName,
                 weight: document.getElementById("prodWeight").value.trim(),
