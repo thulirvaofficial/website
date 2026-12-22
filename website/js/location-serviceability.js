@@ -706,39 +706,60 @@
         return await res.json();
     }
 
-    function loadGoogleMapsOnce() {
-        if (gMapsAuthError) return Promise.resolve(false);
-        if (gMapsLoaded && window.google?.maps) return Promise.resolve(true);
-        if (document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]') && window.google?.maps) {
+    function loadGoogleMapsOnce(forceRetry = false) {
+        if (forceRetry) {
+            gMapsPromise = null;
+            if (!String(gMapsAuthError || "").toLowerCase().includes("authorization failed")) {
+                gMapsAuthError = null;
+            }
+        }
+        if (gMapsAuthError && String(gMapsAuthError).toLowerCase().includes("authorization failed")) {
+            return Promise.resolve(false);
+        }
+        if (gMapsLoaded && window.google?.maps?.Map) return Promise.resolve(true);
+        if (window.google?.maps?.Map) {
             gMapsLoaded = true;
             return Promise.resolve(true);
         }
         if (gMapsPromise) return gMapsPromise;
         gMapsPromise = (async () => {
             try {
-                const cfg = await fetch("/api/serviceability/maps-config").then(r => r.json());
+                const cfg = await fetch("/api/serviceability/maps-config", { cache: "no-store" }).then(r => r.json());
                 if (!cfg?.keyConfigured || !cfg?.apiKey) {
-                    console.warn("[Google Maps Config]:", cfg?.reason || "GOOGLE_MAPS_JS_API_KEY is not configured on the backend server.");
-                    gMapsAuthError = "Live map preview is currently unavailable. Use the address search bar or GPS button to verify exact delivery coverage.";
+                    console.warn("[Google Maps Config]:", cfg?.reason || "GOOGLE_MAPS_JS_API_KEY is not configured in the backend server environment.");
+                    gMapsAuthError = "Live map preview is unavailable because the backend server is missing GOOGLE_MAPS_JS_API_KEY. Use address search or GPS above to verify delivery coverage.";
+                    gMapsPromise = null;
                     return false;
                 }
-                if (document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]')) {
-                    gMapsLoaded = Boolean(window.google?.maps);
-                    return gMapsLoaded;
-                }
                 await new Promise((resolve, reject) => {
-                    const s = document.createElement("script");
-                    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.apiKey)}&libraries=places`;
-                    s.async = true;
-                    s.defer = true;
-                    const t = setTimeout(() => reject(new Error("timeout")), 8000);
-                    s.onload = () => { clearTimeout(t); resolve(); };
-                    s.onerror = () => { clearTimeout(t); reject(new Error("failed")); };
-                    document.head.appendChild(s);
+                    const cbName = "__thGoogleMapsReady";
+                    const existing = document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]');
+                    if (existing && window.google?.maps?.Map) {
+                        resolve();
+                        return;
+                    }
+                    if (existing && forceRetry) {
+                        existing.remove();
+                    }
+                    const t = setTimeout(() => reject(new Error("Google Maps SDK load timeout")), 15000);
+                    window[cbName] = () => {
+                        clearTimeout(t);
+                        resolve();
+                    };
+                    if (!existing || forceRetry) {
+                        const s = document.createElement("script");
+                        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.apiKey)}&libraries=places&loading=async&callback=${cbName}`;
+                        s.async = true;
+                        s.defer = true;
+                        s.onerror = () => { clearTimeout(t); reject(new Error("Google Maps SDK script failed to load")); };
+                        document.head.appendChild(s);
+                    }
                 });
-                gMapsLoaded = Boolean(window.google?.maps) && !gMapsAuthError;
+                gMapsLoaded = Boolean(window.google?.maps?.Map) && !String(gMapsAuthError || "").toLowerCase().includes("authorization failed");
+                if (!gMapsLoaded) gMapsPromise = null;
                 return gMapsLoaded;
-            } catch (_) {
+            } catch (err) {
+                console.warn("[Google Maps Loader]:", err?.message || err);
                 gMapsPromise = null;
                 return false;
             }
@@ -796,9 +817,13 @@
         document.getElementById("thFullMapLoading")?.classList.toggle("show", flag);
         const btn1 = document.getElementById("thLocConfirmBtn");
         const btn2 = document.getElementById("thFullMapConfirmBtn");
+        const hasValidPending = Boolean(pendingLocation?.result && isValidCoords(pendingLocation.latitude, pendingLocation.longitude));
         if (flag) {
-            if (btn1) btn1.disabled = true;
-            if (btn2) btn2.disabled = true;
+            if (btn1 && !hasValidPending) btn1.disabled = true;
+            if (btn2 && !hasValidPending) btn2.disabled = true;
+        } else {
+            if (btn1) btn1.disabled = !hasValidPending;
+            if (btn2) btn2.disabled = !hasValidPending;
         }
     }
 
@@ -1128,18 +1153,55 @@
 
     function requestGps(onCoords, onErr) {
         if (!navigator.geolocation) {
-            onErr("GPS is not supported by this browser. Search your address instead.");
+            onErr("GPS is not supported by this browser. Search your address above.", 0);
             return;
         }
-        navigator.geolocation.getCurrentPosition(
-            (pos) => onCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
-            (err) => {
-                if (err.code === 1) onErr("Location permission denied. Search your area, street, landmark or PIN code.");
-                else if (err.code === 3) onErr("GPS timed out. Please try again or search your address.");
-                else onErr("Unable to get accurate GPS fix. Please search your address.");
-            },
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-        );
+        const mapErr = (err) => {
+            if (err.code === 1) return "Location permission denied. Allow location access in browser settings or search your address above.";
+            if (err.code === 2) return "GPS signal unavailable right now. Tap Retry GPS or search your area, street or PIN code.";
+            if (err.code === 3) return "GPS request timed out. Tap Retry GPS or search your address above.";
+            return "Unable to detect your GPS location. Tap Retry GPS or search your address above.";
+        };
+        const attempt = (highAccuracy) => {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => onCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
+                (err) => {
+                    // On TIMEOUT or POSITION_UNAVAILABLE during high-accuracy fix, retry once with balanced network/Wi-Fi location
+                    if (highAccuracy && (err.code === 2 || err.code === 3)) {
+                        attempt(false);
+                        return;
+                    }
+                    onErr(mapErr(err), err.code || 2);
+                },
+                highAccuracy
+                    ? { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+                    : { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
+            );
+        };
+        attempt(true);
+    }
+
+    function renderGpsNotice(targetEl, errMsg, isOverlay, retryFn) {
+        if (!targetEl) return;
+        const hasValidManual = Boolean(pendingLocation?.result && isValidCoords(pendingLocation.latitude, pendingLocation.longitude));
+        if (hasValidManual) {
+            // Preserve valid manually selected location; only show a subtle non-blocking note
+            const noteId = isOverlay ? "thFullMapGpsNote" : "thSheetGpsNote";
+            let note = document.getElementById(noteId);
+            if (!note) {
+                note = document.createElement("div");
+                note.id = noteId;
+                note.style.cssText = "font-size:11.5px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px 9px;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;";
+                targetEl.parentNode?.insertBefore(note, targetEl.nextSibling);
+            }
+            note.innerHTML = `<span>GPS unavailable — keeping your selected address.</span><button type="button" style="border:1px solid #D97706;background:#FFFFFF;color:#92400E;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Retry GPS</button>`;
+            note.querySelector("button").onclick = () => { note.remove(); retryFn(); };
+            return;
+        }
+        targetEl.className = isOverlay ? "th-fullmap-alert err" : "th-loc-msg err";
+        targetEl.innerHTML = `<span>${esc(errMsg)}</span> <button type="button" style="margin-left:6px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">Retry GPS</button>`;
+        const rb = targetEl.querySelector("button");
+        if (rb) rb.onclick = retryFn;
     }
 
     function ensureFullMap() {
@@ -1214,7 +1276,8 @@
         ov.querySelector("#thFullMapZoomOut").onclick = () => {
             if (fullMap) fullMap.setZoom(Math.max(5, (fullMap.getZoom() || 15) - 1));
         };
-        ov.querySelector("#thFullMapGpsBtn").onclick = () => {
+        const triggerFullMapGps = () => {
+            document.getElementById("thFullMapGpsNote")?.remove();
             setResolving(true);
             requestGps(
                 async (lat, lng, accuracy) => {
@@ -1230,11 +1293,11 @@
                 },
                 (errMsg) => {
                     setResolving(false);
-                    const alertEl = document.getElementById("thFullMapAlert");
-                    if (alertEl) { alertEl.className = "th-fullmap-alert err"; alertEl.textContent = errMsg; }
+                    renderGpsNotice(document.getElementById("thFullMapAlert"), errMsg, true, triggerFullMapGps);
                 }
             );
         };
+        ov.querySelector("#thFullMapGpsBtn").onclick = triggerFullMapGps;
 
         wireAutocomplete(
             ov.querySelector("#thFullMapSearchInput"),
@@ -1269,7 +1332,7 @@
 
         const canvas = document.getElementById("thFullMapCanvas");
         const pinEl = document.getElementById("thFullMapPin");
-        const ok = await loadGoogleMapsOnce();
+        const ok = await loadGoogleMapsOnce(Boolean(opts.forceRetry));
         if (!ok) {
             if (pinEl) pinEl.style.display = "none";
             if (canvas) {
@@ -1280,8 +1343,10 @@
                         ${ICONS.map}
                         <strong style="margin-top:10px;font-size:15px;">${esc(headline)}</strong>
                         <p>${esc(desc)}</p>
+                        <button type="button" id="thRetryMapBtn" style="margin-top:14px;padding:9px 16px;border-radius:10px;border:1.5px solid #D4A63D;background:#171717;color:#E8C66F;font-weight:700;font-size:12.5px;cursor:pointer;">Retry Loading Map</button>
                     </div>
                 `;
+                canvas.querySelector("#thRetryMapBtn").onclick = () => openFullMap({ fromSheet: openedFromSheet, forceRetry: true });
             }
             if (seed?.latitude && seed?.longitude && !seed.result) {
                 reverseAndPreview(startLat, startLng, seed.label || "");
@@ -1383,7 +1448,8 @@
         bg.querySelector("#thLocConfirmBtn").onclick = commitConfirmedLocation;
 
         const msgEl = bg.querySelector("#thLocMsg");
-        bg.querySelector("#thLocGpsBtn").onclick = () => {
+        const triggerSheetGps = () => {
+            document.getElementById("thSheetGpsNote")?.remove();
             if (msgEl) { msgEl.className = "th-loc-msg"; msgEl.textContent = "Detecting your GPS location..."; }
             requestGps(
                 async (lat, lng, accuracy) => {
@@ -1393,10 +1459,12 @@
                     }
                 },
                 (errMsg) => {
-                    if (msgEl) { msgEl.className = "th-loc-msg err"; msgEl.textContent = errMsg; }
+                    if (pendingLocation?.result && msgEl) msgEl.textContent = "";
+                    renderGpsNotice(msgEl, errMsg, false, triggerSheetGps);
                 }
             );
         };
+        bg.querySelector("#thLocGpsBtn").onclick = triggerSheetGps;
 
         wireAutocomplete(
             bg.querySelector("#thLocSearchInput"),
