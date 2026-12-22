@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KC MEAT & SEAFOOD — ISOLATED UI COMPONENTS
+   KARI & CATCH — ISOLATED UI COMPONENTS
    Exports: KCHeader, KCNavigation, KCSearch, KCProductCategories,
    KCProductListing, KCEmptyState, KCCart, KCProductDetails,
    KCCheckout, KCOrderHistory, KCFooter
@@ -8,16 +8,24 @@
     const C = window.KCCore;
     const KC_TABS = [
         { key: "all", label: "All" },
-        { key: "Meat", label: "Meat" },
-        { key: "Seafood", label: "Seafood" },
         { key: "Chicken", label: "Chicken" },
         { key: "Mutton", label: "Mutton" },
         { key: "Fish", label: "Fish" },
         { key: "Prawns", label: "Prawns" },
         { key: "Crab", label: "Crab" },
-        { key: "Squid", label: "Squid" },
+        { key: "Seafood", label: "Other Seafood" },
         { key: "Eggs", label: "Eggs" }
     ];
+
+    const KC_ICONS = {
+        home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+        layoutGrid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
+        search: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+        package: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+        user: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+        cart: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
+        mapPin: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`
+    };
 
     let _cachedProducts = null;
 
@@ -46,9 +54,9 @@
                     <span class="kc-svc-check">✓</span>
                 </a>
                 <a href="/kc/index.html" role="menuitemradio" aria-checked="true" class="kc-svc-option active">
-                    <img src="${C.KC_LOGO}" alt="KC Meat &amp; Seafood">
+                    <img src="${C.KC_LOGO}" alt="Kari &amp; Catch">
                     <div class="kc-svc-opt-text">
-                        <span class="kc-svc-opt-title">KC Meat &amp; Seafood</span>
+                        <span class="kc-svc-opt-title">Kari &amp; Catch</span>
                         <span class="kc-svc-opt-sub">Fresh Cuts &amp; Pre-Order</span>
                     </div>
                     <span class="kc-svc-check">✓</span>
@@ -59,13 +67,13 @@
 
     function servicePillsHtml() {
         return `
-            <a href="/index.html" class="kc-sw-pill">
+            <a href="/index.html" class="kc-sw-card">
                 <img src="${C.THULIRVA_LOGO}" alt="Thulirva">
-                <span class="kc-sw-pill-text"><strong>Thulirva</strong><small>Dairy &amp; Agro</small></span>
+                <span class="kc-sw-card-text"><strong>Thulirva</strong><small>Dairy &amp; Agro</small></span>
             </a>
-            <a href="/kc/index.html" class="kc-sw-pill active" aria-current="true">
-                <img src="${C.KC_LOGO}" alt="KC Meat &amp; Seafood">
-                <span class="kc-sw-pill-text"><strong>KC Meat</strong><small>Meat &amp; Seafood</small></span>
+            <a href="/kc/index.html" class="kc-sw-card active" aria-current="true">
+                <img src="${C.KC_LOGO}" alt="Kari &amp; Catch">
+                <span class="kc-sw-card-text"><strong>Kari &amp; Catch</strong><small>Meat &amp; Seafood</small></span>
             </a>
         `;
     }
@@ -80,11 +88,14 @@
             { id: "meat", label: "Meat", href: "/kc/shop.html?category=Meat" },
             { id: "seafood", label: "Seafood", href: "/kc/shop.html?category=Seafood" },
             { id: "eggs", label: "Eggs", href: "/kc/shop.html?category=Eggs" },
-            { id: "about", label: "About KC", href: "/kc/about.html" },
+            { id: "about", label: "About", href: "/kc/about.html" },
             { id: "checkout", label: "Pre-Order", href: "/kc/checkout.html" }
         ];
 
         mount.innerHTML = `
+            <div class="kc-top-svc-bar" role="navigation" aria-label="Switch Service">
+                <div class="kc-container kc-top-svc-inner">${servicePillsHtml()}</div>
+            </div>
             <div class="kc-announce">
                 <div class="kc-container kc-announce-inner">
                     <span>Fresh Cuts Prepared to Order</span>
@@ -96,20 +107,20 @@
             <header class="kc-header">
                 <div class="kc-container kc-header-inner">
                     <a href="/kc/index.html" class="kc-brand">
-                        <img src="${C.KC_LOGO}" alt="KC Meat &amp; Seafood" class="kc-brand-logo">
+                        <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-brand-logo">
                         <div class="kc-brand-text">
-                            <span class="kc-brand-name">KC Meat &amp; Seafood</span>
-                            <span class="kc-brand-tag">Fresh Cuts &bull; Pre-Order</span>
+                            <span class="kc-brand-name">Kari &amp; Catch</span>
+                            <span class="kc-brand-tag">Meat &amp; Seafood</span>
                         </div>
                     </a>
-                    <div class="kc-sw-bar" role="navigation" aria-label="Switch Service">${servicePillsHtml()}</div>
-                    <nav class="kc-nav" aria-label="KC Navigation">
+                    <nav class="kc-nav" aria-label="Kari &amp; Catch Navigation">
                         ${navItems.map(n => `<a href="${n.href}" class="kc-nav-link ${activePage === n.id ? "active" : ""}">${n.label}</a>`).join("")}
                     </nav>
                     <div class="kc-header-actions">
-                        <a href="/kc/shop.html#search" class="kc-icon-btn" title="Search KC Catalog" aria-label="Search">🔍</a>
-                        <a href="/kc/account.html" class="kc-icon-btn ${activePage === "account" ? "active" : ""}" title="KC Orders &amp; Account" aria-label="Account">👤</a>
+                        <a href="/kc/shop.html#search" class="kc-icon-btn" title="Search Kari &amp; Catch" aria-label="Search">${KC_ICONS.search}</a>
+                        <a href="/kc/account.html" class="kc-icon-btn ${activePage === "account" ? "active" : ""}" title="Kari &amp; Catch Orders" aria-label="Account">${KC_ICONS.user}</a>
                         <a href="/kc/cart.html" class="kc-cart-pill">
+                            ${KC_ICONS.cart}
                             <span>Cart</span>
                             <span class="kc-cart-count kc-js-cart-count">0</span>
                         </a>
@@ -121,25 +132,25 @@
                 <div class="kc-mob-sw-bar" role="navigation" aria-label="Switch Service">${servicePillsHtml()}</div>
                 <div class="kc-mob-top">
                     <a href="/kc/index.html" class="kc-mob-left">
-                        <img src="${C.KC_LOGO}" alt="KC Meat &amp; Seafood" class="kc-mob-logo">
+                        <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-mob-logo">
                         <div class="kc-mob-meta">
-                            <div class="kc-mob-title">KC Meat &amp; Seafood</div>
+                            <div class="kc-mob-title">Kari &amp; Catch</div>
                             <button type="button" class="kc-mob-loc" id="kcMobLocBtn">
-                                <span>📍</span>
+                                ${KC_ICONS.mapPin}
                                 <span class="kc-js-location">${loc}</span>
                                 <span>▾</span>
                             </button>
                         </div>
                     </a>
                     <div class="kc-mob-actions">
-                        <a href="/kc/account.html" class="kc-mob-icon" aria-label="Account">👤</a>
-                        <a href="/kc/cart.html" class="kc-mob-icon" aria-label="KC Cart">
-                            🛒
+                        <a href="/kc/account.html" class="kc-mob-icon" aria-label="Account">${KC_ICONS.user}</a>
+                        <a href="/kc/cart.html" class="kc-mob-icon" aria-label="Kari &amp; Catch Cart">
+                            ${KC_ICONS.cart}
                             <span class="kc-mob-badge kc-js-cart-count" data-hide-zero="true" style="display:none;">0</span>
                         </a>
                     </div>
                 </div>
-                <div class="kc-mob-tabs" role="tablist" aria-label="KC Categories">
+                <div class="kc-mob-tabs" role="tablist" aria-label="Kari &amp; Catch Categories">
                     ${KC_TABS.map(t => `<button type="button" role="tab" class="kc-mob-tab" data-kc-tab="${C.esc(t.key)}">${C.esc(t.label)}</button>`).join("")}
                 </div>
                 <div class="kc-mob-search" id="kcMobSearchMount"></div>
@@ -179,7 +190,7 @@
                     <small id="kcBottomCount">0 items</small>
                     <strong id="kcBottomTotal">₹0</strong>
                 </div>
-                <span class="kc-bottom-cta">View KC Cart →</span>
+                <span class="kc-bottom-cta">View Cart →</span>
             `;
             document.body.appendChild(bar);
         }
@@ -188,13 +199,13 @@
             const bnav = document.createElement("nav");
             bnav.id = "kcMobBottomNav";
             bnav.className = "kc-mob-bottom-nav";
-            bnav.setAttribute("aria-label", "KC Mobile Navigation");
+            bnav.setAttribute("aria-label", "Kari &amp; Catch Mobile Navigation");
             bnav.innerHTML = `
-                <a href="/kc/index.html" class="kc-bnav-item ${activePage === "home" ? "active" : ""}"><span>🏠</span><span>Home</span></a>
-                <a href="/kc/shop.html" class="kc-bnav-item ${["shop", "meat", "seafood", "eggs"].includes(activePage) ? "active" : ""}"><span>🥩</span><span>Categories</span></a>
-                <button type="button" class="kc-bnav-item" id="kcBnavSearchBtn"><span>🔍</span><span>Search</span></button>
-                <a href="/kc/account.html" class="kc-bnav-item ${activePage === "account" ? "active" : ""}"><span>📦</span><span>Orders</span></a>
-                <a href="/kc/account.html" class="kc-bnav-item ${activePage === "account" ? "active" : ""}"><span>👤</span><span>Account</span></a>
+                <a href="/kc/index.html" class="kc-bnav-item ${activePage === "home" ? "active" : ""}">${KC_ICONS.home}<span>Home</span></a>
+                <a href="/kc/shop.html" class="kc-bnav-item ${["shop", "meat", "seafood", "eggs"].includes(activePage) ? "active" : ""}">${KC_ICONS.layoutGrid}<span>Categories</span></a>
+                <button type="button" class="kc-bnav-item" id="kcBnavSearchBtn">${KC_ICONS.search}<span>Search</span></button>
+                <a href="/kc/account.html" class="kc-bnav-item ${activePage === "account" ? "active" : ""}">${KC_ICONS.package}<span>Orders</span></a>
+                <a href="/kc/account.html" class="kc-bnav-item ${activePage === "account" ? "active" : ""}">${KC_ICONS.user}<span>Account</span></a>
             `;
             document.body.appendChild(bnav);
             const sb = document.getElementById("kcBnavSearchBtn");
@@ -219,10 +230,10 @@
                     <div class="kc-footer-grid">
                         <div>
                             <div class="kc-brand" style="margin-bottom:12px;">
-                                <img src="${C.KC_LOGO}" alt="KC Meat &amp; Seafood" class="kc-brand-logo">
+                                <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-brand-logo">
                                 <div class="kc-brand-text">
-                                    <span class="kc-brand-name">KC Meat &amp; Seafood</span>
-                                    <span class="kc-brand-tag">Fresh Cuts &bull; Pre-Order</span>
+                                    <span class="kc-brand-name">Kari &amp; Catch</span>
+                                    <span class="kc-brand-tag">Meat &amp; Seafood</span>
                                 </div>
                             </div>
                             <p style="font-size:13.5px;color:rgba(220,229,229,0.78);margin:0;max-width:300px;">
@@ -242,7 +253,7 @@
                             <a href="/kc/about.html">About KC &amp; Our Story</a>
                             <a href="/kc/contact.html">Contact &amp; Support</a>
                             <a href="/kc/shop.html">All Products</a>
-                            <a href="/kc/cart.html">KC Cart</a>
+                            <a href="/kc/cart.html">Cart</a>
                             <a href="/kc/checkout.html">Pre-Order Checkout</a>
                             <a href="/kc/account.html">Order History</a>
                         </div>
@@ -256,7 +267,7 @@
                         </div>
                     </div>
                     <div class="kc-footer-bottom">
-                        <span>&copy; 2026 KC Meat &amp; Seafood. All rights reserved.</span>
+                        <span>&copy; 2026 Kari &amp; Catch Meat &amp; Seafood. All rights reserved.</span>
                         <span>Chilled Pre-Order Delivery &bull; Chennai &amp; Kanchipuram</span>
                     </div>
                 </div>
@@ -271,8 +282,8 @@
         mount.innerHTML = `
             <div class="kc-search-wrap">
                 <div class="kc-search-box">
-                    <span aria-hidden="true">🔍</span>
-                    <input type="search" id="${inputId}" placeholder="Search meat, seafood and more..." autocomplete="off" aria-label="Search KC Meat & Seafood">
+                    <span aria-hidden="true" style="display:inline-flex;align-items:center;color:#5A554A;">${KC_ICONS.search}</span>
+                    <input type="search" id="${inputId}" placeholder="Search meat, seafood and more..." autocomplete="off" aria-label="Search Kari & Catch">
                     <button type="button" class="kc-search-clear" aria-label="Clear search">&times;</button>
                 </div>
                 <div class="kc-suggestions" role="listbox"></div>
@@ -302,7 +313,7 @@
             ).slice(0, 6);
 
             if (!hits.length) {
-                sugg.innerHTML = `<div class="kc-sugg-item" style="color:var(--kc-muted);cursor:default;">No matching KC cuts found</div>`;
+                sugg.innerHTML = `<div class="kc-sugg-item" style="color:var(--kc-muted);cursor:default;">No matching Kari &amp; Catch cuts found</div>`;
             } else {
                 sugg.innerHTML = hits.map(p => `
                     <a href="/kc/product.html?id=${encodeURIComponent(p.id)}" class="kc-sugg-item">
@@ -392,11 +403,12 @@
         const qty = existing ? Number(existing.quantity || 1) : 0;
         const itemKey = existing ? (existing._key || `${existing.id}__${existing.cut_type || ""}__${existing.cleaning_option || ""}`) : `${product.id}____`;
 
+        const isLogoPlaceholder = /kari_and_catch_logo|meat_seafood_logo/i.test(img);
         card.innerHTML = `
             <span class="kc-card-badge">${C.esc(product.badge || "Pre-Order Fresh")}</span>
             <button type="button" class="kc-card-wish" aria-label="Save item" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button>
             <a href="/kc/product.html?id=${encodeURIComponent(product.id)}" class="kc-card-media">
-                <img src="${C.esc(img)}" alt="${C.esc(product.name)}" loading="lazy" onerror="this.src='${C.KC_LOGO}'">
+                <img src="${C.esc(img)}" alt="${C.esc(product.name)}" class="${isLogoPlaceholder ? "kc-img-contain" : ""}" loading="lazy" onerror="this.classList.add('kc-img-contain');this.src='${C.KC_LOGO}'">
             </a>
             <div class="kc-card-body">
                 <a href="/kc/product.html?id=${encodeURIComponent(product.id)}">
@@ -469,7 +481,7 @@
             mount.innerHTML = renderKCEmptyState({
                 icon: "🥩",
                 title: "Select a product to view details",
-                message: "Browse our KC Meat & Seafood catalog to choose your preferred cut and cleaning options.",
+                message: "Browse our Kari & Catch catalog to choose your preferred cut and cleaning options.",
                 actionHref: "/kc/shop.html",
                 actionLabel: "Browse KC Cuts"
             });
@@ -478,7 +490,7 @@
         try {
             const p = await C.fetchProductById(id);
             if (!p) throw new Error("Not found");
-            document.title = `${p.name} | KC Meat & Seafood`;
+            document.title = `${p.name} | Kari & Catch`;
             const bc = document.getElementById("kcProductBreadcrumb");
             if (bc) bc.textContent = p.name;
 
@@ -493,7 +505,7 @@
                         <img src="${C.esc(C.normalizeImg(p.image || p.image_url))}" alt="${C.esc(p.name)}" onerror="this.src='${C.KC_LOGO}'">
                     </div>
                     <div>
-                        <span class="kc-fresh-tag">${C.esc(p.category || "KC Meat & Seafood")} &bull; Pre-Order Fresh</span>
+                        <span class="kc-fresh-tag">${C.esc(p.category || "Kari & Catch")} &bull; Pre-Order Fresh</span>
                         <h1 class="kc-h1" style="margin-top:8px;">${C.esc(p.name)}</h1>
                         <p style="color:var(--kc-muted);margin:0 0 14px;">${C.esc(p.description || p.short_description || "Freshly prepared, hygienically cleaned, and chill-packed for your delivery slot.")}</p>
                         <div class="kc-card-price-row" style="margin-bottom:16px;">
@@ -513,7 +525,7 @@
                                 <span id="kcDetQty">1</span>
                                 <button type="button" id="kcDetInc">+</button>
                             </div>
-                            <button type="button" class="kc-btn kc-btn-primary" id="kcDetAdd" style="flex:1;">Add to KC Cart</button>
+                            <button type="button" class="kc-btn kc-btn-primary" id="kcDetAdd" style="flex:1;">Add to Cart</button>
                         </div>
                         <div style="margin-top:14px;font-size:12.5px;color:var(--kc-muted);">
                             Prepared fresh before dispatch &bull; Select your delivery date &amp; time slot at checkout.
@@ -533,10 +545,10 @@
         } catch (_) {
             mount.innerHTML = renderKCEmptyState({
                 icon: "⚠️",
-                title: "Unable to load KC product",
+                title: "Unable to load Kari & Catch product",
                 message: "This cut may be unavailable or temporarily offline.",
                 actionHref: "/kc/shop.html",
-                actionLabel: "Back to KC Shop"
+                actionLabel: "Back to Shop"
             });
         }
     }
@@ -548,12 +560,12 @@
             const cart = C.getCart();
             const totals = C.getCartTotals();
             const subEl = document.getElementById("kcCartSubtitle");
-            if (subEl) subEl.textContent = cart.length ? `${totals.count} item${totals.count !== 1 ? "s" : ""} ready for pre-order` : "Your KC Meat & Seafood cart is empty";
+            if (subEl) subEl.textContent = cart.length ? `${totals.count} item${totals.count !== 1 ? "s" : ""} ready for pre-order` : "Your Kari & Catch cart is empty";
 
             if (!cart.length) {
                 mount.innerHTML = renderKCEmptyState({
                     icon: "🐟",
-                    title: "Your KC Meat & Seafood cart is empty",
+                    title: "Your Kari & Catch cart is empty",
                     message: "Explore fresh Chicken, Mutton, Fish, Prawns & Seafood prepared to order.",
                     actionHref: "/kc/shop.html",
                     actionLabel: "Browse Fresh Cuts"
@@ -587,7 +599,7 @@
                         }).join("")}
                     </div>
                     <aside class="kc-panel">
-                        <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">KC Order Summary</h3>
+                        <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">Kari &amp; Catch Order Summary</h3>
                         <div class="kc-summary-row"><span>Subtotal</span><strong>₹${Math.round(totals.subtotal)}</strong></div>
                         <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${totals.deliveryFee === 0 ? "FREE" : `₹${totals.deliveryFee}`}</strong></div>
                         <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(totals.total)}</span></div>
@@ -613,9 +625,9 @@
             mount.innerHTML = renderKCEmptyState({
                 icon: "🐟",
                 title: "Add cuts before pre-ordering",
-                message: "Your KC Meat & Seafood cart is empty. Select your cuts first.",
+                message: "Your Kari & Catch cart is empty. Select your cuts first.",
                 actionHref: "/kc/shop.html",
-                actionLabel: "Shop KC Meat & Seafood"
+                actionLabel: "Shop Kari & Catch"
             });
             return;
         }
@@ -689,11 +701,11 @@
                     </div>
                 </div>
                 <aside class="kc-panel">
-                    <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">KC Pre-Order Summary</h3>
+                    <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">Kari &amp; Catch Pre-Order Summary</h3>
                     ${cart.map(i => `<div class="kc-summary-row"><span>${C.esc(i.name)} &times; ${i.quantity}</span><strong>₹${Number(i.price) * Number(i.quantity)}</strong></div>`).join("")}
                     <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${totals.deliveryFee === 0 ? "FREE" : `₹${totals.deliveryFee}`}</strong></div>
                     <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(totals.total)}</span></div>
-                    <button type="submit" id="kcPlaceOrderBtn" class="kc-btn kc-btn-primary kc-btn-full" style="margin-top:14px;">Place KC Pre-Order</button>
+                    <button type="submit" id="kcPlaceOrderBtn" class="kc-btn kc-btn-primary kc-btn-full" style="margin-top:14px;">Place Pre-Order</button>
                     <p id="kcCheckoutErr" style="color:var(--kc-danger);font-size:12.5px;margin:10px 0 0;"></p>
                 </aside>
             </form>
@@ -751,15 +763,15 @@
                 C.clearCart();
                 mount.innerHTML = renderKCEmptyState({
                     icon: "✅",
-                    title: "KC Pre-Order Confirmed!",
+                    title: "Kari &amp; Catch Pre-Order Confirmed!",
                     message: `Order ${data.order?.order_number || `#${data.order?.id || ""}`} is scheduled for ${document.getElementById("kcDate").value} (${selectedSlotLabel}).`,
                     actionHref: "/kc/account.html",
-                    actionLabel: "Track KC Orders"
+                    actionLabel: "Track Orders"
                 });
             } catch (err) {
                 errEl.textContent = err.message;
                 btn.disabled = false;
-                btn.textContent = "Place KC Pre-Order";
+                btn.textContent = "Place Pre-Order";
             }
         });
     }
@@ -773,7 +785,7 @@
             mount.innerHTML = renderKCEmptyState({
                 icon: "👤",
                 title: "Sign in to view KC orders",
-                message: "Your shared customer login keeps KC Meat & Seafood and Thulirva orders under one account.",
+                message: "Your shared customer login keeps Kari & Catch and Thulirva orders under one account.",
                 actionHref: "/pages/login.html?next=/kc/account.html",
                 actionLabel: "Sign In"
             });
@@ -789,7 +801,7 @@
             if (!orders.length) {
                 mount.innerHTML = renderKCEmptyState({
                     icon: "🥩",
-                    title: "No KC Meat & Seafood pre-orders yet",
+                    title: "No Kari & Catch pre-orders yet",
                     message: "Once you book a fresh cut or coastal catch pre-order, you can track its preparation and delivery here.",
                     actionHref: "/kc/shop.html",
                     actionLabel: "Explore KC Cuts"

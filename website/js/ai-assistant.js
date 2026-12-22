@@ -12,9 +12,8 @@
 
     function getApiBase() {
         if (window.THULIRVA_API_BASE) return window.THULIRVA_API_BASE;
-        const host = window.location.hostname;
-        if (host === "localhost" || host === "127.0.0.1") {
-            return `${window.location.protocol}//${host}:5500/api`;
+        if (window.location.protocol === "file:") {
+            return "http://127.0.0.1:5500/api";
         }
         return `${window.location.origin}/api`;
     }

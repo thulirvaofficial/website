@@ -1,12 +1,12 @@
 /* ==========================================================================
-   KC MEAT & SEAFOOD — ISOLATED CORE MODULE
+   KARI & CATCH — ISOLATED CORE MODULE
    Maintains strict separation from Thulirva storefront & cart,
    while preserving the shared authenticated customer session.
    ========================================================================== */
 (function () {
     const KC_SERVICE = "meat_seafood";
     const KC_CART_KEY = "thulirva_cart_meat_seafood";
-    const KC_LOGO = "/assets/images/meat_seafood_logo.png?v=20261222";
+    const KC_LOGO = "/assets/images/kari_and_catch_logo.png?v=20261223";
     const THULIRVA_LOGO = "/assets/images/thulirva-favicon-512.png?v=20261221";
 
     function esc(str) {
@@ -85,7 +85,7 @@
             });
         }
         saveCart(cart);
-        toast(`${product.name} added to KC Cart`);
+        toast(`${product.name} added to Cart`);
     }
 
     function updateQty(itemKey, delta) {
@@ -130,7 +130,7 @@
         const isCartOrCheckout = /\/(cart|checkout)\.html$/i.test(window.location.pathname);
         if (bar && count > 0 && !isCartOrCheckout) {
             document.body.classList.add("kc-has-cart");
-            if (barCount) barCount.textContent = `${count} item${count !== 1 ? "s" : ""} in KC Cart`;
+            if (barCount) barCount.textContent = `${count} item${count !== 1 ? "s" : ""} in Cart`;
             if (barTotal) barTotal.textContent = `₹${Math.round(subtotal)}`;
         } else {
             document.body.classList.remove("kc-has-cart");

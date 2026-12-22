@@ -5791,13 +5791,13 @@ body.mobile-nav-open {
 }
 
 /* =========================================================
-   GLOBAL TYPOGRAPHY SYSTEM (DM Serif Display + Manrope)
+   GLOBAL TYPOGRAPHY SYSTEM (Plus Jakarta Sans + Noto Sans Tamil)
    ========================================================= */
 html, body, input, textarea, select, button {
     font-family: var(--font-sans);
 }
 
-/* Heading font: DM Serif Display */
+/* Heading font: Plus Jakarta Sans */
 .hero-title,
 .hero h1,
 .page-hero h1,
@@ -6161,6 +6161,40 @@ label {
     .shop-product-grid {
         grid-template-columns: 1fr !important;
     }
+}
+
+/* Uniform Lucide SVG icon alignment across headers, drawer, and CTAs */
+.lucide-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+.header-icon,
+.cart-button,
+.mobile-menu-button,
+.notif-bell-btn,
+.mobile-get-app-btn,
+.mobile-floating-cart-btn,
+.hero-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.nav-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.mobile-nav-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.phone-pill-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 

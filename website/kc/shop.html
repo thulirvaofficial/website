@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Shop All Cuts | KC Meat &amp; Seafood</title>
-    <meta name="theme-color" content="#123F46">
+    <title>Shop All Cuts | Kari &amp; Catch</title>
+    <meta name="theme-color" content="#171717">
     <link rel="icon" type="image/png" href="/thulirva-meat-favicon-192.png">
+    <link rel="apple-touch-icon" href="/assets/images/kari_and_catch_logo.png?v=20261223">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,8 +17,8 @@
 
     <div class="kc-page-hero">
         <div class="kc-container">
-            <div class="kc-breadcrumb"><a href="/kc/index.html">KC Home</a><span>&rsaquo;</span><span id="kcHeroCrumb">All Products</span></div>
-            <h1 class="kc-h1" id="kcHeroTitle" style="margin-bottom:6px;">KC Meat &amp; Seafood</h1>
+            <div class="kc-breadcrumb"><a href="/kc/index.html">Home</a><span>&rsaquo;</span><span id="kcHeroCrumb">All Products</span></div>
+            <h1 class="kc-h1" id="kcHeroTitle" style="margin-bottom:6px;">Kari &amp; Catch</h1>
             <p>Freshly cut, hygienically cleaned, and scheduled for your preferred delivery slot.</p>
         </div>
     </div>
@@ -37,7 +38,7 @@
             </aside>
             <section>
                 <div class="kc-shop-toolbar">
-                    <p class="kc-result-count" id="kcResultCount">Loading KC Meat &amp; Seafood catalog...</p>
+                    <p class="kc-result-count" id="kcResultCount">Loading Kari &amp; Catch catalog...</p>
                     <div id="kcDeskSearchMount" style="flex:1;max-width:340px;"></div>
                 </div>
                 <div class="kc-product-grid" id="kcShopGrid"></div>
@@ -109,7 +110,7 @@
 
                 KCUI.KCProductListing("kcShopGrid", list, {
                     emptyTitle: searchQuery ? `No KC cuts matching "${searchQuery}"` : "No cuts in this category yet",
-                    emptyMessage: "Try another category or view all fresh KC Meat & Seafood items."
+                    emptyMessage: "Try another category or view all fresh Kari & Catch items."
                 });
             }
 
@@ -137,7 +138,7 @@
                 document.getElementById("kcResultCount").textContent = "Unable to load products";
                 document.getElementById("kcShopGrid").innerHTML = KCUI.KCEmptyState({
                     icon: "⚠️",
-                    title: "Unable to load KC Meat & Seafood catalog",
+                    title: "Unable to load Kari & Catch catalog",
                     message: "Please check your connection and try again.",
                     onRetry: "location.reload()"
                 });

@@ -24,13 +24,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url>
-    <loc>https://thulirva.com/pages/recipes.html</loc>
-    <lastmod>2026-11-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
+<url>
     <loc>https://thulirva.com/pages/about.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>

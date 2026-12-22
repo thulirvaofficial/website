@@ -1,4 +1,4 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-23";
+const CACHE_VERSION = "thulirva-kc-v2026-12-25";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -23,7 +23,8 @@ const SHELL_ASSETS = [
   "/js/kc/kc-components.js",
   "/manifest.json",
   "/thulirva-favicon-192.png",
-  "/thulirva-meat-favicon-192.png"
+  "/thulirva-meat-favicon-192.png",
+  "/assets/images/kari_and_catch_logo.png"
 ];
 
 self.addEventListener("install", (event) => {

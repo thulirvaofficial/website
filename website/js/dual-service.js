@@ -1,13 +1,21 @@
 /* ==========================================================================
-   THULIRVA — SWIGGY/INSTAMART-STYLE SERVICE SWITCHER, MOBILE BOTTOM NAV & PWA
-   Thulirva pages (/ & /pages/*) strictly remain Thulirva (daily_essentials).
-   KC Meat & Seafood lives independently under /kc/* (KCLayout -> KCTheme).
+   THULIRVA — SERVICE SWITCHER (THULIRVA <-> KARI & CATCH),
+   DESKTOP HEADER POLISH, LUCIDE MOBILE BOTTOM NAV & iOS PWA
    ========================================================================== */
 (function () {
     const DAILY_SERVICE = "daily_essentials";
     const MEAT_SERVICE = "meat_seafood";
 
-    // Redirect legacy ?service=meat_seafood URLs straight to isolated KC storefront
+    // Crisp Lucide-style SVG icons (zero emojis for functional navigation!)
+    const ICONS = {
+        home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+        layoutGrid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
+        search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+        package: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+        user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+    };
+
+    // Redirect legacy ?service=meat_seafood URLs straight to isolated Kari & Catch storefront
     try {
         const params = new URLSearchParams(window.location.search);
         const urlSvc = (params.get("service") || "").toLowerCase().trim();
@@ -28,7 +36,6 @@
         }
     } catch (_) {}
 
-    // Migrate legacy single cart into daily_essentials cart once
     try {
         const legacy = localStorage.getItem("thulirva_cart");
         if (legacy && !localStorage.getItem("thulirva_cart_daily_essentials")) {
@@ -77,98 +84,181 @@
     }
 
     function injectStyles() {
-        if (document.getElementById("thulirvaSwiggyUiStyles")) return;
+        if (document.getElementById("thulirvaKcUiStyles")) return;
         const style = document.createElement("style");
-        style.id = "thulirvaSwiggyUiStyles";
+        style.id = "thulirvaKcUiStyles";
         style.textContent = `
-            /* Swiggy / Instamart-style Dual-Service Pill Switcher */
-            .sw-switcher-wrap {
-                display: inline-flex;
-                align-items: center;
-                background: rgba(255, 255, 255, 0.14);
-                border: 1px solid rgba(214, 180, 92, 0.42);
-                border-radius: 12px;
-                padding: 3px;
-                gap: 3px;
-                flex-shrink: 0;
+            /* Top Horizontal Service Switching Bar (Full-Width — Zero Header Crowding!) */
+            .th-top-svc-bar {
+                background: #EEF2E9;
+                border-bottom: 1px solid #D5E0CF;
+                padding: 7px 16px;
+                position: relative;
+                z-index: 105;
             }
-            .sw-pill {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 5px 10px;
-                border-radius: 9px;
-                text-decoration: none;
-                font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
-                font-size: 12px;
-                font-weight: 700;
-                line-height: 1.1;
-                white-space: nowrap;
-                transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-                color: rgba(255, 255, 255, 0.88);
-            }
-            .sw-pill img {
-                width: 22px;
-                height: 22px;
-                border-radius: 50%;
-                object-fit: cover;
-                border: 1px solid #D6B45C;
-                background: #FFFFFF;
-                flex-shrink: 0;
-            }
-            .sw-pill-text { display: flex; flex-direction: column; }
-            .sw-pill-sub { font-size: 9.5px; font-weight: 500; opacity: 0.82; }
-            .sw-pill.active-thulirva {
-                background: #FFFFFF;
-                color: #174B36;
-                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-            }
-            .sw-pill.active-thulirva .sw-pill-sub { color: #3D5A4B; }
-            .sw-badge {
-                min-width: 17px;
-                height: 17px;
-                padding: 0 5px;
-                border-radius: 999px;
-                background: #D6A85F;
-                color: #123F46;
-                font-size: 10px;
-                font-weight: 800;
+            .th-top-svc-inner {
+                max-width: 1280px;
+                margin: 0 auto;
+                display: flex;
                 align-items: center;
                 justify-content: center;
+                gap: 12px;
+            }
+            .th-sw-card {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                padding: 6px 16px;
+                border-radius: 12px;
+                text-decoration: none;
+                background: #FFFFFF;
+                border: 1.5px solid #D0DAC9;
+                color: #1E2A18;
+                min-width: 220px;
+                font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+                transition: all 0.18s ease;
+                line-height: 1.18;
+            }
+            .th-sw-card:hover {
+                border-color: #174B36;
+                box-shadow: 0 3px 10px rgba(23, 75, 54, 0.10);
+            }
+            .th-sw-card img {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                object-fit: contain;
+                padding: 2px;
+                background: #FFFDF7;
+                border: 1.5px solid #D6B45C;
+                flex-shrink: 0;
+            }
+            .th-sw-text {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            .th-sw-text strong {
+                font-size: 13.5px;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+            .th-sw-text small {
+                font-size: 11px;
+                font-weight: 500;
+                color: #546458;
+                white-space: nowrap;
+            }
+            .th-sw-card.active {
+                background: #174B36;
+                border-color: #D6B45C;
+                color: #FFFFFF;
+                box-shadow: 0 4px 12px rgba(23, 75, 54, 0.22);
+            }
+            .th-sw-card.active small {
+                color: #E8DFB9;
+            }
+            .th-sw-badge {
+                margin-left: auto;
+                min-width: 19px;
+                height: 19px;
+                padding: 0 6px;
+                border-radius: 999px;
+                background: #171717;
+                color: #D4A63D;
+                font-size: 11px;
+                font-weight: 700;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
             }
 
-            /* Mobile Top Switcher Bar (Prominent Swiggy / Instamart Toggle) */
-            .sw-mob-bar { display: none; }
-            .sw-mob-bottom-nav { display: none; }
+            /* Clean Spacious Desktop Header (1024px - 1920px+) */
+            @media (min-width: 901px) {
+                .site-header .header-container {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: space-between !important;
+                    gap: 20px !important;
+                    min-height: 70px !important;
+                }
+                .site-header .main-navigation {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    gap: 20px !important;
+                    flex-wrap: nowrap !important;
+                    flex: 1 !important;
+                }
+                .site-header .main-navigation .nav-link {
+                    font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif !important;
+                    font-size: 14.5px !important;
+                    font-weight: 600 !important;
+                    white-space: nowrap !important;
+                    padding: 6px 4px !important;
+                    letter-spacing: -0.01em !important;
+                }
+                .site-header .header-actions {
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 8px !important;
+                    flex-shrink: 0 !important;
+                }
+                .site-header .mobile-get-app-btn,
+                .site-header .mobile-menu-button {
+                    display: none !important;
+                }
+                .sw-mob-bottom-nav { display: none !important; }
+            }
 
+            @media (min-width: 1024px) and (max-width: 1220px) {
+                .site-header .header-container { gap: 12px !important; padding-left: 16px !important; padding-right: 16px !important; }
+                .site-header .brand-name { font-size: 18px !important; }
+                .site-header .brand-tagline { font-size: 8px !important; }
+                .site-header .main-navigation { gap: 12px !important; }
+                .site-header .main-navigation .nav-link { font-size: 13px !important; padding: 5px 2px !important; }
+                .site-header .header-actions { gap: 5px !important; }
+                .site-header .header-icon,
+                .site-header .cart-button { width: 34px !important; height: 34px !important; min-width: 34px !important; }
+            }
+
+            /* Mobile Top Switcher & Lucide Bottom Navigation */
             @media (max-width: 900px) {
-                .site-header .sw-switcher-wrap { display: none !important; }
-                .sw-mob-bar {
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 6px;
+                .th-top-svc-bar {
                     padding: 6px 10px;
                     background: #174B36;
                     border-bottom: 1px solid rgba(214, 180, 92, 0.3);
                 }
-                .sw-mob-bar .sw-pill {
-                    justify-content: center;
-                    padding: 6px 8px;
-                    background: rgba(255, 255, 255, 0.12);
-                    border: 1px solid rgba(255, 255, 255, 0.18);
+                .th-top-svc-inner {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 6px;
                 }
-                .sw-mob-bar .sw-pill.active-thulirva {
+                .th-sw-card {
+                    min-width: 0;
+                    padding: 6px 8px;
+                    gap: 7px;
+                    background: rgba(255, 255, 255, 0.12);
+                    border-color: rgba(255, 255, 255, 0.2);
+                    color: #FFFFFF;
+                }
+                .th-sw-card img { width: 24px; height: 24px; }
+                .th-sw-text strong { font-size: 12px; }
+                .th-sw-text small { font-size: 10px; color: rgba(255,255,255,0.78); }
+                .th-sw-card.active {
                     background: #F8F7EE;
                     color: #174B36;
                     border-color: #D6B45C;
                 }
+                .th-sw-card.active small { color: #3D5A4B; }
 
-                /* Mobile Bottom Navigation (Home | Categories | Search | Orders | Account) */
                 body {
                     padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
                 }
                 .mobile-floating-cart-btn {
-                    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+                    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+                    padding: 7px 12px !important;
+                    font-size: 12px !important;
                 }
                 .sw-mob-bottom-nav {
                     display: grid;
@@ -188,7 +278,7 @@
                     flex-direction: column;
                     align-items: center;
                     justify-content: center;
-                    gap: 2px;
+                    gap: 3px;
                     text-decoration: none;
                     color: #5C6B62;
                     font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
@@ -198,12 +288,27 @@
                     background: none;
                     border: none;
                     cursor: pointer;
+                    position: relative;
+                }
+                .sw-bnav-item svg {
+                    width: 20px;
+                    height: 20px;
+                    flex-shrink: 0;
                 }
                 .sw-bnav-item.active {
                     color: #174B36;
                     font-weight: 700;
                 }
-                .sw-bnav-icon { font-size: 17px; line-height: 1.1; }
+                .sw-bnav-item.active::before {
+                    content: "";
+                    position: absolute;
+                    top: -6px;
+                    left: 25%;
+                    right: 25%;
+                    height: 3px;
+                    border-radius: 0 0 3px 3px;
+                    background: #174B36;
+                }
             }
             .ios-pwa-banner {
                 position: fixed;
@@ -227,51 +332,36 @@
         document.head.appendChild(style);
     }
 
-    function pillsHtml(rootPrefix) {
-        return `
-            <a href="/index.html" class="sw-pill active-thulirva" aria-current="true">
-                <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="Thulirva">
-                <div class="sw-pill-text">
-                    <span>Thulirva</span>
-                    <span class="sw-pill-sub">Dairy &amp; Agro</span>
-                </div>
-            </a>
-            <a href="/kc/index.html" class="sw-pill">
-                <img src="${rootPrefix}assets/images/meat_seafood_logo.png?v=20261222" alt="KC Meat &amp; Seafood">
-                <div class="sw-pill-text">
-                    <span>KC Meat</span>
-                    <span class="sw-pill-sub">Meat &amp; Seafood</span>
-                </div>
-                <span class="sw-badge js-kc-cart-badge" style="display:none;">0</span>
-            </a>
-        `;
-    }
-
     function injectSwitcherAndBottomNav() {
         const header = document.querySelector(".site-header");
-        const headerContainer = document.querySelector(".site-header .header-container");
         const rootPrefix = getRootPrefix();
 
-        if (headerContainer && !document.getElementById("thulirvaDesktopSwSwitcher")) {
-            const desk = document.createElement("div");
-            desk.id = "thulirvaDesktopSwSwitcher";
-            desk.className = "sw-switcher-wrap";
-            desk.setAttribute("role", "navigation");
-            desk.setAttribute("aria-label", "Switch Service");
-            desk.innerHTML = pillsHtml(rootPrefix);
-            const brand = headerContainer.querySelector(".brand");
-            if (brand) brand.insertAdjacentElement("afterend", desk);
-            else headerContainer.prepend(desk);
-        }
-
-        if (header && !document.getElementById("thulirvaMobileSwSwitcher")) {
-            const mobBar = document.createElement("div");
-            mobBar.id = "thulirvaMobileSwSwitcher";
-            mobBar.className = "sw-mob-bar";
-            mobBar.setAttribute("role", "navigation");
-            mobBar.setAttribute("aria-label", "Switch Service");
-            mobBar.innerHTML = pillsHtml(rootPrefix);
-            header.insertAdjacentElement("beforebegin", mobBar);
+        if (header && !document.getElementById("thulirvaTopServiceBar")) {
+            const bar = document.createElement("div");
+            bar.id = "thulirvaTopServiceBar";
+            bar.className = "th-top-svc-bar";
+            bar.setAttribute("role", "navigation");
+            bar.setAttribute("aria-label", "Switch Service");
+            bar.innerHTML = `
+                <div class="th-top-svc-inner">
+                    <a href="/index.html" class="th-sw-card active" aria-current="true">
+                        <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="Thulirva">
+                        <span class="th-sw-text">
+                            <strong>Thulirva</strong>
+                            <small>Dairy &amp; Agro</small>
+                        </span>
+                    </a>
+                    <a href="/kc/index.html" class="th-sw-card">
+                        <img src="${rootPrefix}assets/images/kari_and_catch_logo.png?v=20261223" alt="Kari &amp; Catch">
+                        <span class="th-sw-text">
+                            <strong>Kari &amp; Catch</strong>
+                            <small>Meat &amp; Seafood</small>
+                        </span>
+                        <span class="th-sw-badge js-kc-cart-badge" style="display:none;">0</span>
+                    </a>
+                </div>
+            `;
+            header.insertAdjacentElement("beforebegin", bar);
         }
 
         if (!document.getElementById("thulirvaMobileBottomNav")) {
@@ -284,11 +374,11 @@
             bnav.className = "sw-mob-bottom-nav";
             bnav.setAttribute("aria-label", "Mobile Navigation");
             bnav.innerHTML = `
-                <a href="/index.html" class="sw-bnav-item ${isHome ? "active" : ""}"><span class="sw-bnav-icon">🏠</span><span>Home</span></a>
-                <a href="/pages/shop.html" class="sw-bnav-item ${isShop ? "active" : ""}"><span class="sw-bnav-icon">🗂️</span><span>Categories</span></a>
-                <button type="button" class="sw-bnav-item" id="thMobSearchFocus"><span class="sw-bnav-icon">🔍</span><span>Search</span></button>
-                <a href="/pages/account.html#orders" class="sw-bnav-item ${isAccount ? "active" : ""}"><span class="sw-bnav-icon">📦</span><span>Orders</span></a>
-                <a href="/pages/account.html" class="sw-bnav-item ${isAccount ? "active" : ""}"><span class="sw-bnav-icon">👤</span><span>Account</span></a>
+                <a href="/index.html" class="sw-bnav-item ${isHome ? "active" : ""}">${ICONS.home}<span>Home</span></a>
+                <a href="/pages/shop.html" class="sw-bnav-item ${isShop ? "active" : ""}">${ICONS.layoutGrid}<span>Categories</span></a>
+                <button type="button" class="sw-bnav-item" id="thMobSearchFocus">${ICONS.search}<span>Search</span></button>
+                <a href="/pages/account.html#orders" class="sw-bnav-item ${isAccount ? "active" : ""}">${ICONS.package}<span>Orders</span></a>
+                <a href="/pages/account.html" class="sw-bnav-item ${isAccount ? "active" : ""}">${ICONS.user}<span>Account</span></a>
             `;
             document.body.appendChild(bnav);
             const sb = document.getElementById("thMobSearchFocus");
@@ -354,7 +444,7 @@
             banner.innerHTML = `
                 <div>
                     <strong style="color:#D6B45C;">Install THULIRVA on iPhone</strong><br>
-                    Tap <strong>Share</strong> ⎋ then <strong>Add to Home Screen</strong> for instant app access &amp; notifications.
+                    Tap <strong>Share</strong> then <strong>Add to Home Screen</strong> for instant app access &amp; notifications.
                 </div>
                 <button type="button" style="background:#D6B45C;color:#174B36;border:none;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;" onclick="localStorage.setItem('thulirva_ios_pwa_dismissed','1');this.parentElement.remove();">Got it</button>
             `;

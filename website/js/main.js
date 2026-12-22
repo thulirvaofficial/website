@@ -23,6 +23,23 @@ const API = "/api";
 })();
 
 /* ---- Premium Mobile Navigation Drawer with Backdrop & Touch Controls ---- */
+const TH_LUCIDE = {
+    home: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+    bag: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+    repeat: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+    leaf: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+    sprout: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
+    phone: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+    smartphone: `<svg class="lucide-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>`,
+    user: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    cart: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
+    bell: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+    menu: `<svg class="lucide-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>`,
+    close: `<svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+    clock: `<svg class="lucide-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    mapPin: `<svg class="lucide-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`
+};
+
 function initMobileNavigationDrawer() {
     const mobileNav = document.getElementById("mobileNavigation");
     const menuBtn = document.getElementById("mobileMenuButton");
@@ -41,7 +58,7 @@ function initMobileNavigationDrawer() {
         appBtn.href = `${rootPrefix}download-app.html`;
         appBtn.className = "mobile-get-app-btn";
         appBtn.title = "Download THULIRVA Android App";
-        appBtn.innerHTML = "📲 <span>Get App</span>";
+        appBtn.innerHTML = `${TH_LUCIDE.smartphone} <span>Get App</span>`;
         if (menuBtn && menuBtn.parentElement === headerActions) {
             headerActions.insertBefore(appBtn, menuBtn);
         } else {
@@ -69,7 +86,7 @@ function initMobileNavigationDrawer() {
                     <span class="mobile-nav-drawer-tagline">AGRO &amp; DAIRY PRODUCTS</span>
                 </div>
             </div>
-            <button class="mobile-nav-drawer-close" id="mobileNavCloseBtn" aria-label="Close navigation menu" title="Close menu">✕</button>
+            <button class="mobile-nav-drawer-close" id="mobileNavCloseBtn" aria-label="Close navigation menu" title="Close menu">${TH_LUCIDE.close}</button>
         </div>
 
         <div class="mobile-nav-trust-banner">
@@ -80,43 +97,38 @@ function initMobileNavigationDrawer() {
             <div class="mobile-nav-group-label">EXPLORE &amp; SHOP</div>
             <nav class="mobile-nav-menu-list">
                 <a href="${rootPrefix}index.html" class="mobile-nav-link ${filename === 'index.html' || filename === '' ? 'active' : ''}">
-                    <span class="nav-link-icon">🏠</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.home}</span>
                     <span class="nav-link-label">Home</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
                 <a href="${pagesPrefix}shop.html" class="mobile-nav-link ${filename === 'shop.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">🛍️</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.bag}</span>
                     <span class="nav-link-label">Shop</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
                 <a href="${pagesPrefix}subscriptions.html" class="mobile-nav-link ${filename === 'subscriptions.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">🥛</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.repeat}</span>
                     <span class="nav-link-label">Subscriptions</span>
                     <span class="nav-link-badge">Daily Morning</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
                 <a href="${pagesPrefix}about.html" class="mobile-nav-link ${filename === 'about.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">🌿</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.leaf}</span>
                     <span class="nav-link-label">About Us</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
                 <a href="${pagesPrefix}farms.html" class="mobile-nav-link ${filename === 'farms.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">🐄</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.sprout}</span>
                     <span class="nav-link-label">Our Farms</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
-                <a href="${pagesPrefix}recipes.html" class="mobile-nav-link ${filename === 'recipes.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">🍲</span>
-                    <span class="nav-link-label">Recipes</span>
-                    <span class="nav-link-chevron">›</span>
-                </a>
                 <a href="${pagesPrefix}contact.html" class="mobile-nav-link ${filename === 'contact.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">📞</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.phone}</span>
                     <span class="nav-link-label">Contact Us</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
                 <a href="${rootPrefix}download-app.html" class="mobile-nav-link ${filename === 'download-app.html' ? 'active' : ''}" style="background: linear-gradient(135deg, #FAF5E4, #FFF8E1); border: 1px solid rgba(212, 175, 55, 0.45); margin-top: 6px;">
-                    <span class="nav-link-icon">📲</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.smartphone}</span>
                     <span class="nav-link-label" style="color: #123F2B; font-weight: 700;">Get App</span>
                     <span class="nav-link-badge" style="background: #123F2B; color: #E6B943;">Android APK</span>
                     <span class="nav-link-chevron">›</span>
@@ -126,12 +138,12 @@ function initMobileNavigationDrawer() {
             <div class="mobile-nav-group-label" style="margin-top: 14px;">MY ACCOUNT &amp; CART</div>
             <nav class="mobile-nav-menu-list">
                 <a href="${pagesPrefix}account.html" class="mobile-nav-link ${filename === 'account.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">👤</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.user}</span>
                     <span class="nav-link-label">My Orders &amp; Account</span>
                     <span class="nav-link-chevron">›</span>
                 </a>
                 <a href="${pagesPrefix}cart.html" class="mobile-nav-link ${filename === 'cart.html' ? 'active' : ''}">
-                    <span class="nav-link-icon">🛒</span>
+                    <span class="nav-link-icon">${TH_LUCIDE.cart}</span>
                     <span class="nav-link-label">Shopping Cart</span>
                     <span class="nav-link-cart-count" id="drawerCartCount">0</span>
                     <span class="nav-link-chevron">›</span>
@@ -140,15 +152,15 @@ function initMobileNavigationDrawer() {
 
             <div class="mobile-nav-drawer-footer">
                 <a href="tel:9360671533" class="mobile-nav-phone-pill">
-                    <span class="phone-pill-icon">📞</span>
+                    <span class="phone-pill-icon">${TH_LUCIDE.phone}</span>
                     <div class="phone-pill-text">
                         <span class="phone-pill-title">Doorstep Order Helpline</span>
                         <span class="phone-pill-num">93606 71533</span>
                     </div>
                 </a>
                 <div class="mobile-nav-hours">
-                    <span>🕐 Daily Morning Dispatch: 6:00 AM – 8:00 PM</span>
-                    <span>📍 Kanchipuram &bull; Chennai</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;">${TH_LUCIDE.clock} Daily Morning Dispatch: 6:00 AM – 8:00 PM</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;">${TH_LUCIDE.mapPin} Kanchipuram &bull; Chennai</span>
                 </div>
             </div>
         </div>
@@ -182,7 +194,7 @@ function initMobileNavigationDrawer() {
         }
         if (menuBtn) {
             menuBtn.setAttribute("aria-expanded", "true");
-            menuBtn.textContent = "✕";
+            menuBtn.innerHTML = TH_LUCIDE.close;
         }
         updateDrawerCartCount();
     }
@@ -202,7 +214,7 @@ function initMobileNavigationDrawer() {
         }
         if (menuBtn) {
             menuBtn.setAttribute("aria-expanded", "false");
-            menuBtn.textContent = "☰";
+            menuBtn.innerHTML = TH_LUCIDE.menu;
         }
     }
 
@@ -272,14 +284,12 @@ if (window.location.pathname.includes("checkout.html") || window.location.pathna
 }
 
 /* ---- Quick Header Search Interaction ---- */
-document.querySelectorAll(".header-icon, #searchBtn").forEach(btn => {
-    if (btn.textContent.includes("🔍") || btn.id === "searchBtn") {
-        btn.addEventListener("click", () => {
-            const isPages = window.location.pathname.includes("/pages/");
-            const shopUrl = isPages ? "shop.html" : "pages/shop.html";
-            window.location.href = shopUrl;
-        });
-    }
+document.querySelectorAll("#searchBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const isPages = window.location.pathname.includes("/pages/");
+        const shopUrl = isPages ? "shop.html" : "pages/shop.html";
+        window.location.href = shopUrl;
+    });
 });
 
 /* ---- Sticky header shadow on scroll ---- */
@@ -700,7 +710,7 @@ async function initOffersDrawer() {
         mCart.className = "mobile-floating-cart-btn";
         mCart.id = "mobileFloatingCartBtn";
         mCart.setAttribute("aria-label", "Go to Cart");
-        mCart.innerHTML = `🛒 <span>Cart</span> <span class="mobile-floating-cart-count" id="mobileFloatingCartCount">0</span>`;
+        mCart.innerHTML = `${TH_LUCIDE.cart} <span>Cart</span> <span class="mobile-floating-cart-count" id="mobileFloatingCartCount">0</span>`;
         document.body.appendChild(mCart);
         updateCartCount();
     }
@@ -1120,7 +1130,7 @@ function initNotificationCenter() {
     wrap.className = "notif-bell-wrap";
     wrap.innerHTML = `
         <button type="button" class="header-icon notif-bell-btn" id="notifBellBtn" title="Notifications" aria-label="Notifications">
-            🔔<span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+            ${TH_LUCIDE.bell}<span class="notif-badge" id="notifBadge" style="display:none;">0</span>
         </button>
         <div class="notif-dropdown" id="notifDropdown" style="display:none;">
             <div class="notif-dropdown-header">

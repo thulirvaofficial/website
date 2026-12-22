@@ -69,7 +69,7 @@ function renderCartPage() {
         layout.innerHTML = `
             <div class="empty-state" style="grid-column:1/-1;padding:80px 20px">
                 <div class="empty-icon">${isKc ? "🐟" : "🛒"}</div>
-                <h3>${isKc ? "Your KC Meat & Seafood cart is empty" : "Your cart is empty"}</h3>
+                <h3>${isKc ? "Your Kari &amp; Catch cart is empty" : "Your cart is empty"}</h3>
                 <p>${isKc ? "Browse fresh Chicken, Mutton, Fish, Prawns & Seafood cuts for scheduled pre-order." : "Looks like you haven't added anything yet."}</p>
                 <a href="shop.html?service=${encodeURIComponent(activeSvc)}" class="btn btn-primary" style="margin-top:24px">Start Shopping →</a>
             </div>`;

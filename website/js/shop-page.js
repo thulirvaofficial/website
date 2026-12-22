@@ -13,7 +13,7 @@ async function initShop() {
     const heroTitle = document.querySelector(".shop-hero h1, .page-hero h1");
     const heroSub = document.querySelector(".shop-hero p, .page-hero p");
     if (heroTitle) {
-        heroTitle.textContent = activeSvc === "meat_seafood" ? "KC Meat & Seafood" : "Our Daily Essentials";
+        heroTitle.textContent = activeSvc === "meat_seafood" ? "Kari & Catch" : "Our Daily Essentials";
     }
     if (heroSub) {
         heroSub.textContent = activeSvc === "meat_seafood"
@@ -43,7 +43,7 @@ async function initShop() {
             const isKc = activeSvc === "meat_seafood";
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
                 <div class="empty-icon">${isKc ? "🐟" : "🌾"}</div>
-                <h3>${isKc ? "Unable to load KC Meat & Seafood catalog" : "Unable to load products right now"}</h3>
+                <h3>${isKc ? "Unable to load Kari &amp; Catch catalog" : "Unable to load products right now"}</h3>
                 <p>Please check your connection and try again.</p>
                 <button class="btn btn-primary mt-2" onclick="initShop()">🔄 Retry</button>
             </div>`;
