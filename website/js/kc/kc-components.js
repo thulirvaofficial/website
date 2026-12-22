@@ -852,16 +852,20 @@
     }
 
     async function fetchKcOrdersForUser() {
-        const user = C.getUser();
-        const identifier = user?.id || user?.email || user?.phone;
-        if (!identifier) return { authRequired: true, orders: [] };
-        const headers = {};
         const tok = C.getToken();
-        if (tok) headers["Authorization"] = `Bearer ${tok}`;
-        const res = await fetch(`/api/orders/user/${encodeURIComponent(identifier)}?service_type=${C.KC_SERVICE}`, { headers, cache: "no-store" });
+        if (!tok) return { authRequired: true, orders: [], counts: { all: 0, active: 0, preorders: 0, history: 0 } };
+        const res = await fetch(`/api/orders/my-orders?service_type=${C.KC_SERVICE}`, {
+            headers: { "Authorization": `Bearer ${tok}` },
+            cache: "no-store"
+        });
+        if (res.status === 401) return { authRequired: true, orders: [], counts: { all: 0, active: 0, preorders: 0, history: 0 } };
         const data = await res.json();
         const orders = (data.orders || []).filter(o => String(o.service_type || "").toLowerCase() === C.KC_SERVICE);
-        return { authRequired: false, orders };
+        return {
+            authRequired: false,
+            orders,
+            counts: data.counts || { all: orders.length, active: 0, preorders: 0, history: 0 }
+        };
     }
 
     function showKcOrderDetailsModal(o) {
@@ -969,6 +973,7 @@
         }
 
         const allOrders = fetched.orders;
+        const serverCounts = fetched.counts || null;
         const isPreorder = (o) => Boolean(o.scheduled_delivery_date || o.scheduled_slot_id || o.scheduled_slot_label);
         const isActive = (o) => {
             const st = kcOrderStatusMeta(o).cls;
@@ -982,10 +987,10 @@
         const params = new URLSearchParams(window.location.search);
         let activeTab = params.get("tab") || "all";
         const tabs = [
-            { id: "all", label: "All Orders", list: allOrders },
-            { id: "active", label: "Active", list: allOrders.filter(isActive) },
-            { id: "preorders", label: "Pre-Orders", list: allOrders.filter(isPreorder) },
-            { id: "history", label: "Order History", list: allOrders.filter(isHistory) }
+            { id: "all", label: "All Orders", list: allOrders, count: serverCounts ? serverCounts.all : allOrders.length },
+            { id: "active", label: "Active Orders", list: allOrders.filter(isActive), count: serverCounts ? serverCounts.active : allOrders.filter(isActive).length },
+            { id: "preorders", label: "Pre-Orders", list: allOrders.filter(isPreorder), count: serverCounts ? serverCounts.preorders : allOrders.filter(isPreorder).length },
+            { id: "history", label: "Order History", list: allOrders.filter(isHistory), count: serverCounts ? serverCounts.history : allOrders.filter(isHistory).length }
         ];
         if (!tabs.some(t => t.id === activeTab)) activeTab = "all";
 
@@ -996,7 +1001,7 @@
                     ${tabs.map(t => `
                         <button type="button" role="tab" class="kc-filter-pill ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">
                             <span>${t.label}</span>
-                            <span class="cnt">${t.list.length}</span>
+                            <span class="cnt">${t.count}</span>
                         </button>
                     `).join("")}
                 </div>
@@ -1091,6 +1096,8 @@
         }
 
         const initials = String(user.name || user.email || "KC").trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+        const rawCustId = String(user.id || "").trim();
+        const displayCustId = rawCustId ? (rawCustId.startsWith("USR-") ? rawCustId : `USR-${rawCustId}`) : "MEMBER";
         mount.innerHTML = `
             <section class="kc-profile-card">
                 <div class="kc-acc-avatar">${C.esc(initials)}</div>
@@ -1098,6 +1105,7 @@
                     <h2 id="kcAccName">${C.esc(user.name || "Customer")}</h2>
                     <p id="kcAccEmail">${C.esc(user.email || "No email added")}</p>
                     <p id="kcAccPhone">${C.esc(user.phone || "No phone added")}</p>
+                    <p style="font-size:11px;color:#E8C66F;margin-top:3px;font-weight:700;">Customer ID: #${C.esc(displayCustId)}</p>
                 </div>
                 <button type="button" class="kc-btn kc-btn-gold kc-btn-sm" id="kcEditProfileBtn">${KC_ICONS.edit} Manage</button>
             </section>
@@ -1181,17 +1189,20 @@
             </section>
         `;
 
-        // Live KC counts (strictly separated)
+        // Live KC counts from server (strictly separated)
         fetchKcOrdersForUser().then(r => {
             if (r.authRequired) return;
-            document.getElementById("kcStatOrders").textContent = String(r.orders.length);
-            const activeCount = r.orders.filter(o => !["delivered", "cancelled"].includes(kcOrderStatusMeta(o).cls)).length;
-            document.getElementById("kcStatActive").textContent = String(activeCount);
+            document.getElementById("kcStatOrders").textContent = String(r.counts ? r.counts.all : r.orders.length);
+            document.getElementById("kcStatActive").textContent = String(r.counts ? r.counts.active : 0);
         }).catch(() => {});
 
         const loadAddresses = async () => {
-            const uid = user.id || 1;
-            const d = await fetch(`/api/addresses/user/${encodeURIComponent(uid)}`, { cache: "no-store" }).then(r => r.json());
+            const uid = String(user.id || "1").replace(/^USR-/i, "");
+            const tok = C.getToken();
+            const d = await fetch(`/api/addresses/user/${encodeURIComponent(uid)}`, {
+                headers: tok ? { "Authorization": `Bearer ${tok}` } : {},
+                cache: "no-store"
+            }).then(r => r.json());
             return Array.isArray(d.addresses) ? d.addresses : [];
         };
 
@@ -1380,7 +1391,7 @@
 
     if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
         const locScript = document.createElement("script");
-        locScript.src = "/js/location-serviceability.js?v=20261224";
+        locScript.src = "/js/location-serviceability.js?v=20261225";
         locScript.async = true;
         document.head.appendChild(locScript);
     }

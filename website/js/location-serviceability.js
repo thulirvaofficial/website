@@ -37,7 +37,24 @@
     let fullMap = null;
     let gMapsLoaded = false;
     let gMapsPromise = null;
+    let gMapsAuthError = null;
     let placesService = null;
+
+    // Never hide Google Maps authorization failures with CSS — surface actionable diagnostics
+    const prevAuthFailure = window.gm_authFailure;
+    window.gm_authFailure = function () {
+        gMapsAuthError = "Google Maps authorization failed. Verify Maps JavaScript API, Cloud Billing, and HTTP referrer restrictions for this domain.";
+        gMapsLoaded = false;
+        const pinEl = document.getElementById("thFullMapPin");
+        if (pinEl) pinEl.style.display = "none";
+        const canvas = document.getElementById("thFullMapCanvas");
+        if (canvas) {
+            canvas.innerHTML = `<div class="th-fullmap-fallback"><strong>Google Maps Authorization Error</strong><p>${esc(gMapsAuthError)}</p><p style="margin-top:8px;opacity:0.75;">You can still search addresses or use GPS above to verify backend delivery polygons.</p></div>`;
+        }
+        const alertEl = document.getElementById("thFullMapAlert");
+        if (alertEl) { alertEl.className = "th-fullmap-alert err"; alertEl.textContent = gMapsAuthError; }
+        if (typeof prevAuthFailure === "function") prevAuthFailure();
+    };
     let pendingLocation = null;
     let previewSeq = 0;
     let idleTimer = null;
@@ -690,12 +707,24 @@
     }
 
     function loadGoogleMapsOnce() {
+        if (gMapsAuthError) return Promise.resolve(false);
         if (gMapsLoaded && window.google?.maps) return Promise.resolve(true);
+        if (document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]') && window.google?.maps) {
+            gMapsLoaded = true;
+            return Promise.resolve(true);
+        }
         if (gMapsPromise) return gMapsPromise;
         gMapsPromise = (async () => {
             try {
                 const cfg = await fetch("/api/serviceability/maps-config").then(r => r.json());
-                if (!cfg?.keyConfigured || !cfg?.apiKey) return false;
+                if (!cfg?.keyConfigured || !cfg?.apiKey) {
+                    gMapsAuthError = cfg?.reason || "GOOGLE_MAPS_API_KEY is not configured on the backend server.";
+                    return false;
+                }
+                if (document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]')) {
+                    gMapsLoaded = Boolean(window.google?.maps);
+                    return gMapsLoaded;
+                }
                 await new Promise((resolve, reject) => {
                     const s = document.createElement("script");
                     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.apiKey)}&libraries=places`;
@@ -706,7 +735,7 @@
                     s.onerror = () => { clearTimeout(t); reject(new Error("failed")); };
                     document.head.appendChild(s);
                 });
-                gMapsLoaded = Boolean(window.google?.maps);
+                gMapsLoaded = Boolean(window.google?.maps) && !gMapsAuthError;
                 return gMapsLoaded;
             } catch (_) {
                 gMapsPromise = null;
@@ -1018,6 +1047,25 @@
         }
         saveSelected(pendingLocation);
         applyAvailabilityUI(pendingLocation);
+        // Persist confirmed location against the unified authenticated customer account (if signed in)
+        const tok = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
+        if (tok) {
+            fetch("/api/serviceability/confirm-location", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${tok}` },
+                body: JSON.stringify({
+                    label: pendingLocation.label,
+                    street: pendingLocation.street,
+                    area: pendingLocation.label,
+                    city: pendingLocation.city,
+                    state: pendingLocation.state,
+                    pincode: pendingLocation.pincode,
+                    address: pendingLocation.address,
+                    latitude: pendingLocation.latitude,
+                    longitude: pendingLocation.longitude
+                })
+            }).catch(() => {});
+        }
         document.getElementById("thLocFullMapOverlay")?.classList.remove("open");
         document.getElementById("thLocModalBg")?.classList.remove("open");
         unlockBodyScroll();
@@ -1224,11 +1272,13 @@
         if (!ok) {
             if (pinEl) pinEl.style.display = "none";
             if (canvas) {
+                const headline = gMapsAuthError ? "Google Maps Configuration Notice" : "Interactive Map Tiles Unavailable";
+                const desc = gMapsAuthError || "Live Google Maps tiles could not load in this browser/network. Use the search bar above or tap the GPS button to verify exact polygon delivery coverage.";
                 canvas.innerHTML = `
                     <div class="th-fullmap-fallback">
                         ${ICONS.map}
-                        <strong style="margin-top:10px;font-size:15px;">Interactive Map Tiles Unavailable</strong>
-                        <p>Live Google Maps tiles could not load in this browser/network. Use the search bar above or tap the GPS button to verify exact polygon delivery coverage.</p>
+                        <strong style="margin-top:10px;font-size:15px;">${esc(headline)}</strong>
+                        <p>${esc(desc)}</p>
                     </div>
                 `;
             }

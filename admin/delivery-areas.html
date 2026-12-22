@@ -180,6 +180,7 @@
                         <button type="button" class="dam-tool-btn" id="toolPolygon" onclick="setDrawMode('polygon')">Draw Polygon</button>
                         <button type="button" class="dam-tool-btn" id="toolCircle" onclick="setDrawMode('circle')">Draw Circle</button>
                         <button type="button" class="dam-tool-btn" onclick="clearDraftShape()">Clear Shape</button>
+                        <button type="button" class="dam-tool-btn" id="toolFullscreen" onclick="toggleAdminMapFullscreen()">Full Screen</button>
                     </div>
                     <div id="zoneMap">
                         <div class="dam-map-fallback" id="mapLoadingState">
@@ -431,6 +432,34 @@ function clearDraftShape() {
     setDrawMode(null);
 }
 
+function toggleAdminMapFullscreen() {
+    const mapEl = document.getElementById("zoneMap");
+    const btn = document.getElementById("toolFullscreen");
+    if (!mapEl) return;
+    const isFull = mapEl.dataset.full === "1";
+    if (!isFull) {
+        mapEl.dataset.prevStyle = mapEl.getAttribute("style") || "";
+        mapEl.dataset.full = "1";
+        mapEl.style.cssText = "position:fixed;inset:0;width:100vw;height:100dvh;z-index:9990;border-radius:0;margin:0;";
+        if (btn) {
+            btn.textContent = "Exit Full Screen";
+            btn.style.cssText = "position:fixed;top:14px;right:14px;z-index:9995;background:#171717;color:#E8C66F;border:1.5px solid #D4A63D;";
+        }
+        document.body.style.overflow = "hidden";
+    } else {
+        mapEl.dataset.full = "0";
+        mapEl.setAttribute("style", mapEl.dataset.prevStyle || "");
+        if (btn) {
+            btn.textContent = "Full Screen";
+            btn.removeAttribute("style");
+        }
+        document.body.style.overflow = "";
+    }
+    if (gMap && window.google?.maps?.event) {
+        setTimeout(() => google.maps.event.trigger(gMap, "resize"), 100);
+    }
+}
+
 function captureOverlayGeometry(overlay, type) {
     if (type === "circle") {
         const c = overlay.getCenter();
@@ -461,10 +490,15 @@ function captureOverlayGeometry(overlay, type) {
 }
 
 async function initGoogleMaps() {
+    window.gm_authFailure = function () {
+        googleMapsReady = false;
+        const msg = "Google Maps authorization failed. Verify Maps JavaScript API, Cloud Billing, and HTTP referrer restrictions for this domain in Google Cloud Console.";
+        document.getElementById("zoneMap").innerHTML = `<div class="dam-map-fallback"><strong style="color:#991B1B;">Google Maps Authorization Error</strong><p style="font-size:13px;color:#475569;max-width:460px;margin-top:6px;">${msg}</p></div>`;
+    };
     try {
         const cfgRes = await fetch("/api/serviceability/maps-config");
         const cfg = await cfgRes.json();
-        if (!cfg.keyConfigured || !cfg.apiKey) throw new Error("Google Maps key not configured");
+        if (!cfg.keyConfigured || !cfg.apiKey) throw new Error(cfg.reason || "GOOGLE_MAPS_API_KEY not configured on server");
 
         await new Promise((resolve, reject) => {
             const s = document.createElement("script");

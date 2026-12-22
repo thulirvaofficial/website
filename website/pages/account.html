@@ -224,9 +224,10 @@
                 <!-- Tab 1: Orders -->
                 <div id="tabOrders" class="account-tab-content">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">My Farm Orders</h2>
+                        <h2 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:24px; color:var(--forest-green);">My Farm Orders</h2>
                         <a href="shop.html" class="btn btn-primary btn-sm">Shop Fresh Produce &rarr;</a>
                     </div>
+                    <div id="thOrderSegTabs" role="tablist" aria-label="Order Filters" style="display:flex; gap:8px; overflow-x:auto; padding:2px 0 16px; scrollbar-width:none;"></div>
                     <div id="userOrdersList">
                         <!-- Injected via JavaScript -->
                     </div>
@@ -236,7 +237,7 @@
                 <div id="tabSubscriptions" class="account-tab-content" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
                         <div>
-                            <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">Daily Morning Milk Subscription</h2>
+                            <h2 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:24px; color:var(--forest-green);">Daily Morning Milk Subscription</h2>
                             <p style="font-size:13px; color:var(--text-muted); margin:0;">Delivered fresh to your doorstep before 7:00 AM every morning</p>
                         </div>
                         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -252,7 +253,7 @@
                 <!-- Tab: Wallet & Rewards -->
                 <div id="tabRewards" class="account-tab-content" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">Wallet, Loyalty &amp; Deposit Rewards</h2>
+                        <h2 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:24px; color:var(--forest-green);">Wallet, Loyalty &amp; Deposit Rewards</h2>
                         <button type="button" class="btn btn-outline btn-sm" onclick="loadAccountRewardsDashboard()">🔄 Refresh</button>
                     </div>
                     <div id="rewardsDashboardRoot"></div>
@@ -261,7 +262,7 @@
                 <!-- Tab 3: Addresses -->
                 <div id="tabAddresses" class="account-tab-content" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green);">Saved Delivery Addresses</h2>
+                        <h2 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:24px; color:var(--forest-green);">Saved Delivery Addresses</h2>
                         <button class="btn btn-primary btn-sm" onclick="openAddressModal()">＋ Add New Address</button>
                     </div>
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;" id="addressesGrid">
@@ -271,7 +272,7 @@
 
                 <!-- Tab 4: Profile -->
                 <div id="tabProfile" class="account-tab-content" style="display:none;">
-                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:24px; color:var(--forest-green); margin-bottom:20px;">Profile Information</h2>
+                    <h2 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:24px; color:var(--forest-green); margin-bottom:20px;">Profile Information</h2>
                     <div class="contact-form-card" style="box-shadow:none; border:1px solid var(--border); border-radius:var(--radius-lg); background:white; padding:30px;">
                         
                         <!-- Profile Photo Upload -->
@@ -686,16 +687,16 @@ async function initAccount() {
         }
     } catch (_) {}
 
-    // Ensure user has a distinct User ID
-    const userId = currentUser.id ? (String(currentUser.id).startsWith("USR-") ? currentUser.id : "USR-" + currentUser.id) : ("USR-" + Math.floor(1000 + Math.random() * 9000));
-    currentUser.id = userId;
+    // Preserve genuine numeric/server customer ID (format display prefix only!)
+    const rawUserId = currentUser.id != null ? String(currentUser.id).trim() : "";
+    const displayUserId = rawUserId ? (rawUserId.startsWith("USR-") ? rawUserId : "USR-" + rawUserId) : ("USR-" + Math.floor(1000 + Math.random() * 9000));
     localStorage.setItem('thulirva_user', JSON.stringify(currentUser));
 
     document.getElementById("userGreeting").textContent = `Welcome, ${currentUser.name || 'Customer'}`;
     document.getElementById("userNameDisplay").textContent = currentUser.name || "Customer";
     document.getElementById("userContactDisplay").textContent = currentUser.phone || currentUser.email || "Farm Member";
     if (document.getElementById("userIdDisplay")) {
-        document.getElementById("userIdDisplay").textContent = `User ID: #${userId}`;
+        document.getElementById("userIdDisplay").textContent = `Customer ID: #${displayUserId}`;
     }
 
     // Synchronize Profile Photo
@@ -787,35 +788,80 @@ function switchUserTab(tab, btn) {
     if (tab === 'profile') document.getElementById('tabProfile').style.display = 'block';
 }
 
+let thOrderFilterTab = "all";
+let thLastServerCounts = null;
+
 async function renderUserOrders() {
     const list = document.getElementById("userOrdersList");
-    const allLocalOrders = JSON.parse(localStorage.getItem('thulirva_my_orders') || '[]');
+    const segEl = document.getElementById("thOrderSegTabs");
+    const token = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
     const isKcOrder = (o) => {
         const st = String(o?.service_type || "").toLowerCase().trim();
         return st === "meat_seafood" || st === "kc" || st === "kari_and_catch";
     };
-    let orders = allLocalOrders.filter(o => isOrderForCurrentUser(o) && !isKcOrder(o));
-    
-    if (currentUser.id || currentUser.email || currentUser.phone) {
+
+    let orders = [];
+    let authDenied = false;
+
+    if (token) {
         try {
-            const ident = currentUser.id || currentUser.email || currentUser.phone;
-            const res = await fetch(`/api/orders/user/${encodeURIComponent(ident)}?service_type=daily_essentials`, { cache: "no-store" });
-            if (res.ok) {
+            const res = await fetch("/api/orders/my-orders?service_type=agro_dairy", {
+                headers: { "Authorization": `Bearer ${token}` },
+                cache: "no-store"
+            });
+            if (res.status === 401) {
+                authDenied = true;
+            } else if (res.ok) {
                 const data = await res.json();
-                if (data.orders && data.orders.length) {
-                    data.orders.forEach(ro => {
-                        if (!isOrderForCurrentUser(ro) || isKcOrder(ro)) return;
-                        const match = orders.find(mo => mo.id == ro.id);
-                        if (match) {
-                            if (ro.order_status) match.order_status = ro.order_status;
-                        } else {
-                            orders.unshift(ro);
-                        }
-                    });
-                }
+                thLastServerCounts = data.counts || null;
+                orders = Array.isArray(data.orders) ? data.orders.filter(ro => !isKcOrder(ro)) : [];
             }
         } catch {}
+    } else {
+        authDenied = true;
     }
+
+    if (authDenied && !orders.length) {
+        const allLocalOrders = JSON.parse(localStorage.getItem('thulirva_my_orders') || '[]');
+        orders = allLocalOrders.filter(o => isOrderForCurrentUser(o) && !isKcOrder(o));
+    }
+
+    const isHistOrder = (o) => {
+        const s = String(o.order_status || o.status || "pending").toLowerCase();
+        return s === "delivered" || s === "cancelled" || s === "rejected";
+    };
+    const activeOrders = orders.filter(o => !isHistOrder(o));
+    const historyOrders = orders.filter(isHistOrder);
+    const counts = thLastServerCounts || { all: orders.length, active: activeOrders.length, history: historyOrders.length };
+    const subCount = Array.isArray(savedSubscriptions) ? savedSubscriptions.length : 0;
+
+    if (segEl) {
+        const defs = [
+            { id: "all", label: "All Orders", count: counts.all },
+            { id: "active", label: "Active Orders", count: counts.active },
+            { id: "history", label: "Order History", count: counts.history },
+            { id: "subs", label: "Subscriptions", count: subCount }
+        ];
+        segEl.innerHTML = defs.map(d => {
+            const on = thOrderFilterTab === d.id;
+            return `<button type="button" role="tab" aria-selected="${on}" data-th-ord-tab="${d.id}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid ${on ? 'var(--forest-green)' : 'var(--border)'};background:${on ? 'var(--forest-green)' : '#FFFFFF'};color:${on ? '#FFFFFF' : 'var(--text-dark)'};font-size:13px;font-weight:700;font-family:inherit;white-space:nowrap;cursor:pointer;flex-shrink:0;"><span>${d.label}</span><span style="font-size:11px;padding:1px 7px;border-radius:999px;background:${on ? 'var(--gold)' : 'var(--pale-green)'};color:${on ? 'var(--forest-green)' : 'var(--forest-green)'};">${d.count}</span></button>`;
+        }).join("");
+        segEl.querySelectorAll("[data-th-ord-tab]").forEach(btn => {
+            btn.onclick = () => {
+                const next = btn.dataset.thOrdTab;
+                if (next === "subs") {
+                    const subNavBtn = document.querySelectorAll('.cart-layout button')[1];
+                    if (subNavBtn) switchUserTab('subscriptions', subNavBtn);
+                    return;
+                }
+                thOrderFilterTab = next;
+                renderUserOrders();
+            };
+        });
+    }
+
+    if (thOrderFilterTab === "active") orders = activeOrders;
+    else if (thOrderFilterTab === "history") orders = historyOrders;
 
     currentOrdersList = orders;
 
@@ -854,7 +900,7 @@ async function renderUserOrders() {
             <div style="background:white; border:1px solid var(--border); border-radius:var(--radius-lg); padding:22px; margin-bottom:20px; box-shadow:var(--shadow-sm);">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:14px; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
                     <div>
-                        <span style="font-weight:700; color:var(--forest-green); font-size:17px;">Order #${o.id}</span>
+                        <span style="font-weight:700; color:var(--forest-green); font-size:17px;">Order ${o.order_number || `#${o.id}`}</span>
                         <span style="font-size:12px; color:var(--text-muted); margin-left:10px;">Placed: ${o.created_at || 'Recent'}</span>
                         ${o.pickup_id ? `<span style="display:inline-block; margin-left:10px; background:#FAF5E6; border:1px solid #D8BC7A; color:#173F2D; font-weight:800; font-size:12px; padding:3px 10px; border-radius:999px;">🎫 Pickup ID: ${o.pickup_id}</span>` : ''}
                     </div>
