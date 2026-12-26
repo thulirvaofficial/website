@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seasonal Effects Manager | THULIRVA Admin</title>
+    <title>Festive Theme Manager | THULIRVA Admin</title>
     <link rel="icon" type="image/png" href="../assets/images/thulirva-favicon-512.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,13 +12,14 @@
     <style>
         .fe-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr); gap: 20px; align-items: start; }
         @media (max-width: 1120px) { .fe-grid { grid-template-columns: 1fr; } }
+        .fe-svc-tabs { display: inline-flex; gap: 6px; background: #E2E8F0; padding: 5px; border-radius: 12px; margin-bottom: 14px; }
+        .fe-svc-tabs button { padding: 9px 16px; border: 0; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; background: transparent; color: #334155; font-family: inherit; }
+        .fe-svc-tabs button.active { background: #174B36; color: #fff; box-shadow: 0 3px 10px rgba(23,75,54,0.22); }
+        #feTabKc.active { background: #171717; color: #E8C66F; }
         .fe-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
-        .fe-card h3 { margin: 0 0 12px; font-size: 15.5px; color: #174B36; }
-        .fe-fest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 9px; }
-        .fe-fest-btn {
-            border: 1.5px solid #E2E8F0; background: #F8FAFC; border-radius: 11px; padding: 11px; text-align: left;
-            cursor: pointer; transition: all 0.15s ease; font-family: inherit;
-        }
+        .fe-card h3 { margin: 0 0 12px; font-size: 15.5px; color: #174B36; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .fe-fest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 9px; }
+        .fe-fest-btn { border: 1.5px solid #E2E8F0; background: #F8FAFC; border-radius: 11px; padding: 12px; text-align: left; cursor: pointer; transition: all 0.15s ease; font-family: inherit; }
         .fe-fest-btn:hover { border-color: #174B36; background: #F0FDF4; }
         .fe-fest-btn.active { border-color: #174B36; background: #174B36; color: #fff; box-shadow: 0 6px 14px rgba(23,75,54,0.2); }
         .fe-fest-btn strong { display: block; font-size: 13px; margin-bottom: 2px; }
@@ -28,10 +29,7 @@
         .fe-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
         .fe-field input[type="datetime-local"], .fe-field select { width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 13px; box-sizing: border-box; }
         .fe-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
-        .fe-seg button {
-            padding: 9px 10px; border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #334155;
-            border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
-        }
+        .fe-seg button { padding: 9px 10px; border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #334155; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .fe-seg button.active { background: #174B36; color: #fff; border-color: #174B36; }
         .fe-slider-row { margin-bottom: 12px; }
         .fe-slider-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
@@ -39,25 +37,26 @@
         .fe-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         @media (max-width: 520px) { .fe-toggles { grid-template-columns: 1fr; } }
         .fe-toggle { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: #F8FAFC; }
-        .fe-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
-        .fe-btn { padding: 10px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; font-family: inherit; }
+        .fe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .fe-btn { padding: 10px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; font-family: inherit; }
         .fe-btn-primary { background: #174B36; color: #fff; }
+        .fe-btn-gold { background: #D4A63D; color: #171717; }
         .fe-btn-outline { background: #fff; border-color: #174B36; color: #174B36; }
-        .fe-btn-danger { background: #B91C1C; color: #fff; margin-left: auto; }
-        .fe-status-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+        .fe-btn-danger { background: #B91C1C; color: #fff; }
+        .fe-status-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
         .fe-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #F1F5F9; color: #334155; }
         .fe-pill.live { background: #DCFCE7; color: #166534; }
-        .fe-pill.off { background: #FEE2E2; color: #991B1B; }
         .fe-preview-wrap { border: 2px solid #CBD5E1; border-radius: 14px; overflow: hidden; background: #0F172A; }
         .fe-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: #1E293B; color: #fff; font-size: 12px; font-weight: 700; flex-wrap: wrap; }
         .fe-preview-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
         .fe-preview-tabs button { padding: 5px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #CBD5E1; font-size: 11px; font-weight: 700; cursor: pointer; }
         .fe-preview-tabs button.active { background: #D6B45C; color: #171717; border-color: #D6B45C; }
-        .fe-stage { background: #E2E8F0; padding: 14px; display: flex; justify-content: center; align-items: flex-start; min-height: 460px; overflow: hidden; }
-        .fe-frame-shell { width: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,0.18); background: #fff; transition: all 0.2s ease; }
-        .fe-frame-shell.mobile { width: 390px; max-width: 100%; border: 6px solid #1E293B; border-radius: 26px; }
-        #fePreviewFrame { width: 100%; height: 520px; border: 0; background: #fff; display: block; }
-        .fe-note { font-size: 12px; color: #64748B; background: #F8FAFC; border: 1px dashed #CBD5E1; padding: 10px 12px; border-radius: 10px; margin-top: 10px; line-height: 1.45; }
+        .fe-stage { background: #E2E8F0; padding: 14px; display: flex; justify-content: center; align-items: flex-start; min-height: 400px; overflow: hidden; }
+        .fe-frame-shell { border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,0.18); background: #fff; transform-origin: top left; position: relative; }
+        .fe-frame-slot { position: relative; overflow: hidden; border-radius: 10px; }
+        .fe-frame-shell.tablet { border: 6px solid #334155; border-radius: 18px; }
+        .fe-frame-shell.mobile { border: 8px solid #1E293B; border-radius: 26px; }
+        #fePreviewFrame { border: 0; background: #fff; display: block; width: 100%; height: 100%; }
         .fe-toast { position: fixed; bottom: 20px; right: 20px; background: #174B36; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 9999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
     </style>
 </head>
@@ -67,98 +66,88 @@
     <main class="main-content">
         <header class="topbar" id="adminTopbar"></header>
         <div class="page-container">
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                 <div>
-                    <h1 style="margin:0 0 4px; font-size:24px; color:#174B36;">Seasonal Effects Manager</h1>
-                    <p style="margin:0; font-size:13px; color:#64748B;">Minimal, luxury ambient effects strictly bounded below headers and above bottom navigation. Brand palettes remain unchanged.</p>
+                    <h1 style="margin:0 0 4px; font-size:24px; color:#174B36;">Festive Theme Manager</h1>
+                    <p style="margin:0; font-size:13px; color:#64748B;">Independent realistic seasonal experiences for Thulirva &amp; Kari &amp; Catch. Original brand colours stay untouched.</p>
                 </div>
-                <div style="font-size:12px; font-weight:700; color:#475569;">Server Time (Asia/Kolkata): <span id="feServerTime">—</span></div>
+                <div style="font-size:12px; font-weight:700; color:#475569;">Server Time (IST): <span id="feServerTime">—</span></div>
             </div>
 
             <div class="fe-status-strip">
                 <span class="fe-pill" id="feStatusTh">Thulirva: Loading...</span>
                 <span class="fe-pill" id="feStatusKc">Kari &amp; Catch: Loading...</span>
-                <span class="fe-pill" id="feStatusEmerg" style="display:none;">EMERGENCY DISABLED</span>
+            </div>
+
+            <div class="fe-svc-tabs" role="tablist">
+                <button type="button" id="feTabTh" class="active">Thulirva Config</button>
+                <button type="button" id="feTabKc">Kari &amp; Catch Config</button>
             </div>
 
             <div class="fe-grid">
                 <div>
                     <div class="fe-card">
-                        <h3>1. Select Festival</h3>
+                        <h3><span>1. Choose Festival Theme</span><small id="feEditingLabel" style="font-size:11.5px;color:#64748B;">Thulirva (Independent Config)</small></h3>
                         <div class="fe-fest-grid" id="feFestivalGrid"></div>
                     </div>
 
                     <div class="fe-card">
-                        <h3>2. Service Targeting &amp; Schedule (IST)</h3>
+                        <h3>2. Activation &amp; Automatic Schedule (Asia/Kolkata)</h3>
                         <div class="fe-row">
+                            <label class="fe-toggle">
+                                <input type="checkbox" id="feEnabled">
+                                <span>Enable Festive Effects</span>
+                            </label>
                             <div class="fe-field">
-                                <label for="feTarget">Target Service</label>
-                                <select id="feTarget">
-                                    <option value="both">Both (Thulirva + Kari &amp; Catch)</option>
-                                    <option value="thulirva">Thulirva Only (Cream / Green / Gold)</option>
-                                    <option value="kc">Kari &amp; Catch Only (Black / Gold / Ivory)</option>
-                                </select>
-                            </div>
-                            <div class="fe-field">
-                                <label for="feMode">Activation Mode</label>
                                 <select id="feMode">
-                                    <option value="auto">Automatic (Schedule Window)</option>
-                                    <option value="force_on">Active Immediately</option>
-                                    <option value="force_off">Paused / Off</option>
+                                    <option value="auto">Automatic (By Dates)</option>
+                                    <option value="force_on">Manual Override — ON Now</option>
+                                    <option value="force_off">Manual Override — OFF</option>
                                 </select>
                             </div>
                         </div>
-                        <label class="fe-toggle" style="margin-bottom:12px;">
-                            <input type="checkbox" id="feEnabled">
-                            <span>Enable Seasonal Effects</span>
+                        <label class="fe-toggle" style="margin-bottom:10px;">
+                            <input type="checkbox" id="feSchedEnabled">
+                            <span>Use Start &amp; End Dates (IST)</span>
                         </label>
-                        <div style="border-top:1px solid #E2E8F0; padding-top:12px;">
-                            <label class="fe-toggle" style="margin-bottom:10px;">
-                                <input type="checkbox" id="feSchedEnabled">
-                                <span>Schedule Activation &amp; Expiry (Asia/Kolkata)</span>
-                            </label>
-                            <div class="fe-row">
-                                <div class="fe-field">
-                                    <label for="feStart">Activation Date &amp; Time</label>
-                                    <input type="datetime-local" id="feStart">
-                                </div>
-                                <div class="fe-field">
-                                    <label for="feEnd">Expiration Date &amp; Time</label>
-                                    <input type="datetime-local" id="feEnd">
-                                </div>
-                            </div>
+                        <div class="fe-row">
+                            <div class="fe-field"><label for="feStart">Start Date &amp; Time</label><input type="datetime-local" id="feStart"></div>
+                            <div class="fe-field"><label for="feEnd">End Date &amp; Time</label><input type="datetime-local" id="feEnd"></div>
                         </div>
                     </div>
 
                     <div class="fe-card">
-                        <h3>3. Subtlety, Speed &amp; Safe Layers</h3>
+                        <h3>3. Intensity, Speed, Density &amp; Layers</h3>
                         <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Animation Intensity</label>
                         <div class="fe-seg" id="feIntensitySeg">
-                            <button type="button" data-level="low">Low (Whisper)</button>
-                            <button type="button" data-level="medium" class="active">Medium (Balanced)</button>
-                            <button type="button" data-level="high">High (Festive)</button>
+                            <button type="button" data-level="low">Low</button>
+                            <button type="button" data-level="medium" class="active">Medium</button>
+                            <button type="button" data-level="high">High</button>
                         </div>
 
                         <div class="fe-slider-row">
-                            <label><span>Animation Speed</span><span id="feSpeedVal">0.85×</span></label>
-                            <input type="range" id="feSpeed" min="0.4" max="1.8" step="0.05" value="0.85">
+                            <label><span>Animation Speed</span><span id="feSpeedVal">1.00×</span></label>
+                            <input type="range" id="feSpeed" min="0.4" max="2.0" step="0.05" value="1.0">
+                        </div>
+                        <div class="fe-slider-row">
+                            <label><span>Particle Density</span><span id="feDenVal">75%</span></label>
+                            <input type="range" id="feDensity" min="0.25" max="1.0" step="0.05" value="0.75">
                         </div>
 
-                        <div class="fe-toggles" style="margin-top:10px;">
-                            <label class="fe-toggle"><input type="checkbox" id="feDecParticles" checked><span>Ambient Particles</span></label>
-                            <label class="fe-toggle"><input type="checkbox" id="feDecLights" checked><span>Header-Edge Micro Lights</span></label>
-                            <label class="fe-toggle"><input type="checkbox" id="feDecCorners" checked><span>Outer Margin Accents</span></label>
-                            <label class="fe-toggle"><input type="checkbox" id="feDecPatterns" checked><span>2px Luminous Hairline</span></label>
+                        <div class="fe-toggles">
+                            <label class="fe-toggle"><input type="checkbox" id="feDecParticles" checked><span>Canvas Particles / Petals / Snow</span></label>
+                            <label class="fe-toggle"><input type="checkbox" id="feDecLights" checked><span>Header Lights / Snow Rim</span></label>
+                            <label class="fe-toggle"><input type="checkbox" id="feDecCorners" checked><span>Diyas / Lanterns / Cane / Webs</span></label>
+                            <label class="fe-toggle"><input type="checkbox" id="feDecAtmo" checked><span>Atmosphere / Fog / Clouds / Glow</span></label>
                         </div>
 
                         <div class="fe-actions">
                             <button type="button" class="fe-btn fe-btn-outline" id="fePreviewBtn">Refresh Preview</button>
-                            <button type="button" class="fe-btn fe-btn-outline" id="feSaveBtn">Save Draft / Schedule</button>
-                            <button type="button" class="fe-btn fe-btn-primary" id="fePublishBtn">Publish Live</button>
-                            <button type="button" class="fe-btn fe-btn-danger" id="feEmergencyBtn">Emergency Disable</button>
-                        </div>
-                        <div class="fe-note">
-                            Uses GPU CSS animations (zero heavy canvas loops), stays strictly beneath header text and above mobile bottom nav, respects <code>prefers-reduced-motion</code>, and pauses automatically when tabs are inactive.
+                            <button type="button" class="fe-btn fe-btn-outline" id="feSaveBtn">Save Draft</button>
+                            <button type="button" class="fe-btn fe-btn-primary" id="fePublishBtn">Publish to This Service</button>
+                            <button type="button" class="fe-btn fe-btn-gold" id="fePublishBothBtn">Publish to Both</button>
+                            <button type="button" class="fe-btn fe-btn-outline" id="feRestoreBtn">Restore Normal</button>
+                            <button type="button" class="fe-btn fe-btn-danger" id="feEmergencyBtn">Emergency Disable Both</button>
                         </div>
                     </div>
                 </div>
@@ -166,17 +155,18 @@
                 <div>
                     <div class="fe-preview-wrap">
                         <div class="fe-preview-head">
-                            <span>Live Preview (Exact Engine)</span>
+                            <span>Live Storefront Preview</span>
                             <div class="fe-preview-tabs">
-                                <button type="button" id="feTabTh" class="active">Thulirva</button>
-                                <button type="button" id="feTabKc">Kari &amp; Catch</button>
                                 <button type="button" id="feDevDesk" class="active">Desktop</button>
+                                <button type="button" id="feDevTab">Tablet</button>
                                 <button type="button" id="feDevMob">Mobile</button>
                             </div>
                         </div>
-                        <div class="fe-stage">
-                            <div class="fe-frame-shell" id="feFrameShell">
-                                <iframe id="fePreviewFrame" src="/index.html?festPreview=1" title="Seasonal Effects Live Preview"></iframe>
+                        <div class="fe-stage" id="feStage">
+                            <div class="fe-frame-slot" id="feFrameSlot">
+                                <div class="fe-frame-shell" id="feFrameShell">
+                                    <iframe id="fePreviewFrame" src="/index.html?festPreview=1" title="Festive Theme Live Preview"></iframe>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -188,191 +178,6 @@
 <div id="feToast" class="fe-toast"></div>
 
 <script src="js/admin-shell.js"></script>
-<script>
-const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
-const LEVEL_VALS = { low: { intensity: 0.38, density: 0.40 }, medium: { intensity: 0.65, density: 0.68 }, high: { intensity: 0.90, density: 0.95 } };
-let catalog = [];
-let selectedFestival = "diwali";
-let selectedLevel = "medium";
-let previewSvc = "thulirva";
-
-function showToast(msg, err = false) {
-    const t = document.getElementById("feToast");
-    t.textContent = msg;
-    t.style.background = err ? "#B91C1C" : "#174B36";
-    t.style.display = "block";
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => t.style.display = "none", 3200);
-}
-
-function readForm() {
-    const vals = LEVEL_VALS[selectedLevel] || LEVEL_VALS.medium;
-    return {
-        festival: selectedFestival,
-        target_service: document.getElementById("feTarget").value,
-        mode: document.getElementById("feMode").value,
-        enabled: document.getElementById("feEnabled").checked,
-        emergency_disable: false,
-        speed: Number(document.getElementById("feSpeed").value),
-        intensity_level: selectedLevel,
-        intensity: vals.intensity,
-        density: vals.density,
-        decorations: {
-            particles: document.getElementById("feDecParticles").checked,
-            lights: document.getElementById("feDecLights").checked,
-            corners: document.getElementById("feDecCorners").checked,
-            patterns: document.getElementById("feDecPatterns").checked
-        },
-        schedule: {
-            enabled: document.getElementById("feSchedEnabled").checked,
-            start_at: document.getElementById("feStart").value,
-            end_at: document.getElementById("feEnd").value
-        }
-    };
-}
-
-function pushPreview() {
-    const frame = document.getElementById("fePreviewFrame");
-    const cfg = readForm();
-    const shouldShow = cfg.target_service === "both" || cfg.target_service === previewSvc;
-    frame.contentWindow?.postMessage({
-        type: "THULIRVA_FESTIVAL_PREVIEW",
-        enabled: shouldShow,
-        effect: cfg
-    }, window.location.origin);
-}
-
-function renderCatalog() {
-    const grid = document.getElementById("feFestivalGrid");
-    grid.innerHTML = catalog.map(f => `
-        <button type="button" class="fe-fest-btn ${f.id === selectedFestival ? "active" : ""}" data-id="${f.id}">
-            <strong>${f.name}</strong>
-            <small>${f.tagline}</small>
-        </button>
-    `).join("");
-    grid.querySelectorAll(".fe-fest-btn").forEach(btn => {
-        btn.onclick = () => { selectedFestival = btn.dataset.id; renderCatalog(); pushPreview(); };
-    });
-}
-
-function syncLevelBtns() {
-    document.querySelectorAll("#feIntensitySeg button").forEach(b => {
-        b.classList.toggle("active", b.dataset.level === selectedLevel);
-    });
-}
-
-function updateStatusBadges(data) {
-    if (data.server_time_ist) {
-        document.getElementById("feServerTime").textContent = String(data.server_time_ist).replace("T", " ").replace("+05:30", " IST");
-    }
-    const th = data.status?.thulirva || {};
-    const kc = data.status?.kc || {};
-    const thEl = document.getElementById("feStatusTh");
-    const kcEl = document.getElementById("feStatusKc");
-    const emEl = document.getElementById("feStatusEmerg");
-    thEl.className = "fe-pill " + (th.active ? "live" : "");
-    thEl.textContent = `Thulirva: ${th.active ? `LIVE (${th.effect?.festival} • ${th.effect?.intensity_level || "medium"})` : th.reason || "Off"}`;
-    kcEl.className = "fe-pill " + (kc.active ? "live" : "");
-    kcEl.textContent = `Kari & Catch: ${kc.active ? `LIVE (${kc.effect?.festival} • ${kc.effect?.intensity_level || "medium"})` : kc.reason || "Off"}`;
-    emEl.style.display = data.config?.emergency_disable ? "inline-flex" : "none";
-    emEl.className = "fe-pill off";
-}
-
-function fillForm(cfg) {
-    selectedFestival = cfg.festival || "diwali";
-    selectedLevel = cfg.intensity_level || "medium";
-    document.getElementById("feTarget").value = cfg.target_service || "both";
-    document.getElementById("feMode").value = cfg.mode || "auto";
-    document.getElementById("feEnabled").checked = Boolean(cfg.enabled);
-    document.getElementById("feSpeed").value = cfg.speed ?? 0.85;
-    document.getElementById("feSpeedVal").textContent = `${Number(document.getElementById("feSpeed").value).toFixed(2)}×`;
-    document.getElementById("feDecParticles").checked = cfg.decorations?.particles !== false;
-    document.getElementById("feDecLights").checked = cfg.decorations?.lights !== false;
-    document.getElementById("feDecCorners").checked = cfg.decorations?.corners !== false;
-    document.getElementById("feDecPatterns").checked = cfg.decorations?.patterns !== false;
-    document.getElementById("feSchedEnabled").checked = Boolean(cfg.schedule?.enabled);
-    document.getElementById("feStart").value = cfg.schedule?.start_at || "";
-    document.getElementById("feEnd").value = cfg.schedule?.end_at || "";
-    syncLevelBtns();
-    renderCatalog();
-}
-
-async function loadState() {
-    const res = await fetch("/api/admin/festival-effects", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-    const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.message || "Unable to load seasonal effects");
-    catalog = data.catalog || [];
-    fillForm(data.config || {});
-    updateStatusBadges(data);
-    setTimeout(pushPreview, 450);
-}
-
-async function apiAction(url, method, body) {
-    const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: body ? JSON.stringify(body) : undefined
-    });
-    const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.message || "Request failed");
-    updateStatusBadges(data);
-    return data;
-}
-
-document.querySelectorAll("#feIntensitySeg button").forEach(btn => {
-    btn.onclick = () => { selectedLevel = btn.dataset.level; syncLevelBtns(); pushPreview(); };
-});
-document.getElementById("feSpeed").addEventListener("input", () => {
-    document.getElementById("feSpeedVal").textContent = `${Number(document.getElementById("feSpeed").value).toFixed(2)}×`;
-    pushPreview();
-});
-["feTarget","feMode","feEnabled","feDecParticles","feDecLights","feDecCorners","feDecPatterns"].forEach(id => {
-    document.getElementById(id).addEventListener("change", pushPreview);
-});
-document.getElementById("fePreviewFrame").addEventListener("load", () => setTimeout(pushPreview, 500));
-document.getElementById("fePreviewBtn").onclick = pushPreview;
-document.getElementById("feTabTh").onclick = () => {
-    previewSvc = "thulirva";
-    document.getElementById("feTabTh").classList.add("active");
-    document.getElementById("feTabKc").classList.remove("active");
-    document.getElementById("fePreviewFrame").src = "/index.html?festPreview=1";
-};
-document.getElementById("feTabKc").onclick = () => {
-    previewSvc = "kc";
-    document.getElementById("feTabKc").classList.add("active");
-    document.getElementById("feTabTh").classList.remove("active");
-    document.getElementById("fePreviewFrame").src = "/kc/index.html?festPreview=1";
-};
-document.getElementById("feDevDesk").onclick = () => {
-    document.getElementById("feDevDesk").classList.add("active");
-    document.getElementById("feDevMob").classList.remove("active");
-    document.getElementById("feFrameShell").classList.remove("mobile");
-    setTimeout(pushPreview, 150);
-};
-document.getElementById("feDevMob").onclick = () => {
-    document.getElementById("feDevMob").classList.add("active");
-    document.getElementById("feDevDesk").classList.remove("active");
-    document.getElementById("feFrameShell").classList.add("mobile");
-    setTimeout(pushPreview, 150);
-};
-document.getElementById("feSaveBtn").onclick = async () => {
-    try { const d = await apiAction("/api/admin/festival-effects", "PUT", readForm()); showToast(d.message || "Saved."); loadState(); }
-    catch (e) { showToast(e.message, true); }
-};
-document.getElementById("fePublishBtn").onclick = async () => {
-    try { const d = await apiAction("/api/admin/festival-effects/publish", "POST", readForm()); showToast(d.message || "Published live."); loadState(); }
-    catch (e) { showToast(e.message, true); }
-};
-document.getElementById("feEmergencyBtn").onclick = async () => {
-    if (!confirm("Immediately disable ALL seasonal effects on both Thulirva and Kari & Catch?")) return;
-    try { const d = await apiAction("/api/admin/festival-effects/emergency-disable", "POST"); showToast(d.message || "Disabled."); loadState(); }
-    catch (e) { showToast(e.message, true); }
-};
-
-if (window.initAdminShell) {
-    window.initAdminShell({ activePage: "festival-effects", breadcrumbs: [{ label: "Marketing" }, { label: "Seasonal Effects Manager" }] });
-}
-loadState().catch(err => showToast(err.message, true));
-</script>
+<script src="js/festive-admin.js?v=20261231f"></script>
 </body>
 </html>

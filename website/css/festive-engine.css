@@ -1,0 +1,312 @@
+/* ==========================================================================
+   THULIRVA & KARI & CATCH — PREMIUM REALISTIC FESTIVE ENGINE STYLES (v3.1)
+   - Strictly isolated per service (#thFestiveRoot.fe-scope-thulirva /
+     #kcFestiveRoot.fe-scope-kc)
+   - Never alters brand colors, typography, buttons, layouts, or logos
+   - Strictly pointer-events: none; z-index: 80 (visible over sections/hero,
+     below header dropdowns, drawers, modals, and location picker)
+   - Zero emojis, zero cartoon stickers, zero layout shifts
+   ========================================================================== */
+
+.fe-root {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--fe-safe-top, 0px);
+    bottom: var(--fe-safe-bot, 0px);
+    z-index: 80;
+    pointer-events: none !important;
+    overflow: hidden;
+    contain: layout style paint;
+}
+
+.fe-root * {
+    pointer-events: none !important;
+    box-sizing: border-box;
+}
+
+.fe-root.fe-paused *,
+.fe-root.fe-paused *::before,
+.fe-root.fe-paused *::after {
+    animation-play-state: paused !important;
+}
+
+.fe-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Atmosphere layer (soft light rays, powder clouds, mist, glows) */
+.fe-atmo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+/* Top edge lights / snow-cap / shimmer strip strictly beneath header */
+.fe-top-edge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    overflow: visible;
+}
+
+.fe-top-edge svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Corner ornaments strictly tucked in safe outer margins */
+.fe-corner {
+    position: absolute;
+    pointer-events: none;
+}
+
+.fe-corner-tl { top: 0; left: 0; }
+.fe-corner-tr { top: 0; right: 0; }
+.fe-corner-bl { bottom: 2px; left: 4px; }
+.fe-corner-br { bottom: 2px; right: 4px; }
+
+/* On Thulirva desktop, lift bottom ornaments cleanly above AI Help & Offers pills */
+@media (min-width: 901px) {
+    .fe-scope-thulirva .fe-corner-bl.fe-lift-pill,
+    .fe-scope-thulirva .fe-corner-br.fe-lift-pill {
+        bottom: 66px;
+    }
+    .fe-scope-kc .fe-corner-bl.fe-diya-pos { left: 2px; bottom: 0; }
+    .fe-scope-kc .fe-corner-br.fe-diya-pos { right: 2px; bottom: 0; }
+}
+
+/* On mobile, keep bottom corner ornaments sleek & clear of Cart pill */
+@media (max-width: 900px) {
+    .fe-corner-bl { bottom: 6px; left: 2px; }
+    .fe-corner-br { bottom: 6px; right: 2px; }
+    .fe-diya-wrap { width: 44px !important; }
+    .fe-cane-wrap { width: 44px !important; }
+    .fe-lantern-wrap { width: 38px !important; }
+    .fe-filigree-wrap { width: 62px !important; }
+    .fe-web-wrap { width: 68px !important; }
+    .fe-pine-wrap { width: 76px !important; height: 76px !important; }
+    .fe-scope-thulirva .fe-corner-br.fe-lift-pill { bottom: 62px !important; }
+    .fe-scope-thulirva .fe-corner-bl.fe-cane-pos { left: -4px; bottom: 2px; }
+    .fe-scope-thulirva .fe-corner-br.fe-cane-pos { right: -4px; bottom: 62px !important; }
+}
+
+/* Keep checkout & payment screens distraction-free */
+body.is-checkout-page .fe-corner,
+body.kc-is-checkout .fe-corner,
+body.is-checkout-page .fe-lantern-wrap,
+body.kc-is-checkout .fe-lantern-wrap {
+    display: none !important;
+}
+
+/* === CHRISTMAS === */
+.fe-frost-corner {
+    position: absolute;
+    top: -40px;
+    width: clamp(190px, 30vw, 380px);
+    height: clamp(150px, 24vw, 270px);
+    border-radius: 50%;
+    filter: blur(36px);
+}
+.fe-frost-corner.tl { left: -55px; background: radial-gradient(circle, rgba(203, 224, 248, 0.62), transparent 72%); }
+.fe-frost-corner.tr { right: -55px; background: radial-gradient(circle, rgba(203, 224, 248, 0.56), transparent 72%); }
+.fe-scope-kc .fe-frost-corner.tl { background: radial-gradient(circle, rgba(215, 232, 248, 0.34), transparent 72%); }
+.fe-scope-kc .fe-frost-corner.tr { background: radial-gradient(circle, rgba(215, 232, 248, 0.3), transparent 72%); }
+
+.fe-pine-wrap {
+    width: 108px;
+    height: 108px;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.16));
+}
+
+@keyframes feBulbTwinkle {
+    0%, 100% { opacity: 0.65; transform: scale(0.95); }
+    45% { opacity: 1; transform: scale(1.07); }
+    72% { opacity: 0.8; transform: scale(1); }
+}
+.fe-bulb-glow { transform-box: fill-box; transform-origin: center; animation: feBulbTwinkle 3.2s ease-in-out infinite; }
+.fe-bulb-glow.b2 { animation-delay: 0.9s; animation-duration: 3.9s; }
+.fe-bulb-glow.b3 { animation-delay: 1.7s; animation-duration: 4.3s; }
+
+/* === DIWALI === */
+.fe-diya-wrap {
+    width: 58px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.52));
+}
+
+@keyframes feFlameDance {
+    0%, 100% { transform: scaleY(1) scaleX(1) skewX(0deg); opacity: 0.95; }
+    25% { transform: scaleY(1.09) scaleX(0.94) skewX(-2.5deg); opacity: 1; }
+    50% { transform: scaleY(0.94) scaleX(1.04) skewX(2deg); opacity: 0.9; }
+    75% { transform: scaleY(1.07) scaleX(0.96) skewX(-1deg); opacity: 0.98; }
+}
+.fe-diya-flame { transform-box: fill-box; transform-origin: center bottom; animation: feFlameDance 1.8s ease-in-out infinite; }
+
+.fe-light-ray {
+    position: absolute;
+    top: -12%;
+    width: clamp(180px, 30vw, 400px);
+    height: 112%;
+    filter: blur(22px);
+    opacity: 0.28;
+}
+.fe-light-ray.l { left: -60px; transform: rotate(22deg); background: linear-gradient(180deg, rgba(251, 191, 36, 0.68) 0%, transparent 72%); }
+.fe-light-ray.r { right: -60px; transform: rotate(-22deg); background: linear-gradient(180deg, rgba(245, 158, 11, 0.58) 0%, transparent 72%); }
+
+.fe-warm-halo {
+    position: absolute;
+    bottom: -60px;
+    width: 230px;
+    height: 190px;
+    border-radius: 50%;
+    filter: blur(32px);
+    animation: feHaloPulse 4.2s ease-in-out infinite;
+}
+.fe-warm-halo.bl { left: -45px; background: radial-gradient(circle, rgba(245, 158, 11, 0.5), transparent 72%); }
+.fe-warm-halo.br { right: -45px; background: radial-gradient(circle, rgba(245, 158, 11, 0.5), transparent 72%); animation-delay: 1.5s; }
+@keyframes feHaloPulse {
+    0%, 100% { opacity: 0.52; transform: scale(0.96); }
+    50% { opacity: 0.88; transform: scale(1.06); }
+}
+
+.fe-filigree-wrap { width: 108px; height: auto; display: block; }
+
+/* === PONGAL === */
+.fe-cane-wrap {
+    width: 72px;
+    height: auto;
+    display: block;
+    transform-origin: bottom center;
+    animation: feSwaySlow 6.5s ease-in-out infinite;
+    filter: drop-shadow(0 3px 8px rgba(21, 128, 61, 0.18));
+}
+.fe-cane-wrap.flip { transform: scaleX(-1); animation-name: feSwaySlowFlip; animation-duration: 7.4s; }
+@keyframes feSwaySlow {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50% { transform: rotate(2deg); }
+}
+@keyframes feSwaySlowFlip {
+    0%, 100% { transform: scaleX(-1) rotate(-1.5deg); }
+    50% { transform: scaleX(-1) rotate(2deg); }
+}
+
+.fe-sun-beam {
+    position: absolute;
+    top: -10%;
+    right: -40px;
+    width: clamp(240px, 44vw, 580px);
+    height: 92%;
+    background: radial-gradient(ellipse at top right, rgba(251, 191, 36, 0.34) 0%, rgba(214, 180, 92, 0.16) 40%, transparent 74%);
+    filter: blur(18px);
+}
+
+/* === RAMZAN === */
+.fe-lantern-wrap {
+    width: 46px;
+    height: auto;
+    display: block;
+    transform-origin: top center;
+    animation: feLanternSwing 5.6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px rgba(212, 166, 61, 0.48));
+}
+.fe-lantern-wrap.r { animation-delay: -2.4s; animation-duration: 6.2s; }
+@keyframes feLanternSwing {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+.fe-moon-glow {
+    position: absolute;
+    top: -40px;
+    right: -15px;
+    width: 260px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 211, 132, 0.42), transparent 70%);
+    filter: blur(22px);
+}
+
+/* === HOLI (outer-edge powder clouds only — center content stays crisp) === */
+.fe-holi-cloud {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(38px);
+    animation: feCloudDrift 11s ease-in-out infinite;
+}
+.fe-holi-cloud.c1 { top: 4%; left: -80px; width: 250px; height: 230px; background: radial-gradient(circle, rgba(236, 72, 153, 0.52), transparent 70%); }
+.fe-holi-cloud.c2 { top: 38%; right: -90px; width: 280px; height: 250px; background: radial-gradient(circle, rgba(20, 184, 166, 0.46), transparent 70%); animation-delay: -3.5s; }
+.fe-holi-cloud.c3 { bottom: 2%; left: -75px; width: 270px; height: 220px; background: radial-gradient(circle, rgba(245, 158, 11, 0.48), transparent 70%); animation-delay: -6.2s; }
+.fe-holi-cloud.c4 { top: 2%; right: -75px; width: 230px; height: 210px; background: radial-gradient(circle, rgba(139, 92, 246, 0.44), transparent 70%); animation-delay: -8.1s; }
+@media (max-width: 768px) {
+    .fe-holi-cloud { width: 155px !important; height: 150px !important; filter: blur(26px); }
+    .fe-holi-cloud.c1 { left: -60px; }
+    .fe-holi-cloud.c2 { right: -65px; }
+    .fe-holi-cloud.c3 { left: -58px; }
+    .fe-holi-cloud.c4 { right: -58px; }
+}
+@keyframes feCloudDrift {
+    0%, 100% { transform: translate(0, 0) scale(0.96); opacity: 0.72; }
+    50% { transform: translate(16px, -12px) scale(1.08); opacity: 0.98; }
+}
+
+/* === HALLOWEEN === */
+.fe-fog-band {
+    position: absolute;
+    bottom: -14px;
+    left: -15%;
+    width: 130%;
+    height: clamp(96px, 18vh, 180px);
+    background:
+        radial-gradient(ellipse 36% 72% at 20% 86%, rgba(148, 163, 184, 0.48), transparent 72%),
+        radial-gradient(ellipse 40% 76% at 58% 92%, rgba(203, 213, 225, 0.4), transparent 70%),
+        radial-gradient(ellipse 36% 70% at 86% 84%, rgba(100, 116, 139, 0.44), transparent 72%);
+    filter: blur(16px);
+    animation: feFogSlide 16s ease-in-out infinite;
+}
+.fe-fog-band.f2 {
+    bottom: -6px;
+    opacity: 0.8;
+    animation-duration: 23s;
+    animation-direction: reverse;
+    background:
+        radial-gradient(ellipse 44% 62% at 32% 92%, rgba(148, 163, 184, 0.42), transparent 70%),
+        radial-gradient(ellipse 38% 66% at 76% 90%, rgba(190, 204, 222, 0.36), transparent 70%);
+}
+.fe-scope-thulirva .fe-fog-band {
+    background:
+        radial-gradient(ellipse 36% 72% at 20% 86%, rgba(71, 85, 105, 0.24), transparent 72%),
+        radial-gradient(ellipse 40% 76% at 58% 92%, rgba(100, 116, 139, 0.2), transparent 70%),
+        radial-gradient(ellipse 36% 70% at 86% 84%, rgba(51, 65, 85, 0.22), transparent 72%);
+}
+@keyframes feFogSlide {
+    0%, 100% { transform: translateX(-4%); }
+    50% { transform: translateX(4%); }
+}
+.fe-moonlight {
+    position: absolute;
+    top: -50px;
+    right: -25px;
+    width: clamp(230px, 36vw, 440px);
+    height: clamp(210px, 32vw, 360px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(186, 208, 240, 0.42), rgba(100, 116, 139, 0.16) 52%, transparent 74%);
+    filter: blur(26px);
+}
+.fe-web-wrap { width: 108px; height: auto; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fe-canvas { display: none !important; }
+    .fe-bulb-glow, .fe-diya-flame, .fe-warm-halo, .fe-cane-wrap,
+    .fe-lantern-wrap, .fe-holi-cloud, .fe-fog-band {
+        animation: none !important;
+    }
+}
