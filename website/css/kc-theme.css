@@ -1611,6 +1611,14 @@
     .kc-two-col { grid-template-columns: 1fr; }
     .kc-form-grid { grid-template-columns: 1fr; }
     .kc-footer-grid { grid-template-columns: 1fr 1fr; }
+    .kc-is-checkout { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+    .kc-is-checkout .kc-input,
+    .kc-is-checkout .kc-select { font-size: 16px !important; min-height: 44px; width: 100%; box-sizing: border-box; }
+    .kc-is-checkout .kc-steps-bar { flex-wrap: nowrap; overflow-x: auto; gap: 8px; scrollbar-width: none; }
+    .kc-is-checkout .kc-steps-bar::-webkit-scrollbar { display: none; }
+    .kc-is-checkout .kc-step { white-space: nowrap; font-size: 12px; }
+    .kc-is-checkout .kc-slot-grid { grid-template-columns: 1fr !important; }
+    .kc-is-checkout .kc-summary-row { gap: 10px; }
 
     .kc-root.kc-has-cart {
         padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));

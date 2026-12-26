@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festival Effects Manager | THULIRVA Admin</title>
+    <link rel="icon" type="image/png" href="../assets/images/thulirva-favicon-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .fe-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); gap: 20px; align-items: start; }
+        @media (max-width: 1080px) { .fe-grid { grid-template-columns: 1fr; } }
+        .fe-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+        .fe-card h3 { margin: 0 0 12px; font-size: 16px; color: #174B36; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .fe-fest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .fe-fest-btn {
+            border: 1.5px solid #E2E8F0; background: #F8FAFC; border-radius: 12px; padding: 12px; text-align: left;
+            cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+        }
+        .fe-fest-btn:hover { border-color: #174B36; background: #F0FDF4; }
+        .fe-fest-btn.active { border-color: #174B36; background: #174B36; color: #fff; box-shadow: 0 6px 16px rgba(23,75,54,0.22); }
+        .fe-fest-btn strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+        .fe-fest-btn small { font-size: 11px; opacity: 0.78; line-height: 1.25; display: block; }
+        .fe-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        @media (max-width: 600px) { .fe-row { grid-template-columns: 1fr; } }
+        .fe-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .fe-field input[type="datetime-local"], .fe-field select { width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 13px; box-sizing: border-box; }
+        .fe-slider-row { margin-bottom: 12px; }
+        .fe-slider-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .fe-slider-row input[type="range"] { width: 100%; accent-color: #174B36; }
+        .fe-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        @media (max-width: 520px) { .fe-toggles { grid-template-columns: 1fr; } }
+        .fe-toggle { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: #F8FAFC; }
+        .fe-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .fe-btn { padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; font-family: inherit; }
+        .fe-btn-primary { background: #174B36; color: #fff; }
+        .fe-btn-outline { background: #fff; border-color: #174B36; color: #174B36; }
+        .fe-btn-danger { background: #B91C1C; color: #fff; margin-left: auto; }
+        .fe-status-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .fe-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #F1F5F9; color: #334155; }
+        .fe-pill.live { background: #DCFCE7; color: #166534; }
+        .fe-pill.off { background: #FEE2E2; color: #991B1B; }
+        .fe-preview-wrap { border: 2px solid #CBD5E1; border-radius: 14px; overflow: hidden; background: #0F172A; }
+        .fe-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: #1E293B; color: #fff; font-size: 12px; font-weight: 700; flex-wrap: wrap; }
+        .fe-preview-tabs button { padding: 5px 11px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #CBD5E1; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .fe-preview-tabs button.active { background: #D6B45C; color: #171717; border-color: #D6B45C; }
+        #fePreviewFrame { width: 100%; height: 520px; border: 0; background: #fff; display: block; }
+        .fe-note { font-size: 12px; color: #64748B; background: #F8FAFC; border: 1px dashed #CBD5E1; padding: 10px 12px; border-radius: 10px; margin-top: 10px; line-height: 1.45; }
+        .fe-toast { position: fixed; bottom: 20px; right: 20px; background: #174B36; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 9999; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+        <div class="page-container">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div>
+                    <h1 style="margin:0 0 4px; font-size:24px; color:#174B36;">Festival Effects Manager</h1>
+                    <p style="margin:0; font-size:13px; color:#64748B;">Layer transparent festive overlays over Thulirva and Kari &amp; Catch without changing existing brand themes.</p>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:#475569;">Server Time (Asia/Kolkata): <span id="feServerTime">—</span></div>
+            </div>
+
+            <div class="fe-status-strip">
+                <span class="fe-pill" id="feStatusTh">Thulirva: Loading...</span>
+                <span class="fe-pill" id="feStatusKc">Kari &amp; Catch: Loading...</span>
+                <span class="fe-pill" id="feStatusEmerg" style="display:none;">EMERGENCY DISABLED</span>
+            </div>
+
+            <div class="fe-grid">
+                <div>
+                    <div class="fe-card">
+                        <h3>1. Choose Festival Theme</h3>
+                        <div class="fe-fest-grid" id="feFestivalGrid"></div>
+                    </div>
+
+                    <div class="fe-card">
+                        <h3>2. Service Targeting &amp; Activation</h3>
+                        <div class="fe-row">
+                            <div class="fe-field">
+                                <label for="feTarget">Target Service</label>
+                                <select id="feTarget">
+                                    <option value="both">Both (Thulirva + Kari &amp; Catch)</option>
+                                    <option value="thulirva">Thulirva Only (Dairy &amp; Agro)</option>
+                                    <option value="kc">Kari &amp; Catch Only (Meat &amp; Seafood)</option>
+                                </select>
+                            </div>
+                            <div class="fe-field">
+                                <label for="feMode">Activation Mode</label>
+                                <select id="feMode">
+                                    <option value="auto">Automatic (Schedule Window)</option>
+                                    <option value="force_on">Manual Override — Force ON</option>
+                                    <option value="force_off">Manual Override — Force OFF</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="fe-toggle" style="margin-bottom:12px;">
+                            <input type="checkbox" id="feEnabled">
+                            <span>Enable Festival Effects Overlay</span>
+                        </label>
+
+                        <div style="border-top:1px solid #E2E8F0; padding-top:12px; margin-top:8px;">
+                            <label class="fe-toggle" style="margin-bottom:10px;">
+                                <input type="checkbox" id="feSchedEnabled">
+                                <span>Use Schedule (Asia/Kolkata IST)</span>
+                            </label>
+                            <div class="fe-row">
+                                <div class="fe-field">
+                                    <label for="feStart">Start Date &amp; Time (IST)</label>
+                                    <input type="datetime-local" id="feStart">
+                                </div>
+                                <div class="fe-field">
+                                    <label for="feEnd">Expiry Date &amp; Time (IST)</label>
+                                    <input type="datetime-local" id="feEnd">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fe-card">
+                        <h3>3. Decorations &amp; Animation Controls</h3>
+                        <div class="fe-slider-row">
+                            <label><span>Animation Speed</span><span id="feSpeedVal">1.0×</span></label>
+                            <input type="range" id="feSpeed" min="0.3" max="2.5" step="0.1" value="1">
+                        </div>
+                        <div class="fe-slider-row">
+                            <label><span>Opacity / Intensity</span><span id="feIntVal">70%</span></label>
+                            <input type="range" id="feIntensity" min="0.1" max="1" step="0.05" value="0.7">
+                        </div>
+                        <div class="fe-slider-row">
+                            <label><span>Particle Density</span><span id="feDenVal">65%</span></label>
+                            <input type="range" id="feDensity" min="0.1" max="1" step="0.05" value="0.65">
+                        </div>
+
+                        <div class="fe-toggles" style="margin-top:12px;">
+                            <label class="fe-toggle"><input type="checkbox" id="feDecParticles" checked><span>Particles / Petals / Snow</span></label>
+                            <label class="fe-toggle"><input type="checkbox" id="feDecLights" checked><span>Top Lights / Toran</span></label>
+                            <label class="fe-toggle"><input type="checkbox" id="feDecCorners" checked><span>Corner Ornaments</span></label>
+                            <label class="fe-toggle"><input type="checkbox" id="feDecPatterns" checked><span>Subtle Festive Pattern</span></label>
+                        </div>
+
+                        <div class="fe-actions">
+                            <button type="button" class="fe-btn fe-btn-outline" id="fePreviewBtn">Refresh Live Preview</button>
+                            <button type="button" class="fe-btn fe-btn-outline" id="feSaveBtn">Save Draft / Schedule</button>
+                            <button type="button" class="fe-btn fe-btn-primary" id="fePublishBtn">Publish Live Now</button>
+                            <button type="button" class="fe-btn fe-btn-danger" id="feEmergencyBtn">Emergency Disable</button>
+                        </div>
+                        <div class="fe-note">
+                            Overlays use <code>pointer-events: none</code>, preserve existing Thulirva (forest green/cream/gold) and Kari &amp; Catch (black/gold/ivory) colors, automatically pause when tabs are hidden, and respect <code>prefers-reduced-motion</code>.
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="fe-preview-wrap">
+                        <div class="fe-preview-head">
+                            <span>Live Storefront Preview (Unpublished)</span>
+                            <div class="fe-preview-tabs">
+                                <button type="button" id="feTabTh" class="active">Thulirva</button>
+                                <button type="button" id="feTabKc">Kari &amp; Catch</button>
+                            </div>
+                        </div>
+                        <iframe id="fePreviewFrame" src="/index.html?festPreview=1" title="Festival Effects Live Preview"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div id="feToast" class="fe-toast"></div>
+
+<script src="js/admin-shell.js"></script>
+<script>
+const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
+let catalog = [];
+let selectedFestival = "diwali";
+let previewSvc = "thulirva";
+
+function showToast(msg, err = false) {
+    const t = document.getElementById("feToast");
+    t.textContent = msg;
+    t.style.background = err ? "#B91C1C" : "#174B36";
+    t.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.style.display = "none", 3200);
+}
+
+function readForm() {
+    return {
+        festival: selectedFestival,
+        target_service: document.getElementById("feTarget").value,
+        mode: document.getElementById("feMode").value,
+        enabled: document.getElementById("feEnabled").checked,
+        emergency_disable: false,
+        speed: Number(document.getElementById("feSpeed").value),
+        intensity: Number(document.getElementById("feIntensity").value),
+        density: Number(document.getElementById("feDensity").value),
+        decorations: {
+            particles: document.getElementById("feDecParticles").checked,
+            lights: document.getElementById("feDecLights").checked,
+            corners: document.getElementById("feDecCorners").checked,
+            patterns: document.getElementById("feDecPatterns").checked
+        },
+        schedule: {
+            enabled: document.getElementById("feSchedEnabled").checked,
+            start_at: document.getElementById("feStart").value,
+            end_at: document.getElementById("feEnd").value
+        }
+    };
+}
+
+function pushPreview() {
+    const frame = document.getElementById("fePreviewFrame");
+    const cfg = readForm();
+    const shouldShow = cfg.target_service === "both" || cfg.target_service === previewSvc;
+    frame.contentWindow?.postMessage({
+        type: "THULIRVA_FESTIVAL_PREVIEW",
+        enabled: shouldShow,
+        effect: cfg
+    }, window.location.origin);
+}
+
+function renderCatalog() {
+    const grid = document.getElementById("feFestivalGrid");
+    grid.innerHTML = catalog.map(f => `
+        <button type="button" class="fe-fest-btn ${f.id === selectedFestival ? "active" : ""}" data-id="${f.id}">
+            <strong>${f.name}</strong>
+            <small>${f.tagline}</small>
+        </button>
+    `).join("");
+    grid.querySelectorAll(".fe-fest-btn").forEach(btn => {
+        btn.onclick = () => {
+            selectedFestival = btn.dataset.id;
+            renderCatalog();
+            pushPreview();
+        };
+    });
+}
+
+function updateStatusBadges(data) {
+    document.getElementById("feServerTime").textContent = (data.server_time_ist || "").replace("T", " ").replace("+05:30", " IST");
+    const th = data.status?.thulirva || {};
+    const kc = data.status?.kc || {};
+    const thEl = document.getElementById("feStatusTh");
+    const kcEl = document.getElementById("feStatusKc");
+    const emEl = document.getElementById("feStatusEmerg");
+    thEl.className = "fe-pill " + (th.active ? "live" : "");
+    thEl.textContent = `Thulirva: ${th.active ? `LIVE (${th.effect?.festival})` : th.reason || "Off"}`;
+    kcEl.className = "fe-pill " + (kc.active ? "live" : "");
+    kcEl.textContent = `Kari & Catch: ${kc.active ? `LIVE (${kc.effect?.festival})` : kc.reason || "Off"}`;
+    emEl.style.display = data.config?.emergency_disable ? "inline-flex" : "none";
+    emEl.className = "fe-pill off";
+}
+
+function fillForm(cfg) {
+    selectedFestival = cfg.festival || "diwali";
+    document.getElementById("feTarget").value = cfg.target_service || "both";
+    document.getElementById("feMode").value = cfg.mode || "auto";
+    document.getElementById("feEnabled").checked = Boolean(cfg.enabled);
+    document.getElementById("feSpeed").value = cfg.speed ?? 1;
+    document.getElementById("feIntensity").value = cfg.intensity ?? 0.7;
+    document.getElementById("feDensity").value = cfg.density ?? 0.65;
+    document.getElementById("feDecParticles").checked = cfg.decorations?.particles !== false;
+    document.getElementById("feDecLights").checked = cfg.decorations?.lights !== false;
+    document.getElementById("feDecCorners").checked = cfg.decorations?.corners !== false;
+    document.getElementById("feDecPatterns").checked = cfg.decorations?.patterns !== false;
+    document.getElementById("feSchedEnabled").checked = Boolean(cfg.schedule?.enabled);
+    document.getElementById("feStart").value = cfg.schedule?.start_at || "";
+    document.getElementById("feEnd").value = cfg.schedule?.end_at || "";
+    syncLabels();
+    renderCatalog();
+}
+
+function syncLabels() {
+    document.getElementById("feSpeedVal").textContent = `${Number(document.getElementById("feSpeed").value).toFixed(1)}×`;
+    document.getElementById("feIntVal").textContent = `${Math.round(Number(document.getElementById("feIntensity").value) * 100)}%`;
+    document.getElementById("feDenVal").textContent = `${Math.round(Number(document.getElementById("feDensity").value) * 100)}%`;
+}
+
+async function loadState() {
+    const res = await fetch("/api/admin/festival-effects", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store"
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || "Unable to load festival effects");
+    catalog = data.catalog || [];
+    fillForm(data.config || {});
+    updateStatusBadges(data);
+    setTimeout(pushPreview, 400);
+}
+
+async function apiAction(url, method, body) {
+    const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || "Request failed");
+    updateStatusBadges({ ...data, server_time_ist: document.getElementById("feServerTime").textContent });
+    return data;
+}
+
+["feSpeed","feIntensity","feDensity","feTarget","feMode","feEnabled","feDecParticles","feDecLights","feDecCorners","feDecPatterns"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => { syncLabels(); pushPreview(); });
+    document.getElementById(id).addEventListener("change", () => { syncLabels(); pushPreview(); });
+});
+document.getElementById("fePreviewFrame").addEventListener("load", () => setTimeout(pushPreview, 500));
+document.getElementById("fePreviewBtn").onclick = pushPreview;
+document.getElementById("feTabTh").onclick = () => {
+    previewSvc = "thulirva";
+    document.getElementById("feTabTh").classList.add("active");
+    document.getElementById("feTabKc").classList.remove("active");
+    document.getElementById("fePreviewFrame").src = "/index.html?festPreview=1";
+};
+document.getElementById("feTabKc").onclick = () => {
+    previewSvc = "kc";
+    document.getElementById("feTabKc").classList.add("active");
+    document.getElementById("feTabTh").classList.remove("active");
+    document.getElementById("fePreviewFrame").src = "/kc/index.html?festPreview=1";
+};
+document.getElementById("feSaveBtn").onclick = async () => {
+    try {
+        const d = await apiAction("/api/admin/festival-effects", "PUT", readForm());
+        showToast(d.message || "Saved.");
+        loadState();
+    } catch (e) { showToast(e.message, true); }
+};
+document.getElementById("fePublishBtn").onclick = async () => {
+    try {
+        const d = await apiAction("/api/admin/festival-effects/publish", "POST", readForm());
+        showToast(d.message || "Published live.");
+        loadState();
+    } catch (e) { showToast(e.message, true); }
+};
+document.getElementById("feEmergencyBtn").onclick = async () => {
+    if (!confirm("Immediately disable ALL festival effects on both Thulirva and Kari & Catch?")) return;
+    try {
+        const d = await apiAction("/api/admin/festival-effects/emergency-disable", "POST");
+        showToast(d.message || "Emergency disable activated.");
+        loadState();
+    } catch (e) { showToast(e.message, true); }
+};
+
+if (window.initAdminShell) {
+    window.initAdminShell({ activePage: "festival-effects", breadcrumbs: [{ label: "Marketing" }, { label: "Festival Effects Manager" }] });
+}
+loadState().catch(err => showToast(err.message, true));
+</script>
+</body>
+</html>

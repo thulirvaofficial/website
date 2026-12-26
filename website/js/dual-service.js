@@ -481,6 +481,12 @@
             locScript.async = true;
             document.head.appendChild(locScript);
         }
+        if (!window._thulirvaFestivalInit && !document.querySelector('script[src*="festival-effects.js"]')) {
+            const festScript = document.createElement("script");
+            festScript.src = "/js/festival-effects.js?v=20261231";
+            festScript.async = true;
+            document.head.appendChild(festScript);
+        }
     }
 
     if (document.readyState === "loading") {
