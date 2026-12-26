@@ -454,7 +454,7 @@ async function toggleMarketFreshCategory() {
 
 async function toggleCategoryActive(id, nextActive) {
     try {
-        const res = await apiFetch(`/categories/${id}`, {
+        const res = await apiFetch(`/api/admin/categories/${id}`, {
             method: "PUT",
             body: JSON.stringify({ is_active: Boolean(nextActive) })
         });

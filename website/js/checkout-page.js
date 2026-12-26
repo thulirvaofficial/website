@@ -891,7 +891,6 @@ async function placeOrder() {
         pincode: pincode,
         latitude: window.ThulirvaLocation?.getSelected?.()?.latitude ?? undefined,
         longitude: window.ThulirvaLocation?.getSelected?.()?.longitude ?? undefined,
-        service_type: "daily_essentials",
         items: [...cart],
         order_type: isPickupMode ? "pickup" : "delivery",
         is_pickup: isPickupMode,
@@ -959,8 +958,10 @@ async function submitOrderBackend(orderPayload) {
                 }
             } catch {}
 
-            // Clear Cart Completely & Session Promo
+            // Clear Active Service Cart Completely & Session Promo
             localStorage.removeItem("thulirva_cart");
+            localStorage.removeItem("thulirva_cart_daily_essentials");
+            try { localStorage.removeItem(`thulirva_cart_${activeSvc}`); } catch {}
             try { sessionStorage.removeItem("thulirva_applied_coupon"); } catch {}
             cart = [];
             if (typeof updateCartCount === 'function') updateCartCount();

@@ -785,7 +785,7 @@ async function approveSubPayment(subId) {
     if (!confirm(`Approve payment and verify subscription #${subId}?`)) return;
     try {
         const res = await fetch(`/api/subscriptions/${subId}/verify-payment`, {
-            method: "POST",
+            method: "PUT",
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`
@@ -809,7 +809,7 @@ async function cancelSubscription(subId) {
     if (reason === null) return;
     try {
         const res = await fetch(`/api/subscriptions/${subId}/cancel`, {
-            method: "POST",
+            method: "PUT",
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`
@@ -1344,7 +1344,7 @@ async function handleArchivePlan(planId, archiveState) {
     if (!confirm(`Are you sure you want to ${actionLabel} this plan?`)) return;
     try {
         const res = await fetch(`/api/subscriptions/plans/${planId}/archive`, {
-            method: "PUT",
+            method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`

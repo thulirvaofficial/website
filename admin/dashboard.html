@@ -680,17 +680,22 @@ async function loadPickupMode() {
 }
 
 async function togglePickupMode(checked) {
+    const label = document.getElementById('pickupModeLabel');
     try {
-        const label = document.getElementById('pickupModeLabel');
+        const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
+        const res = await fetch('/api/settings/store', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ pickup_mode: checked })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         if (label) {
             label.textContent = checked ? 'ON' : 'OFF';
             label.style.color = checked ? '#1E6F43' : '#E74C3C';
         }
-        await fetch('/api/settings/store', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pickup_mode: checked })
-        });
         showToast(checked ? "Store Pickup Only mode activated." : "Normal Delivery mode restored.", "info");
     } catch (e) {
         showToast("Failed to update pickup mode: " + e.message, "error");

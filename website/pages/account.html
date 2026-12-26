@@ -359,7 +359,7 @@
     <div class="modal-box" style="max-width:620px; max-height:92vh; overflow-y:auto; padding:24px;">
         <div class="modal-header" style="border-bottom:1.5px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
             <div>
-                <h3 style="margin:0; font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:20px; color:var(--forest-green);">
+                <h3 style="margin:0; font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:20px; color:var(--forest-green);">
                     🥛 Start Daily Milk Subscription
                 </h3>
                 <small style="color:var(--text-muted); font-size:12px;">Doorstep morning dispatch before 7:00 AM</small>
@@ -1482,37 +1482,42 @@ function updateSubInGlobalStorage(id, newStatus) {
 }
 
 async function toggleSubPause(id) {
-    const s = savedSubscriptions.find(item => item.id === id);
+    const s = savedSubscriptions.find(item => String(item.id) === String(id));
     if (s) {
         const newStatus = s.status === 'Active' ? 'Paused' : 'Active';
-        s.status = newStatus;
+        const tok = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
         try {
-            await fetch(`/api/subscriptions/${id}/status`, {
+            const res = await fetch(`/api/subscriptions/${id}/status`, {
                 method: "PATCH",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
                 body: JSON.stringify({ status: newStatus })
             });
-        } catch {}
-        updateSubInGlobalStorage(id, newStatus);
-        renderUserSubscriptions();
-        showToast(s.status === 'Active' ? "✓ Subscription resumed" : "⏸ Subscription paused", "info");
+            if (!res.ok) throw new Error("Server rejected status update");
+            s.status = newStatus;
+            updateSubInGlobalStorage(id, newStatus);
+            renderUserSubscriptions();
+            showToast(s.status === 'Active' ? "Subscription resumed" : "Subscription paused", "info");
+        } catch (err) {
+            showToast("Unable to update subscription: " + err.message, "error");
+        }
     }
 }
 
 async function cancelSub(id) {
     if (!confirm("Are you sure you want to cancel this milk subscription?")) return;
-    const s = savedSubscriptions.find(item => item.id === id);
+    const s = savedSubscriptions.find(item => String(item.id) === String(id));
     if (s) {
-        s.status = 'Cancelled';
+        const tok = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
         try {
-            await fetch(`/api/subscriptions/${id}/status`, {
+            const res = await fetch(`/api/subscriptions/${id}/status`, {
                 method: "PATCH",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
                 body: JSON.stringify({ status: 'Cancelled' })
             });
-        } catch {}
-        updateSubInGlobalStorage(id, 'Cancelled');
-        renderUserSubscriptions();
+            if (!res.ok) throw new Error("Server rejected cancellation");
+            s.status = 'Cancelled';
+            updateSubInGlobalStorage(id, 'Cancelled');
+            renderUserSubscriptions();
         showToast("✓ Subscription cancelled successfully", "info");
     }
 }
@@ -1545,7 +1550,7 @@ function downloadInvoice(orderId) {
             <div style="display:flex; align-items:center; gap:12px;">
                 <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA" style="width:60px; height:60px; border-radius:50%; object-fit:contain; border:2px solid #c8a84b; background:#fff; padding:2px;">
                 <div>
-                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
+                    <h2 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
                     <div style="font-size:10px; color:#9a7a30; font-weight:700; letter-spacing:2px;">ROOTED IN NATURE</div>
                     <div style="font-size:11px; color:#666; margin-top:3px;">Pure Agro &amp; Dairy Products</div>
                 </div>
@@ -1642,7 +1647,7 @@ function downloadSubscriptionInvoice(subId) {
             <div style="display:flex; align-items:center; gap:12px;">
                 <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA" style="width:60px; height:60px; border-radius:50%; object-fit:contain; border:2px solid #c8a84b; background:#fff; padding:2px;">
                 <div>
-                    <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
+                    <h2 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; color:#1a4a2e; margin:0; font-size:24px; letter-spacing:1px;">THULIRVA</h2>
                     <div style="font-size:10px; color:#9a7a30; font-weight:700; letter-spacing:2px;">ROOTED IN NATURE</div>
                     <div style="font-size:11px; color:#666; margin-top:3px;">Pure Agro &amp; Dairy Farm Subscriptions</div>
                 </div>
@@ -1824,6 +1829,10 @@ async function uploadUserPhoto(inputEl) {
 
 function userLogout() {
     localStorage.removeItem("thulirva_user");
+    localStorage.removeItem("thulirva_token");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    try { sessionStorage.removeItem("thulirva_applied_coupon"); } catch {}
     window.location.href = "login.html";
 }
 

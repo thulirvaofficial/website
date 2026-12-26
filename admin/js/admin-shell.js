@@ -42,6 +42,8 @@ const NAV_GROUPS = [
         title: "Commerce & Store",
         items: [
             { key: "orders", label: "Orders & Verification", url: "orders.html", icon: "shopping-bag", badgeId: "badge-orders" },
+            { key: "billing", label: "Central Billing & POS", url: "billing.html", icon: "credit-card" },
+            { key: "inventory", label: "Inventory Management", url: "inventory.html", icon: "package" },
             { key: "meat-preorders", label: "Kari & Catch Pre-Orders", url: "meat-preorders.html", icon: "calendar-clock" },
             { key: "subscriptions", label: "Subscriptions", url: "subscriptions.html", icon: "calendar-clock" },
             { key: "payments", label: "Payment Verification", url: "payment-verification.html", icon: "credit-card", badgeId: "badge-payments" },
@@ -94,6 +96,7 @@ const NAV_GROUPS = [
     {
         title: "System",
         items: [
+            { key: "employees", label: "Employees & RBAC", url: "employees.html", icon: "shield-check" },
             { key: "settings", label: "Store Settings", url: "settings.html", icon: "sliders" },
             { key: "profile", label: "Admin Profile", url: "profile.html", icon: "user-cog" }
         ]
@@ -732,16 +735,23 @@ if (typeof window !== "undefined" && window.fetch && !window._thulirvaFetchWrapp
  */
 window.apiFetch = async function(url, options = {}) {
     const token = localStorage.getItem("thulirva_admin_token");
-    const headers = Object.assign({
-        "Content-Type": "application/json"
-    }, options.headers || {});
-    
+    const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+    const headers = Object.assign(isFormData ? {} : { "Content-Type": "application/json" }, options.headers || {});
+    if (isFormData && headers["Content-Type"]) delete headers["Content-Type"];
+
     if (token) {
         headers["Authorization"] = `Bearer ${token}`;
     }
 
+    const controller = typeof AbortController !== "undefined" && !options.signal ? new AbortController() : null;
+    const timeoutMs = Number(options.timeoutMs || 25000);
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
     try {
-        const res = await fetch(url, Object.assign({}, options, { headers }));
+        const res = await fetch(url, Object.assign({}, options, {
+            headers,
+            signal: options.signal || controller?.signal
+        }));
         if (res.status === 401 && !window.location.pathname.endsWith("index.html") && !window.location.pathname.endsWith("/admin/")) {
             localStorage.removeItem("thulirva_admin_token");
             window.location.href = "index.html";
@@ -751,6 +761,8 @@ window.apiFetch = async function(url, options = {}) {
     } catch (err) {
         console.error("apiFetch network failure:", err);
         throw err;
+    } finally {
+        if (timer) clearTimeout(timer);
     }
 };
 

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees &amp; RBAC | THULIRVA Admin</title>
+    <link rel="icon" type="image/png" href="../assets/images/thulirva-favicon-512.png">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .emp-tabs { display: inline-flex; gap: 6px; background: #E5E0D5; padding: 5px; border-radius: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .emp-tabs button { padding: 9px 15px; border: 0; border-radius: 8px; background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: #334155; font-family: inherit; }
+        .emp-tabs button.active { background: #173F2D; color: #fff; }
+        .emp-card { background: #fff; border: 1px solid #E5E0D5; border-radius: 14px; padding: 18px; margin-bottom: 16px; overflow-x: auto; }
+        .emp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+        .emp-table th, .emp-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #EFECE3; vertical-align: middle; }
+        .emp-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #59655B; background: #FAF7F0; }
+        .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .b-ok { background: #E8F5E9; color: #1E6F43; }
+        .b-off { background: #FEE2E2; color: #B91C1C; }
+        .b-svc-th { background: #EBF3EE; color: #173F2D; }
+        .b-svc-kc { background: #171717; color: #E8C66F; }
+        .b-svc-both { background: #FEF3C7; color: #92400E; }
+        .emp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .emp-form label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        .emp-form input, .emp-form select { width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 13px; }
+        .err-box { padding: 14px; border-radius: 10px; background: #FEE2E2; color: #991B1B; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .toast { position: fixed; bottom: 20px; right: 20px; padding: 11px 16px; border-radius: 10px; background: #173F2D; color: #fff; font-size: 13px; font-weight: 700; z-index: 9999; display: none; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+        <div class="page-container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                <div>
+                    <h1 style="margin:0 0 4px;font-size:24px;color:#173F2D;">Employees &amp; Role-Based Access</h1>
+                    <p style="margin:0;color:#59655B;font-size:13px;">Create scoped staff accounts, assign Thulirva / Kari &amp; Catch service access, revoke sessions, and audit every action.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openCreatePanel()">+ New Employee</button>
+            </div>
+
+            <div class="emp-tabs">
+                <button class="active" data-tab="employees" onclick="switchTab('employees')">Employees</button>
+                <button data-tab="roles" onclick="switchTab('roles')">Roles &amp; Permissions</button>
+                <button data-tab="audit" onclick="switchTab('audit')">Immutable Audit Log</button>
+                <button data-tab="logins" onclick="switchTab('logins')">Login History</button>
+            </div>
+
+            <div id="empBanner"></div>
+
+            <div class="emp-card" id="createPanel" style="display:none;">
+                <h3 style="margin:0 0 12px;color:#173F2D;">Create Employee Account</h3>
+                <form class="emp-form" onsubmit="submitEmployee(event)">
+                    <div><label>Full Name *</label><input id="eName" required placeholder="e.g. Arun Kumar"></div>
+                    <div><label>Login ID / Email *</label><input id="eLogin" required placeholder="e.g. arun.orders"></div>
+                    <div><label>Employee Code</label><input id="eCode" placeholder="Auto-generated if blank"></div>
+                    <div><label>Phone</label><input id="ePhone" placeholder="10-digit mobile"></div>
+                    <div><label>Role *</label><select id="eRole"></select></div>
+                    <div>
+                        <label>Service Access *</label>
+                        <select id="eService">
+                            <option value="both">Both Services (Thulirva + KC)</option>
+                            <option value="daily_essentials">Thulirva Only (Dairy &amp; Agro)</option>
+                            <option value="meat_seafood">Kari &amp; Catch Only (Meat &amp; Seafood)</option>
+                        </select>
+                    </div>
+                    <div><label>Temporary Password (optional)</label><input id="ePass" placeholder="Auto-generated secure password"></div>
+                    <div style="display:flex;align-items:flex-end;gap:8px;">
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                        <button type="button" class="btn btn-outline" onclick="document.getElementById('createPanel').style.display='none'">Cancel</button>
+                    </div>
+                </form>
+                <div id="tempPwdBox" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#FEF3C7;color:#92400E;font-weight:700;"></div>
+            </div>
+
+            <div class="emp-card" id="tabBody"><div style="padding:20px;color:#59655B;">Loading...</div></div>
+        </div>
+    </main>
+</div>
+<div class="toast" id="empToast"></div>
+
+<script src="js/admin-shell.js"></script>
+<script>
+const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
+let activeTab = "employees";
+let employees = [], roles = [], auditLogs = [], loginHistory = [];
+
+function toast(msg, err = false) {
+    const el = document.getElementById("empToast");
+    el.textContent = msg;
+    el.style.background = err ? "#B91C1C" : "#173F2D";
+    el.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.style.display = "none", 3600);
+}
+
+function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+async function reqJson(url, opts = {}) {
+    const res = await fetch(url, {
+        ...opts,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(opts.headers || {}) }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) throw new Error(data.message || `HTTP ${res.status}`);
+    return data;
+}
+
+function svcBadge(svc) {
+    if (svc === "daily_essentials") return `<span class="badge b-svc-th">Thulirva Only</span>`;
+    if (svc === "meat_seafood") return `<span class="badge b-svc-kc">Kari &amp; Catch Only</span>`;
+    return `<span class="badge b-svc-both">Dual Service</span>`;
+}
+
+function openCreatePanel() {
+    document.getElementById("createPanel").style.display = "block";
+    document.getElementById("tempPwdBox").style.display = "none";
+}
+
+function switchTab(t) {
+    activeTab = t;
+    document.querySelectorAll(".emp-tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    renderCurrent();
+    loadAll();
+}
+
+async function loadAll() {
+    document.getElementById("empBanner").innerHTML = "";
+    try {
+        const [eRes, rRes] = await Promise.all([
+            reqJson("/api/admin/employees"),
+            reqJson("/api/admin/employees/roles")
+        ]);
+        employees = eRes.employees || [];
+        roles = rRes.roles || [];
+        const sel = document.getElementById("eRole");
+        sel.innerHTML = roles.map(r => `<option value="${esc(r.role_key)}">${esc(r.role_name)}</option>`).join("");
+        if (activeTab === "audit") {
+            const aRes = await reqJson("/api/admin/employees/audit-logs?limit=150");
+            auditLogs = aRes.logs || [];
+        } else if (activeTab === "logins") {
+            const lRes = await reqJson("/api/admin/employees/login-history?limit=150");
+            loginHistory = lRes.history || [];
+        }
+        renderCurrent();
+    } catch (err) {
+        document.getElementById("empBanner").innerHTML = `<div class="err-box"><span>Unable to load RBAC data: ${esc(err.message)}</span><button class="btn btn-outline btn-sm" onclick="loadAll()">Retry</button></div>`;
+        document.getElementById("tabBody").innerHTML = "";
+    }
+}
+
+function renderCurrent() {
+    const body = document.getElementById("tabBody");
+    if (activeTab === "employees") {
+        if (!employees.length) {
+            body.innerHTML = `<div style="padding:24px;text-align:center;color:#59655B;">No employee accounts yet. Click <strong>+ New Employee</strong> to create one.</div>`;
+            return;
+        }
+        body.innerHTML = `<table class="emp-table"><thead><tr><th>Code</th><th>Employee</th><th>Login ID</th><th>Role</th><th>Service Scope</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead><tbody>` +
+            employees.map(e => `<tr>
+                <td><strong>${esc(e.employee_code)}</strong></td>
+                <td>${esc(e.full_name)}${e.must_change_password ? '<br><small style="color:#B45309">Temp password pending</small>' : ''}</td>
+                <td>${esc(e.login_id)}</td>
+                <td>${esc(e.role_name || e.role_key)}</td>
+                <td>${svcBadge(e.service_access)}</td>
+                <td>${e.is_suspended ? '<span class="badge b-off">Suspended</span>' : '<span class="badge b-ok">Active</span>'}</td>
+                <td>${e.last_login_at ? esc(new Date(e.last_login_at).toLocaleString()) : 'Never'}</td>
+                <td style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSuspend(${e.id}, ${!e.is_suspended})">${e.is_suspended ? "Activate" : "Suspend"}</button>
+                    <button class="btn btn-outline btn-sm" onclick="resetPwd(${e.id})">Reset Pwd</button>
+                    <button class="btn btn-outline btn-sm" onclick="revokeSessions(${e.id})">Revoke</button>
+                </td>
+            </tr>`).join("") + `</tbody></table>`;
+    } else if (activeTab === "roles") {
+        body.innerHTML = `<table class="emp-table"><thead><tr><th>Role</th><th>Key</th><th>Type</th><th>Granted Modules &amp; Actions</th></tr></thead><tbody>` +
+            roles.map(r => `<tr>
+                <td><strong>${esc(r.role_name)}</strong><br><small style="color:#59655B">${esc(r.description)}</small></td>
+                <td><code>${esc(r.role_key)}</code></td>
+                <td>${r.is_system ? '<span class="badge b-svc-th">System</span>' : '<span class="badge b-svc-both">Custom</span>'}</td>
+                <td><code style="font-size:11.5px;white-space:normal;">${esc(JSON.stringify(r.permissions || {}))}</code></td>
+            </tr>`).join("") + `</tbody></table>`;
+    } else if (activeTab === "audit") {
+        body.innerHTML = !auditLogs.length
+            ? `<div style="padding:24px;text-align:center;color:#59655B;">No audit events recorded yet.</div>`
+            : `<table class="emp-table"><thead><tr><th>Time</th><th>Actor</th><th>Module</th><th>Action</th><th>Service</th><th>Target</th><th>IP</th></tr></thead><tbody>` +
+              auditLogs.map(l => `<tr><td>${esc(new Date(l.created_at).toLocaleString())}</td><td>${esc(l.actor_name)} (${esc(l.actor_role)})</td><td>${esc(l.module)}</td><td><strong>${esc(l.action)}</strong></td><td>${esc(l.service_type || "—")}</td><td>${esc(l.target_id || "—")}</td><td>${esc(l.ip_address || "—")}</td></tr>`).join("") + `</tbody></table>`;
+    } else {
+        body.innerHTML = !loginHistory.length
+            ? `<div style="padding:24px;text-align:center;color:#59655B;">No employee login attempts recorded yet.</div>`
+            : `<table class="emp-table"><thead><tr><th>Time</th><th>Code / Login</th><th>Status</th><th>Reason</th><th>IP</th></tr></thead><tbody>` +
+              loginHistory.map(h => `<tr><td>${esc(new Date(h.created_at).toLocaleString())}</td><td>${esc(h.employee_code || "—")} / ${esc(h.login_id)}</td><td>${h.success ? '<span class="badge b-ok">Success</span>' : '<span class="badge b-off">Failed</span>'}</td><td>${esc(h.failure_reason || "—")}</td><td>${esc(h.ip_address || "—")}</td></tr>`).join("") + `</tbody></table>`;
+    }
+}
+
+async function submitEmployee(ev) {
+    ev.preventDefault();
+    try {
+        const res = await reqJson("/api/admin/employees", {
+            method: "POST",
+            body: JSON.stringify({
+                full_name: document.getElementById("eName").value,
+                login_id: document.getElementById("eLogin").value,
+                employee_code: document.getElementById("eCode").value || undefined,
+                phone: document.getElementById("ePhone").value || undefined,
+                role_key: document.getElementById("eRole").value,
+                service_access: document.getElementById("eService").value,
+                temporary_password: document.getElementById("ePass").value || undefined
+            })
+        });
+        const box = document.getElementById("tempPwdBox");
+        box.style.display = "block";
+        box.textContent = `Created ${res.employee.employee_code} (${res.employee.login_id}) — Temporary password (shown once): ${res.temporary_password}`;
+        toast("Employee created successfully.");
+        loadAll();
+    } catch (err) { toast(err.message, true); }
+}
+
+async function toggleSuspend(id, suspend) {
+    if (!confirm(`${suspend ? "Suspend" : "Activate"} this employee account? Active sessions will be revoked immediately.`)) return;
+    try {
+        await reqJson(`/api/admin/employees/${id}`, { method: "PUT", body: JSON.stringify({ is_suspended: suspend }) });
+        toast(suspend ? "Account suspended & sessions revoked." : "Account activated.");
+        loadAll();
+    } catch (err) { toast(err.message, true); }
+}
+
+async function resetPwd(id) {
+    if (!confirm("Generate a new temporary password and force password change on next login?")) return;
+    try {
+        const res = await reqJson(`/api/admin/employees/${id}/reset-password`, { method: "POST", body: JSON.stringify({}) });
+        alert(`New temporary password (copy now, shown once):\n${res.temporary_password}`);
+        loadAll();
+    } catch (err) { toast(err.message, true); }
+}
+
+async function revokeSessions(id) {
+    if (!confirm("Revoke all active login sessions for this employee?")) return;
+    try {
+        await reqJson(`/api/admin/employees/${id}/revoke-sessions`, { method: "POST" });
+        toast("All sessions revoked.");
+    } catch (err) { toast(err.message, true); }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    window.initAdminShell?.({ activePage: "employees", breadcrumbs: [{ label: "System" }, { label: "Employees & RBAC" }] });
+    loadAll();
+});
+</script>
+</body>
+</html>
+

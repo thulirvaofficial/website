@@ -18,12 +18,15 @@
             .replace(/'/g, "&#39;");
     }
 
-    function normalizeImg(raw) {
+    function normalizeImg(raw, ver) {
         let src = String(raw || "").trim();
         if (!src) return KC_LOGO;
         if (src.startsWith("/images/meat_seafood_logo.png")) return KC_LOGO;
         if (!src.startsWith("http") && !src.startsWith("/") && !src.startsWith("data:")) {
             src = "/" + src.replace(/^\.\//, "");
+        }
+        if (ver && !src.startsWith("data:") && !src.includes("?v=")) {
+            src += (src.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(String(ver));
         }
         return src;
     }

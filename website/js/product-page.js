@@ -233,7 +233,7 @@ async function loadProductDetail() {
 
                         <!-- Add Review Form (Collapsible) -->
                         <div id="newReviewFormWrap" style="display:none; background:white; border:1.5px solid var(--border); border-radius:12px; padding:20px; margin-bottom:24px;">
-                            <h4 style="font-family:'Manrope', 'Noto Sans Tamil', sans-serif; font-size:18px; color:var(--forest-green); margin-bottom:14px;">Share Your Review for ${product.name}</h4>
+                            <h4 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:18px; color:var(--forest-green); margin-bottom:14px;">Share Your Review for ${product.name}</h4>
                             <form onsubmit="handleReviewSubmit(event, ${product.id})">
                                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
                                     <div>

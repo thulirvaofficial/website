@@ -483,7 +483,7 @@
         }
         if (!window._thFestiveEngineV3Init && !document.querySelector('script[src*="festive-engine.js"]')) {
             const festScript = document.createElement("script");
-            festScript.src = "/js/festive-engine.js?v=20261231f";
+            festScript.src = "/js/festive-engine.js?v=20261231g";
             festScript.async = true;
             document.head.appendChild(festScript);
         }

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central Billing &amp; POS | THULIRVA Admin</title>
+    <link rel="icon" type="image/png" href="../assets/images/thulirva-favicon-512.png">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .pos-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr); gap: 18px; align-items: start; }
+        @media (max-width: 1024px) { .pos-grid { grid-template-columns: 1fr; } }
+        .pos-card { background: #fff; border: 1px solid #E5E0D5; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+        .pos-svc { display: inline-flex; gap: 6px; padding: 4px; border-radius: 10px; background: #E5E0D5; }
+        .pos-svc button { border: 0; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; background: transparent; font-family: inherit; }
+        .pos-svc button.active.th { background: #173F2D; color: #fff; }
+        .pos-svc button.active.kc { background: #171717; color: #E8C66F; }
+        .pos-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 12px; }
+        .pos-item { border: 1px solid #E5E0D5; border-radius: 10px; padding: 10px; cursor: pointer; transition: border-color .15s; background: #FAF7F0; }
+        .pos-item:hover { border-color: #173F2D; }
+        .pos-item img { width: 100%; height: 92px; object-fit: contain; background: #fff; border-radius: 6px; margin-bottom: 6px; }
+        .pos-item strong { display: block; font-size: 13px; color: #17241A; }
+        .pos-item small { color: #59655B; font-size: 11px; }
+        .pos-cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #EFECE3; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+        <div class="page-container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+                <div>
+                    <h1 style="margin:0 0 4px;font-size:24px;color:#173F2D;">Centralized Billing &amp; POS</h1>
+                    <p style="margin:0;color:#59655B;font-size:13px;">Server-authoritative pricing &amp; tax from centralized catalog. Invoices save immutable snapshots.</p>
+                </div>
+                <div class="pos-svc">
+                    <button id="btnTh" class="active th" onclick="setService('daily_essentials')">Thulirva</button>
+                    <button id="btnKc" onclick="setService('meat_seafood')">Kari &amp; Catch</button>
+                </div>
+            </div>
+
+            <div class="pos-grid">
+                <div class="pos-card">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input id="pSearch" placeholder="Search product or SKU..." style="flex:1;padding:9px 12px;border:1.5px solid #CBD5E1;border-radius:8px;" oninput="clearTimeout(window._pT);window._pT=setTimeout(loadCatalog,240);">
+                        <button class="btn btn-outline btn-sm" onclick="loadCatalog()">Refresh</button>
+                    </div>
+                    <div id="catalogGrid" class="pos-catalog"><div style="color:#59655B;padding:12px;">Loading catalog...</div></div>
+                </div>
+
+                <div>
+                    <div class="pos-card">
+                        <h3 style="margin:0 0 10px;color:#173F2D;">Current Bill</h3>
+                        <input id="cName" placeholder="Customer name (optional)" style="width:100%;padding:8px 10px;border:1.5px solid #CBD5E1;border-radius:8px;margin-bottom:8px;">
+                        <input id="cPhone" placeholder="Customer phone (optional)" style="width:100%;padding:8px 10px;border:1.5px solid #CBD5E1;border-radius:8px;margin-bottom:10px;">
+                        <div id="billItems"><div style="color:#59655B;font-size:13px;">Tap a product to add it to this bill.</div></div>
+                        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <div>
+                                <label style="font-size:11.5px;font-weight:700;">Discount (₹)</label>
+                                <input id="cDisc" type="number" min="0" value="0" style="width:100%;padding:8px;border:1.5px solid #CBD5E1;border-radius:8px;" oninput="renderCart()">
+                            </div>
+                            <div>
+                                <label style="font-size:11.5px;font-weight:700;">Payment</label>
+                                <select id="cPay" style="width:100%;padding:8px;border:1.5px solid #CBD5E1;border-radius:8px;">
+                                    <option value="cash">Cash</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="card">Card</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="billSummary" style="margin-top:12px;font-size:13.5px;font-weight:700;color:#173F2D;"></div>
+                        <button id="btnBill" class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="createInvoice()">Generate Immutable Invoice</button>
+                    </div>
+                    <div class="pos-card">
+                        <h3 style="margin:0 0 10px;color:#173F2D;">Recent Invoices</h3>
+                        <div id="invList" style="font-size:12.5px;color:#59655B;">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/admin-shell.js"></script>
+<script>
+const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
+let service = "daily_essentials";
+let catalog = [];
+let cart = [];
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function setService(s) {
+    service = s;
+    cart = [];
+    document.getElementById("btnTh").className = s === "daily_essentials" ? "active th" : "";
+    document.getElementById("btnKc").className = s === "meat_seafood" ? "active kc" : "";
+    renderCart();
+    loadCatalog();
+    loadInvoices();
+}
+
+async function loadCatalog() {
+    const q = document.getElementById("pSearch").value.trim();
+    const grid = document.getElementById("catalogGrid");
+    try {
+        const res = await fetch(`/api/admin/billing/catalog?service_type=${service}&search=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        const d = await res.json();
+        if (!res.ok || !d.success) throw new Error(d.message || `HTTP ${res.status}`);
+        catalog = d.products || [];
+        grid.innerHTML = !catalog.length
+            ? `<div style="color:#59655B;">No active products in ${service === "meat_seafood" ? "Kari & Catch" : "Thulirva"}.</div>`
+            : catalog.map(p => {
+                const img = p.image ? (p.image.startsWith("/") || p.image.startsWith("http") ? p.image : `/${p.image}`) : "../assets/images/thulirva-favicon-192.png";
+                return `<div class="pos-item" onclick="addToCart(${p.id})">
+                    <img src="${esc(img)}" onerror="this.src='../assets/images/thulirva-favicon-192.png'" alt="">
+                    <strong>${esc(p.name)}</strong>
+                    <small>₹${Number(p.price || 0).toFixed(2)} • Stock: ${p.stock ?? 0}${p.tax_rate ? ` • Tax ${p.tax_rate}%` : ""}</small>
+                </div>`;
+            }).join("");
+    } catch (err) {
+        grid.innerHTML = `<div style="color:#B91C1C;font-weight:700;">Failed to load catalog: ${esc(err.message)}</div>`;
+    }
+}
+
+function addToCart(pid) {
+    const p = catalog.find(x => x.id === pid);
+    if (!p) return;
+    if (Number(p.stock || 0) <= 0) return alert(`${p.name} is out of stock.`);
+    const ex = cart.find(c => c.product_id === pid);
+    if (ex) ex.quantity += 1;
+    else cart.push({ product_id: pid, name: p.name, unit_price: Number(p.price || 0), tax_rate: Number(p.tax_rate || 0), quantity: 1 });
+    renderCart();
+}
+
+function chgQty(idx, delta) {
+    cart[idx].quantity += delta;
+    if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+    renderCart();
+}
+
+function renderCart() {
+    const wrap = document.getElementById("billItems");
+    if (!cart.length) {
+        wrap.innerHTML = `<div style="color:#59655B;font-size:13px;">Tap a product to add it to this bill.</div>`;
+        document.getElementById("billSummary").innerHTML = "";
+        return;
+    }
+    let sub = 0, tax = 0;
+    wrap.innerHTML = cart.map((it, i) => {
+        const line = it.unit_price * it.quantity;
+        sub += line;
+        tax += (line * it.tax_rate) / 100;
+        return `<div class="pos-cart-row">
+            <div><strong>${esc(it.name)}</strong><br><small>₹${it.unit_price.toFixed(2)} × ${it.quantity}</small></div>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="chgQty(${i},-1)">−</button>
+                <span>${it.quantity}</span>
+                <button class="btn btn-outline btn-sm" onclick="chgQty(${i},1)">+</button>
+            </div>
+        </div>`;
+    }).join("");
+    const disc = Math.max(0, Number(document.getElementById("cDisc").value || 0));
+    const total = Math.max(0, sub + tax - disc);
+    document.getElementById("billSummary").innerHTML = `Estimated Subtotal: ₹${sub.toFixed(2)}<br>Tax: ₹${tax.toFixed(2)} • Discount: −₹${disc.toFixed(2)}<br><span style="font-size:16px;">Total: ₹${total.toFixed(2)}</span><br><small style="color:#59655B;font-weight:500;">Final amount is verified authoritatively by backend.</small>`;
+}
+
+async function createInvoice() {
+    if (!cart.length) return alert("Add at least one item.");
+    const btn = document.getElementById("btnBill");
+    btn.disabled = true;
+    try {
+        const res = await fetch("/api/admin/billing/invoices", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+                service_type: service,
+                customer_name: document.getElementById("cName").value,
+                customer_phone: document.getElementById("cPhone").value,
+                payment_method: document.getElementById("cPay").value,
+                discount_amount: Number(document.getElementById("cDisc").value || 0),
+                items: cart.map(c => ({ product_id: c.product_id, quantity: c.quantity }))
+            })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.success) throw new Error(d.message || `HTTP ${res.status}`);
+        alert(`Invoice ${d.invoice.invoice_number} saved!\nFinal Verified Total: ₹${d.invoice.final_total.toFixed(2)}`);
+        cart = [];
+        document.getElementById("cDisc").value = "0";
+        renderCart();
+        loadCatalog();
+        loadInvoices();
+    } catch (err) {
+        alert("Billing error: " + err.message);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function loadInvoices() {
+    try {
+        const res = await fetch(`/api/admin/billing/invoices?service_type=${service}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        const d = await res.json();
+        if (!res.ok || !d.success) throw new Error(d.message || `HTTP ${res.status}`);
+        const list = d.invoices || [];
+        document.getElementById("invList").innerHTML = !list.length
+            ? "No invoices billed yet for this service."
+            : list.slice(0, 12).map(x => `<div style="padding:7px 0;border-bottom:1px solid #EFECE3;display:flex;justify-content:space-between;"><span><strong>${esc(x.invoice_number)}</strong><br><small>${esc(x.customer_name || "Walk-in")}</small></span><strong>₹${Number(x.total || 0).toFixed(2)}</strong></div>`).join("");
+    } catch (err) {
+        document.getElementById("invList").innerHTML = `<span style="color:#B91C1C">${esc(err.message)}</span>`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    window.initAdminShell?.({ activePage: "billing", breadcrumbs: [{ label: "Commerce" }, { label: "Central Billing & POS" }] });
+    loadCatalog();
+    loadInvoices();
+});
+</script>
+</body>
+</html>
+

@@ -244,17 +244,35 @@ async function toggleAreaAllocSetting() {
     }
 }
 
-function saveHubSettings(e) {
+async function saveHubSettings(e) {
     e.preventDefault();
     const btn = document.getElementById("btnSaveHub");
     btn.disabled = true;
     btn.textContent = "Saving Parameters...";
-
-    setTimeout(() => {
+    try {
+        const payload = {
+            pickup_enabled: pickupEnabled,
+            area_allocation_enabled: allocEnabled,
+            hub_name: document.getElementById("hubName")?.value?.trim() || undefined,
+            support_phone: document.getElementById("supportPhone")?.value?.trim() || undefined,
+            support_email: document.getElementById("supportEmail")?.value?.trim() || undefined
+        };
+        const res = await fetch("/api/settings/store", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) {
+            throw new Error(data.message || `Server returned ${res.status}`);
+        }
+        showToast("Hub operational parameters saved to backend.", "success");
+    } catch (err) {
+        showToast("Save failed: " + err.message, "danger");
+    } finally {
         btn.disabled = false;
         btn.textContent = "Save Operational Parameters";
-        showToast("Hub operational parameters saved and synchronized.", "success");
-    }, 400);
+    }
 }
 </script>
 </body>

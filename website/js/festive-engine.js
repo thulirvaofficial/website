@@ -19,7 +19,7 @@
     if (window._thFestiveEngineV3Init) return;
     window._thFestiveEngineV3Init = true;
 
-    const CSS_VER = "20261231f";
+    const CSS_VER = "20261231g";
     const IS_KC = window.location.pathname.replace(/\\/g, "/").startsWith("/kc");
     const SERVICE = IS_KC ? "kc" : "thulirva";
     const ROOT_ID = IS_KC ? "kcFestiveRoot" : "thFestiveRoot";
@@ -183,6 +183,11 @@
         if (festival === "halloween") {
             return `<div class="fe-top-edge" style="height:6px;opacity:${(0.8 * k).toFixed(2)}">
                 <div style="width:100%;height:2.5px;background:linear-gradient(90deg,rgba(234,88,12,0.75),rgba(100,116,139,0.4),rgba(234,88,12,0.75));"></div>
+            </div>`;
+        }
+        if (festival === "new_year") {
+            return `<div class="fe-top-edge" style="height:10px;opacity:${(0.95 * k).toFixed(2)}">
+                <div style="width:100%;height:3px;background:linear-gradient(90deg,rgba(212,166,61,0.3),#FEF08A,#D4A63D,#FFFBEB,#D4A63D,rgba(212,166,61,0.3));box-shadow:0 0 12px rgba(250,204,21,0.45);"></div>
             </div>`;
         }
         return "";
@@ -383,6 +388,8 @@
                 html += `<div class="fe-holi-cloud c1"></div><div class="fe-holi-cloud c2"></div><div class="fe-holi-cloud c3"></div><div class="fe-holi-cloud c4"></div>`;
             } else if (festival === "halloween") {
                 html += `<div class="fe-moonlight"></div><div class="fe-fog-band"></div><div class="fe-fog-band f2"></div>`;
+            } else if (festival === "new_year") {
+                html += `<div class="fe-ny-aura tl"></div><div class="fe-ny-aura tr"></div>`;
             }
             html += `</div>`;
         }
@@ -423,6 +430,10 @@
             } else if (festival === "christmas") {
                 html += `<div class="fe-corner fe-corner-tl" style="opacity:${(0.72 * k).toFixed(2)}">${buildPineSprigSvg("l")}</div>`;
                 html += `<div class="fe-corner fe-corner-tr" style="transform:scaleX(-1);opacity:${(0.72 * k).toFixed(2)}">${buildPineSprigSvg("r")}</div>`;
+            } else if (festival === "new_year") {
+                const fil = IS_KC ? "#E8C66F" : "#D4A63D";
+                html += `<div class="fe-corner fe-corner-tl" style="opacity:${(0.68 * k).toFixed(2)}"><svg class="fe-filigree-wrap" viewBox="0 0 110 110" fill="none"><g stroke="${fil}" stroke-width="1.2" stroke-linecap="round"><line x1="20" y1="20" x2="20" y2="2"/><line x1="20" y1="20" x2="20" y2="38"/><line x1="20" y1="20" x2="2" y2="20"/><line x1="20" y1="20" x2="38" y2="20"/><line x1="20" y1="20" x2="8" y2="8"/><line x1="20" y1="20" x2="32" y2="8"/><line x1="20" y1="20" x2="8" y2="32"/><line x1="20" y1="20" x2="32" y2="32"/><circle cx="20" cy="20" r="2.6" fill="#FEF08A" stroke="none"/><line x1="62" y1="30" x2="62" y2="18"/><line x1="62" y1="30" x2="62" y2="42"/><line x1="62" y1="30" x2="50" y2="30"/><line x1="62" y1="30" x2="74" y2="30"/><circle cx="62" cy="30" r="1.8" fill="#FFFBEB" stroke="none"/></g></svg></div>`;
+                html += `<div class="fe-corner fe-corner-tr" style="transform:scaleX(-1);opacity:${(0.68 * k).toFixed(2)}"><svg class="fe-filigree-wrap" viewBox="0 0 110 110" fill="none"><g stroke="${fil}" stroke-width="1.2" stroke-linecap="round"><line x1="20" y1="20" x2="20" y2="2"/><line x1="20" y1="20" x2="20" y2="38"/><line x1="20" y1="20" x2="2" y2="20"/><line x1="20" y1="20" x2="38" y2="20"/><line x1="20" y1="20" x2="8" y2="8"/><line x1="20" y1="20" x2="32" y2="8"/><line x1="20" y1="20" x2="8" y2="32"/><line x1="20" y1="20" x2="32" y2="32"/><circle cx="20" cy="20" r="2.6" fill="#FEF08A" stroke="none"/><line x1="62" y1="30" x2="62" y2="18"/><line x1="62" y1="30" x2="62" y2="42"/><line x1="62" y1="30" x2="50" y2="30"/><line x1="62" y1="30" x2="74" y2="30"/><circle cx="62" cy="30" r="1.8" fill="#FFFBEB" stroke="none"/></g></svg></div>`;
             }
         }
         return html;
@@ -486,6 +497,12 @@
                 if (p.isBat) p.y = h * (0.08 + Math.random() * 0.36);
                 p.r = p.isBat ? 10 + Math.random() * 8 : 2.5 + Math.random() * 2.8;
                 p.alpha = p.isBat ? 0.72 : 0.48;
+            } else if (festival === "new_year") {
+                p.isSpark = i % 3 === 0;
+                p.vy = p.isSpark ? -(0.15 + Math.random() * 0.3) : -(0.35 + Math.random() * 0.7);
+                p.r = p.isSpark ? 3.5 + Math.random() * 4.5 : 5 + Math.random() * 9;
+                p.color = ["#FEF08A", "#E8C66F", "#D4A63D", "#FFFBEB"][i % 4];
+                p.alpha = p.isSpark ? 0.85 : 0.25 + Math.random() * 0.24;
             }
             arr.push(p);
         }
@@ -605,6 +622,29 @@
                 const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r);
                 g.addColorStop(0, "#FDBA74");
                 g.addColorStop(1, "rgba(234,88,12,0)");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else if (festival === "new_year") {
+            if (p.isSpark) {
+                const tw = 0.45 + 0.55 * Math.sin(now * 0.004 + p.phase);
+                ctx.globalAlpha = a * tw;
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = 1.25;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(-p.r, 0); ctx.lineTo(p.r, 0);
+                ctx.moveTo(0, -p.r); ctx.lineTo(0, p.r);
+                ctx.moveTo(-p.r * 0.55, -p.r * 0.55); ctx.lineTo(p.r * 0.55, p.r * 0.55);
+                ctx.moveTo(p.r * 0.55, -p.r * 0.55); ctx.lineTo(-p.r * 0.55, p.r * 0.55);
+                ctx.stroke();
+            } else {
+                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r);
+                g.addColorStop(0, "#FFFBEB");
+                g.addColorStop(0.5, p.color);
+                g.addColorStop(1, "rgba(212,166,61,0)");
                 ctx.fillStyle = g;
                 ctx.beginPath();
                 ctx.arc(0, 0, p.r, 0, Math.PI * 2);

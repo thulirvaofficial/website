@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | THULIRVA Admin</title>
+    <link rel="icon" type="image/png" href="../assets/images/thulirva-favicon-512.png">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .inv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .inv-stat { background: #fff; border: 1px solid #E5E0D5; border-radius: 12px; padding: 14px 16px; }
+        .inv-stat small { font-size: 11.5px; font-weight: 700; color: #59655B; text-transform: uppercase; }
+        .inv-stat strong { display: block; font-size: 24px; margin-top: 4px; color: #173F2D; }
+        .inv-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+        .inv-toolbar input, .inv-toolbar select { padding: 9px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-family: inherit; font-size: 13px; background: #fff; }
+        .inv-card { background: #fff; border: 1px solid #E5E0D5; border-radius: 14px; padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+        .inv-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+        .inv-table th, .inv-table td { padding: 10px 11px; border-bottom: 1px solid #EFECE3; text-align: left; vertical-align: middle; }
+        .inv-table th { background: #FAF7F0; font-size: 11.5px; text-transform: uppercase; color: #59655B; }
+        .pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .p-in { background: #E8F5E9; color: #1E6F43; }
+        .p-low { background: #FEF3C7; color: #92400E; }
+        .p-out { background: #FEE2E2; color: #B91C1C; }
+        .err-box { padding: 14px; border-radius: 10px; background: #FEE2E2; color: #991B1B; font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <main class="main-content">
+        <header class="topbar" id="adminTopbar"></header>
+        <div class="page-container">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+                <div>
+                    <h1 style="margin:0 0 4px;font-size:24px;color:#173F2D;">Centralized Inventory Management</h1>
+                    <p style="margin:0;color:#59655B;font-size:13px;">Independent Thulirva &amp; Kari &amp; Catch stock control with atomic adjustments and immutable movement history.</p>
+                </div>
+                <button class="btn btn-outline" onclick="exportCsv()">Export CSV</button>
+            </div>
+
+            <div class="inv-stats" id="invStats">
+                <div class="inv-stat"><small>Total SKUs</small><strong id="sTotal">—</strong></div>
+                <div class="inv-stat"><small>In Stock</small><strong id="sIn">—</strong></div>
+                <div class="inv-stat"><small>Low Stock</small><strong id="sLow" style="color:#B45309">—</strong></div>
+                <div class="inv-stat"><small>Out of Stock</small><strong id="sOut" style="color:#B91C1C">—</strong></div>
+            </div>
+
+            <div class="inv-toolbar">
+                <select id="fSvc" onchange="loadInventory()">
+                    <option value="all">All Services</option>
+                    <option value="daily_essentials">Thulirva (Dairy &amp; Agro)</option>
+                    <option value="meat_seafood">Kari &amp; Catch (Meat &amp; Seafood)</option>
+                </select>
+                <select id="fState" onchange="loadInventory()">
+                    <option value="all">All Stock States</option>
+                    <option value="low">Low Stock Only</option>
+                    <option value="out">Out of Stock Only</option>
+                    <option value="in">Healthy Stock</option>
+                </select>
+                <input id="fSearch" placeholder="Search name or SKU..." oninput="clearTimeout(window._invT); window._invT=setTimeout(loadInventory,260);">
+                <button class="btn btn-primary btn-sm" onclick="loadInventory()">Refresh</button>
+            </div>
+
+            <div id="invErr"></div>
+
+            <div class="inv-card">
+                <h3 style="margin:0 0 10px;color:#173F2D;">Stock Levels</h3>
+                <div id="invTableWrap"><div style="padding:18px;color:#59655B;">Loading inventory...</div></div>
+            </div>
+
+            <div class="inv-card">
+                <h3 style="margin:0 0 10px;color:#173F2D;">Recent Stock Movement Ledger</h3>
+                <div id="movWrap"><div style="padding:12px;color:#59655B;">Loading movements...</div></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/admin-shell.js"></script>
+<script>
+const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+async function loadInventory() {
+    const svc = document.getElementById("fSvc").value;
+    const state = document.getElementById("fState").value;
+    const search = document.getElementById("fSearch").value.trim();
+    document.getElementById("invErr").innerHTML = "";
+    try {
+        const [invRes, movRes] = await Promise.all([
+            fetch(`/api/admin/inventory?service_type=${encodeURIComponent(svc)}&stock_status=${encodeURIComponent(state)}&search=${encodeURIComponent(search)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }),
+            fetch(`/api/admin/inventory/movements?service_type=${encodeURIComponent(svc)}&limit=40`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
+        ]);
+        const inv = await invRes.json();
+        const mov = await movRes.json();
+        if (!invRes.ok || !inv.success) throw new Error(inv.message || `HTTP ${invRes.status}`);
+
+        document.getElementById("sTotal").textContent = inv.summary.total_products;
+        document.getElementById("sIn").textContent = inv.summary.in_stock;
+        document.getElementById("sLow").textContent = inv.summary.low_stock;
+        document.getElementById("sOut").textContent = inv.summary.out_of_stock;
+
+        const items = inv.items || [];
+        document.getElementById("invTableWrap").innerHTML = !items.length
+            ? `<div style="padding:20px;text-align:center;color:#59655B;">No matching products found.</div>`
+            : `<table class="inv-table"><thead><tr><th>Product</th><th>Service</th><th>SKU</th><th>Price</th><th>Stock</th><th>State</th><th>Adjust Stock</th></tr></thead><tbody>` +
+              items.map(i => `<tr>
+                <td><strong>${esc(i.name)}</strong><br><small style="color:#59655B">${esc(i.category_name || "")}</small></td>
+                <td>${i.service_type === "meat_seafood" ? "Kari & Catch" : "Thulirva"}</td>
+                <td>${esc(i.sku || "—")}</td>
+                <td>₹${Number(i.price || 0).toFixed(2)}</td>
+                <td><strong>${i.stock}</strong> <small style="color:#59655B">(min ${i.low_stock_threshold})</small></td>
+                <td><span class="pill ${i.stock_state === "out_of_stock" ? "p-out" : (i.stock_state === "low_stock" ? "p-low" : "p-in")}">${i.stock_state.replace(/_/g, " ")}</span></td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="adjust(${i.id}, -1, null)">−1</button>
+                    <button class="btn btn-outline btn-sm" onclick="adjust(${i.id}, 10, null)">+10</button>
+                    <button class="btn btn-primary btn-sm" onclick="setExact(${i.id}, ${i.stock})">Set</button>
+                </td>
+              </tr>`).join("") + `</tbody></table>`;
+
+        const mv = mov.movements || [];
+        document.getElementById("movWrap").innerHTML = !mv.length
+            ? `<div style="padding:12px;color:#59655B;">No stock movements recorded yet.</div>`
+            : `<table class="inv-table"><thead><tr><th>Time</th><th>Product</th><th>Service</th><th>Change</th><th>Balance</th><th>Reason</th><th>Actor</th></tr></thead><tbody>` +
+              mv.map(m => `<tr><td>${esc(new Date(m.created_at).toLocaleString())}</td><td>${esc(m.product_name || "#" + m.product_id)}</td><td>${m.service_type === "meat_seafood" ? "KC" : "Thulirva"}</td><td style="font-weight:800;color:${Number(m.change_qty) < 0 ? "#B91C1C" : "#1E6F43"}">${Number(m.change_qty) > 0 ? "+" : ""}${m.change_qty}</td><td>${m.balance_before ?? "—"} → <strong>${m.balance_after ?? "—"}</strong></td><td>${esc(m.reason)}</td><td>${esc(m.actor_name || "System")}</td></tr>`).join("") + `</tbody></table>`;
+    } catch (err) {
+        document.getElementById("invErr").innerHTML = `<div class="err-box"><span>Unable to load inventory: ${esc(err.message)}</span><button class="btn btn-outline btn-sm" onclick="loadInventory()">Retry</button></div>`;
+        document.getElementById("invTableWrap").innerHTML = "";
+    }
+}
+
+async function adjust(productId, delta, variantId) {
+    try {
+        const res = await fetch("/api/admin/inventory/adjust", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ product_id: productId, variant_id: variantId, mode: "delta", quantity: delta, reason: "quick_adjustment" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        loadInventory();
+    } catch (err) { alert(err.message); }
+}
+
+async function setExact(productId, curStock) {
+    const val = prompt("Enter exact stock count:", String(curStock));
+    if (val === null) return;
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0) return alert("Enter a valid non-negative number.");
+    try {
+        const res = await fetch("/api/admin/inventory/adjust", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ product_id: productId, mode: "set", quantity: n, reason: "stock_count_sync" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+        loadInventory();
+    } catch (err) { alert(err.message); }
+}
+
+async function exportCsv() {
+    const svc = document.getElementById("fSvc").value;
+    const res = await fetch(`/api/admin/inventory/export?service_type=${encodeURIComponent(svc)}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return alert("Export failed.");
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `inventory-${svc}.csv`;
+    a.click();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    window.initAdminShell?.({ activePage: "inventory", breadcrumbs: [{ label: "Commerce" }, { label: "Inventory" }] });
+    loadInventory();
+});
+</script>
+</body>
+</html>
+

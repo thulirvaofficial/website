@@ -1336,19 +1336,25 @@ function exportOrdersCSV() {
 
 // Real-Time Socket.IO Synchronization & 5-Second Polling Fallback
 function initOrdersRealtime() {
-    // 1. 5-Second polling fallback
+    // 1. 5-Second authenticated polling fallback (preserves active filters)
     setInterval(async () => {
         try {
-            const res = await fetch("/api/orders");
+            const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("token") || "";
+            const res = await fetch("/api/orders", {
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+                cache: "no-store"
+            });
+            if (!res.ok) return;
             const data = await res.json();
             const orders = Array.isArray(data) ? data : (data.orders || data.data || []);
-            if (orders && orders.length) {
+            if (Array.isArray(orders) && orders.length) {
                 allOrders = orders;
                 calculateMetrics();
-                renderOrdersTable();
+                if (typeof filterOrders === "function") filterOrders();
+                else renderOrdersTable();
             }
         } catch (_) {}
-    }, 5000);
+    }, 8000);
 
     // 2. Real-time WebSocket connection
     try {

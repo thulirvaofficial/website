@@ -1,4 +1,4 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-31f";
+const CACHE_VERSION = "thulirva-kc-v2026-12-31g";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -63,7 +63,7 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match(url.pathname)))
   );
 });
 
