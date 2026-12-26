@@ -140,7 +140,7 @@
             const isPages = window.location.pathname.includes("/pages/");
             const routeMap = {
                 login: isPages ? "login.html" : "pages/login.html",
-                orders: isPages ? "account.html#orders" : "pages/account.html#orders",
+                orders: isPages ? "orders.html" : "pages/orders.html",
                 rewards: isPages ? "account.html#rewards" : "pages/account.html#rewards",
                 subscriptions: isPages ? "subscriptions.html" : "pages/subscriptions.html",
                 shop: isPages ? "shop.html" : "pages/shop.html"

@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css?v=20261204m">
+    <link rel="stylesheet" href="../css/style.css?v=20261230">
     <style>
         .sub-plan-card {
             background: white;
@@ -95,7 +95,7 @@
             max-height: 240px;
             object-fit: contain;
             object-position: center;
-            background: #FAF8EF;
+            background: #FFFFFF;
             padding: 10px;
             border-bottom: 1px solid var(--border);
             box-sizing: border-box;
@@ -253,58 +253,86 @@
     </nav>
 </header>
 
-<div class="page-hero">
-    <div class="container">
-        <div class="breadcrumb">
-            <a href="../index.html">Home</a>
-            <span>&rsaquo;</span>
-            <span>Subscriptions</span>
-        </div>
-        <h1>Daily Farm Doorstep Subscriptions</h1>
-        <p>Wake up to pure, natural, and ethical fresh milk and dairy delivered before 7:00 AM</p>
+<section style="background:linear-gradient(135deg, #174B36 0%, #0F3526 100%); color:#FFFFFF; padding:26px 0 22px;">
+    <div class="container" style="text-align:center; max-width:680px;">
+        <div style="display:inline-block; font-size:11px; font-weight:800; letter-spacing:0.14em; color:#D6B45C; text-transform:uppercase; margin-bottom:6px;">FRESH DAILY DELIVERY</div>
+        <h1 style="margin:0 0 8px; font-size:clamp(26px, 5vw, 38px); font-weight:800; color:#FFFFFF; line-height:1.15;">Your Daily Freshness, Delivered.</h1>
+        <p style="margin:0 auto; font-size:14px; color:rgba(248, 247, 238, 0.88); line-height:1.5; max-width:520px;">Choose your favourite farm-fresh products and enjoy convenient doorstep delivery.</p>
     </div>
-</div>
+</section>
 
-<!-- HOW SUBSCRIPTIONS WORK -->
-<section style="background:white; padding:45px 0;">
+<!-- SUBSCRIPTION PLANS SECTION (FIRST SCREEN — IMMEDIATELY BELOW HEADING) -->
+<section id="plansSection" style="background:var(--light-cream); padding:28px 0 52px;">
     <div class="container">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:24px;">
-            <div style="text-align:center; padding:16px;">
-                <div class="sub-benefit-icon" style="margin:0 auto 12px;">⏰</div>
-                <h3 style="font-size:16px; color:var(--forest-green); margin-bottom:6px;">Before 7:00 AM</h3>
-                <p style="font-size:13px; color:var(--text-mid); line-height:1.5;">Chilled and dispatched at dawn so your morning tea and coffee never wait.</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(275px, 1fr)); gap:20px;" id="subscriptionPlansGrid">
+            <div class="loading" style="grid-column:1/-1;"></div>
+        </div>
+    </div>
+</section>
+
+<!-- SUBSCRIPTION BENEFITS -->
+<section style="background:white; padding:42px 0; border-top:1px solid #E5EBDF;">
+    <div class="container">
+        <div class="section-heading" style="margin-bottom:24px;">
+            <span class="section-label">Why Subscribe</span>
+            <h2 style="font-size:26px; color:var(--forest-green);">Subscription Benefits</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px;">
+            <div style="text-align:center; padding:18px; border:1px solid #E5EBDF; border-radius:14px;">
+                <h3 style="font-size:15.5px; color:var(--forest-green); margin:0 0 6px;">Before 7:00 AM</h3>
+                <p style="font-size:13px; color:var(--text-mid); line-height:1.5; margin:0;">Chilled and dispatched at dawn so your morning tea and coffee never wait.</p>
             </div>
-            <div style="text-align:center; padding:16px;">
-                <div class="sub-benefit-icon" style="margin:0 auto 12px;">🥛</div>
-                <h3 style="font-size:16px; color:var(--forest-green); margin-bottom:6px;">Pure &amp; Unadulterated</h3>
-                <p style="font-size:13px; color:var(--text-mid); line-height:1.5;">Zero preservatives, no synthetic hormones, tested daily for purity.</p>
+            <div style="text-align:center; padding:18px; border:1px solid #E5EBDF; border-radius:14px;">
+                <h3 style="font-size:15.5px; color:var(--forest-green); margin:0 0 6px;">Pure &amp; Unadulterated</h3>
+                <p style="font-size:13px; color:var(--text-mid); line-height:1.5; margin:0;">Zero preservatives, no synthetic hormones, tested daily for purity.</p>
             </div>
-            <div style="text-align:center; padding:16px;">
-                <div class="sub-benefit-icon" style="margin:0 auto 12px;">🚚</div>
-                <h3 style="font-size:16px; color:var(--forest-green); margin-bottom:6px;">Free Daily Delivery</h3>
-                <p style="font-size:13px; color:var(--text-mid); line-height:1.5;">Zero doorstep delivery charges on all subscription packages.</p>
+            <div style="text-align:center; padding:18px; border:1px solid #E5EBDF; border-radius:14px;">
+                <h3 style="font-size:15.5px; color:var(--forest-green); margin:0 0 6px;">Free Daily Delivery</h3>
+                <p style="font-size:13px; color:var(--text-mid); line-height:1.5; margin:0;">Zero doorstep delivery charges on all subscription packages.</p>
             </div>
-            <div style="text-align:center; padding:16px;">
-                <div class="sub-benefit-icon" style="margin:0 auto 12px;">⏸</div>
-                <h3 style="font-size:16px; color:var(--forest-green); margin-bottom:6px;">Pause or Cancel Anytime</h3>
-                <p style="font-size:13px; color:var(--text-mid); line-height:1.5;">Travelling? Pause deliveries with 1-click in your account dashboard.</p>
+            <div style="text-align:center; padding:18px; border:1px solid #E5EBDF; border-radius:14px;">
+                <h3 style="font-size:15.5px; color:var(--forest-green); margin:0 0 6px;">Pause or Cancel Anytime</h3>
+                <p style="font-size:13px; color:var(--text-mid); line-height:1.5; margin:0;">Travelling? Pause deliveries with one tap in your account dashboard.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- SUBSCRIPTION PLANS SECTION -->
-<section style="background:var(--light-cream); padding:60px 0 80px;">
+<!-- HOW SUBSCRIPTIONS WORK -->
+<section style="background:var(--light-cream); padding:42px 0; border-top:1px solid #E5EBDF;">
     <div class="container">
-        <div class="section-heading">
-            <span class="section-label">Popular Packages</span>
-            <h2>Choose Your Subscription Plan</h2>
-            <p style="color:var(--text-muted); font-size:14px; margin-top:6px;">Select any curated farm plan to enjoy morning doorstep milk delivery</p>
+        <div class="section-heading" style="margin-bottom:24px;">
+            <span class="section-label">Simple Steps</span>
+            <h2 style="font-size:26px; color:var(--forest-green);">How Subscriptions Work</h2>
         </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+            <div style="background:#FFFFFF; border:1px solid #DCE5D6; border-radius:14px; padding:18px;"><strong style="color:#D6B45C; font-size:12px;">STEP 1</strong><h3 style="font-size:15.5px; color:var(--forest-green); margin:4px 0 6px;">Pick Your Plan</h3><p style="font-size:13px; color:var(--text-mid); margin:0;">Choose quantity, frequency, and duration that fit your household.</p></div>
+            <div style="background:#FFFFFF; border:1px solid #DCE5D6; border-radius:14px; padding:18px;"><strong style="color:#D6B45C; font-size:12px;">STEP 2</strong><h3 style="font-size:15.5px; color:var(--forest-green); margin:4px 0 6px;">Set Delivery Location</h3><p style="font-size:13px; color:var(--text-mid); margin:0;">Confirm your shared delivery pin once for seamless daily drops.</p></div>
+            <div style="background:#FFFFFF; border:1px solid #DCE5D6; border-radius:14px; padding:18px;"><strong style="color:#D6B45C; font-size:12px;">STEP 3</strong><h3 style="font-size:15.5px; color:var(--forest-green); margin:4px 0 6px;">Morning Delivery</h3><p style="font-size:13px; color:var(--text-mid); margin:0;">Fresh dairy reaches your doorstep before 7:00 AM daily.</p></div>
+            <div style="background:#FFFFFF; border:1px solid #DCE5D6; border-radius:14px; padding:18px;"><strong style="color:#D6B45C; font-size:12px;">STEP 4</strong><h3 style="font-size:15.5px; color:var(--forest-green); margin:4px 0 6px;">Manage Anytime</h3><p style="font-size:13px; color:var(--text-mid); margin:0;">Pause, resume, or cancel directly from your Account page.</p></div>
+        </div>
+    </div>
+</section>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:28px;" id="subscriptionPlansGrid">
-            <div class="loading" style="grid-column:1/-1;"></div>
+<!-- FAQS -->
+<section style="background:white; padding:42px 0; border-top:1px solid #E5EBDF;">
+    <div class="container" style="max-width:760px;">
+        <div class="section-heading" style="margin-bottom:20px;">
+            <span class="section-label">Questions</span>
+            <h2 style="font-size:26px; color:var(--forest-green);">Frequently Asked Questions</h2>
         </div>
+        <details style="border:1px solid #DCE5D6; border-radius:12px; padding:14px 16px; margin-bottom:10px;"><summary style="font-weight:700; color:var(--forest-green); cursor:pointer;">Can I pause my milk delivery while travelling?</summary><p style="font-size:13.5px; color:var(--text-mid); margin:8px 0 0;">Yes. Open My Account → Daily Milk Subscription and pause or resume deliveries anytime.</p></details>
+        <details style="border:1px solid #DCE5D6; border-radius:12px; padding:14px 16px; margin-bottom:10px;"><summary style="font-weight:700; color:var(--forest-green); cursor:pointer;">Are there any delivery charges on subscriptions?</summary><p style="font-size:13.5px; color:var(--text-mid); margin:8px 0 0;">No — all active Thulirva subscription plans include free morning doorstep delivery inside serviceable zones.</p></details>
+        <details style="border:1px solid #DCE5D6; border-radius:12px; padding:14px 16px;"><summary style="font-weight:700; color:var(--forest-green); cursor:pointer;">When does morning delivery arrive?</summary><p style="font-size:13.5px; color:var(--text-mid); margin:8px 0 0;">Deliveries are dispatched fresh at dawn and arrive before 7:00 AM.</p></details>
+    </div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="background:#174B36; color:#FFFFFF; padding:38px 0; text-align:center;">
+    <div class="container" style="max-width:600px;">
+        <h2 style="margin:0 0 8px; font-size:24px; color:#FFFFFF;">Ready for Hassle-Free Mornings?</h2>
+        <p style="margin:0 0 18px; font-size:14px; color:rgba(248,247,238,0.85);">Start your Thulirva daily subscription today and pause or cancel anytime.</p>
+        <a href="#plansSection" class="btn" style="background:#D6B45C; color:#174B36; font-weight:800; padding:12px 26px; border-radius:12px; text-decoration:none; display:inline-block;">View Subscription Plans</a>
     </div>
 </section>
 
@@ -315,7 +343,7 @@
             <div style="display:flex; align-items:center; gap:12px;">
                 <img id="modalPlanImg" src="../assets/images/products/fresh_cow_milk.jpg" alt="Plan" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
                 <div>
-                    <h3 id="modalPlanTitle" style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:20px; color:var(--forest-green); margin:0;">Subscribe Plan</h3>
+                    <h3 id="modalPlanTitle" style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:20px; color:var(--forest-green); margin:0;">Subscribe Plan</h3>
                     <div id="modalPlanSubtitle" style="font-size:12.5px; color:var(--text-muted);">Daily Morning Doorstep Delivery</div>
                 </div>
             </div>
@@ -331,7 +359,7 @@
                 </div>
                 <div style="text-align:right;">
                     <div style="font-size:11.5px; color:var(--text-mid);">Total Subscription Price</div>
-                    <div id="modalPlanPrice" style="font-size:24px; font-weight:800; color:var(--forest-green); font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;">₹1,320</div>
+                    <div id="modalPlanPrice" style="font-size:24px; font-weight:800; color:var(--forest-green); font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif;">₹1,320</div>
                 </div>
             </div>
 
@@ -488,7 +516,7 @@
 <div class="modal-overlay" id="confirmSubModal">
     <div class="modal-box" style="max-width:560px; text-align:center; padding:32px;">
         <div style="font-size:56px; margin-bottom:12px;">🎉</div>
-        <h2 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:var(--forest-green); font-size:24px; margin-bottom:8px;">Subscription Confirmed!</h2>
+        <h2 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; color:var(--forest-green); font-size:24px; margin-bottom:8px;">Subscription Confirmed!</h2>
         <p style="font-size:13.5px; color:var(--text-mid); margin-bottom:18px;">
             Thank you! Your farm doorstep subscription has been activated. Our dawn dispatch team will deliver fresh before 7:00 AM.
         </p>
@@ -510,7 +538,7 @@
 <div class="modal-overlay" id="invoiceModal" onclick="if(event.target === this) closeInvoiceModal()">
     <div class="modal-box" style="max-width:700px; padding:0; overflow:hidden;">
         <div style="background:var(--forest-green); color:white; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;" class="no-print">
-            <h3 style="margin:0; font-size:16px; font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#e5c97a;">Tax Invoice Preview</h3>
+            <h3 style="margin:0; font-size:16px; font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; color:#e5c97a;">Tax Invoice Preview</h3>
             <div style="display:flex; gap:10px;">
                 <button class="btn btn-primary btn-sm" onclick="window.print()" style="background:#c8a84b; color:#1a4a2e; border:none; font-weight:700;">
                     🖨️ Print / Save as PDF
@@ -518,7 +546,7 @@
                 <button onclick="closeInvoiceModal()" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">✕</button>
             </div>
         </div>
-        <div class="modal-body invoice-box" id="invoicePrintArea" style="padding:28px; background:white; font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; color:#333; line-height:1.4;">
+        <div class="modal-body invoice-box" id="invoicePrintArea" style="padding:28px; background:white; font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; color:#333; line-height:1.4;">
             <!-- Dynamic Invoice Content -->
         </div>
     </div>
@@ -554,14 +582,6 @@
                 <a href="account.html">My Account</a>
                 <p style="font-size:12.5px; margin-top:10px; color:#c8dbbf;">📞 93606 71533</p>
                 <p style="font-size:12.5px; color:#c8dbbf;">✉ support@thulirva.com</p>
-            </div>
-            <div class="footer-newsletter">
-                <h3>Newsletter</h3>
-                <p>Stay updated with farm stories and exclusive subscriber offers.</p>
-                <div class="newsletter-form">
-                    <input type="email" placeholder="Email Address" class="newsletter-input">
-                    <button class="newsletter-btn">Subscribe</button>
-                </div>
             </div>
         </div>
     </div>
@@ -627,7 +647,7 @@ function renderPlansGrid(plans) {
         grid.innerHTML = `
             <div style="grid-column:1/-1; text-align:center; padding:50px 20px; background:white; border-radius:16px; border:1px dashed var(--border); margin:20px 0;">
                 <div style="font-size:42px; margin-bottom:12px;">🥛</div>
-                <h3 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:22px; color:var(--forest-green); margin-bottom:8px;">No Subscription Plans Available Right Now</h3>
+                <h3 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:22px; color:var(--forest-green); margin-bottom:8px;">No Subscription Plans Available Right Now</h3>
                 <p style="font-size:13.5px; color:var(--text-muted); max-width:480px; margin:0 auto 18px;">
                     Our farm subscription plans are being refreshed. Please try again or check back shortly.
                 </p>
@@ -649,33 +669,39 @@ function renderPlansGrid(plans) {
                 img = `${img}?v=${v}`;
             }
         }
+        const daysMatch = String(p.time_period || "").match(/(\d+)\s*day/i);
+        const days = daysMatch ? parseInt(daysMatch[1], 10) : (String(p.time_period || "").toLowerCase().includes("month") ? 30 : (String(p.time_period || "").toLowerCase().includes("week") ? 7 : 0));
+        const dailyPrice = days > 0 ? (Number(p.price || 0) / days).toFixed(0) : null;
+        const savings = p.original_price && Number(p.original_price) > Number(p.price) ? Math.round(Number(p.original_price) - Number(p.price)) : 0;
         card.innerHTML = `
             ${p.badge ? `<span class="sub-plan-badge">${p.badge}</span>` : ""}
-            <img src="${img}" alt="${p.product_name}" class="sub-plan-img" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg'">
-            <div class="sub-plan-body">
-                <div style="font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
-                    ${p.frequency || 'Daily Morning Plan'}
+            <img src="${img}" alt="${p.product_name}" class="sub-plan-img" style="width:100%; height:190px; object-fit:contain; background:#FFFFFF; padding:8px; box-sizing:border-box; display:block;" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg'">
+            <div class="sub-plan-body" style="padding:16px; display:flex; flex-direction:column; flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                    <span style="font-size:11px; font-weight:800; color:#A88228; text-transform:uppercase; letter-spacing:0.06em;">${p.frequency || 'Daily Morning'}</span>
+                    ${savings > 0 ? `<span style="font-size:10.5px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px;">Save ₹${savings}</span>` : ""}
                 </div>
-                <h3 style="font-family:"Plus Jakarta Sans", "Noto Sans Tamil", sans-serif; font-size:20px; color:var(--forest-green); margin-bottom:6px;">
+                <h3 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:18px; font-weight:700; color:var(--forest-green); margin:0 0 6px;">
                     ${p.product_name}
                 </h3>
-                <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-                    📅 <strong>Time Period:</strong> ${p.time_period}
+                <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
+                    ${p.quantity ? `<strong>${p.quantity}</strong> &bull; ` : ""}<strong>${p.time_period || '30 Days'}</strong>
                 </div>
-                <p style="font-size:13px; color:var(--text-mid); line-height:1.5; margin-bottom:18px; flex:1;">
-                    ${p.description || 'Ethically sourced fresh goodness delivered every morning.'}
+                <p style="font-size:12.5px; color:var(--text-mid); line-height:1.45; margin:0 0 12px; flex:1;">
+                    ${p.description || 'Fresh farm-sourced goodness delivered before 7:00 AM.'}
                 </p>
-                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-light); padding-top:14px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid var(--border-light); padding-top:12px; margin-bottom:12px; gap:8px;">
                     <div>
                         <span style="font-size:22px; font-weight:800; color:var(--forest-green);">₹${p.price}</span>
-                        ${p.original_price ? `<del style="font-size:13px; color:var(--text-muted); margin-left:6px;">₹${p.original_price}</del>` : ""}
+                        ${savings > 0 ? `<del style="font-size:12.5px; color:var(--text-muted); margin-left:5px;">₹${p.original_price}</del>` : ""}
+                        ${dailyPrice ? `<div style="font-size:11.5px; color:#546458; font-weight:600;">₹${dailyPrice}/day equivalent</div>` : ""}
                     </div>
-                    <span style="font-size:11.5px; color:#2e7d32; font-weight:700; background:#e8f5e9; padding:3px 8px; border-radius:12px;">
-                        ✓ Free Doorstep Delivery
+                    <span style="font-size:11px; color:#166534; font-weight:700; background:#e8f5e9; padding:3px 8px; border-radius:12px; white-space:nowrap;">
+                        Free Delivery
                     </span>
                 </div>
                 <button class="btn btn-primary" style="width:100%; text-align:center;" onclick="openBuySubModal(${p.id})">
-                    🥛 Buy This Subscription &rarr;
+                    Subscribe Now
                 </button>
             </div>
         `;

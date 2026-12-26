@@ -1698,32 +1698,77 @@
 .kc-mob-sw-bar { display: none; }
 .kc-mob-bottom-nav { display: none; }
 
-/* Top Full-Width Service Switcher Bar (Desktop + Mobile) */
+/* Unified 4-row Header Parity with Thulirva (Row 1 Announcement, Row 2 Switcher, Row 3 Common Location) */
+.kc-unified-row1 {
+    height: 32px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    background: #080808;
+    color: #E8C66F;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0;
+    border-bottom: 1px solid rgba(212, 166, 61, 0.25);
+}
+.kc-announce-track {
+    display: flex;
+    gap: 48px;
+    white-space: nowrap;
+    animation: kcTicker 28s linear infinite;
+}
+@keyframes kcTicker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
 .kc-top-svc-bar {
     background: #F4EFE0;
     border-bottom: 1px solid #E5DAC0;
-    padding: 7px 0;
+    padding: 6px 12px;
 }
-
 .kc-top-svc-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    max-width: 560px;
+    margin: 0 auto;
+}
+.kc-loc-bar-row {
+    background: #FFFDF7;
+    border-bottom: 1px solid #E5DAC0;
+    padding: 6px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
 }
-
+.kc-mob-loc-row {
+    background: #141414;
+    border-bottom: 1px solid rgba(212, 166, 61, 0.28);
+}
+.kc-mob-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #E8C66F;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+@media (max-width: 900px) {
+    .kc-desktop-loc-row { display: none; }
+}
 .kc-sw-card {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 16px;
+    padding: 6px 14px;
     border-radius: 12px;
     background: #FFFFFF;
     border: 1.5px solid #DDD3BA;
     color: #171717;
     font-size: 13px;
     line-height: 1.18;
-    min-width: 215px;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
     transition: all 0.18s ease;
 }
 

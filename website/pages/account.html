@@ -195,11 +195,11 @@
                 </div>
                 
                 <div style="display:flex; flex-direction:column; gap:6px;">
-                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; background:var(--pale-green); font-weight:700; color:var(--forest-green); padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('orders', this)">
-                        📦 My Farm Orders
-                    </button>
-                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('subscriptions', this)">
-                        🥛 Daily Milk Subscription
+                    <a href="orders.html" class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm); text-decoration:none; color:inherit;">
+                        My Farm Orders
+                    </a>
+                    <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; background:var(--pale-green); font-weight:700; color:var(--forest-green); padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('subscriptions', this)">
+                        Daily Milk Subscription
                     </button>
                     <button class="btn btn-outline" style="justify-content:flex-start; width:100%; border:none; padding:10px 14px; border-radius:var(--radius-sm);" onclick="switchUserTab('rewards', this)">
                         🪙 Wallet &amp; Rewards
@@ -752,16 +752,20 @@ async function initAccount() {
 
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("orderSuccess") === "true") {
-        const orderId = urlParams.get("orderId");
-        showToast(`🎉 Order #${orderId || ''} placed successfully! Thank you for choosing THULIRVA.`, "success");
+        window.location.replace(`orders.html?orderId=${encodeURIComponent(urlParams.get("orderId") || "")}`);
+        return;
     }
-    if (urlParams.get("tab") === "orders") {
-        const orderNavBtn = document.querySelectorAll('.cart-layout button')[0];
-        if (orderNavBtn) switchUserTab('orders', orderNavBtn);
+    if (urlParams.get("tab") === "orders" || window.location.hash === "#orders") {
+        window.location.replace("orders.html");
+        return;
+    }
+    // Account page defaults to Daily Milk Subscription / Account view (Orders has its own dedicated page!)
+    const subDefaultBtn = document.querySelectorAll('.cart-layout button')[0];
+    if (subDefaultBtn && !urlParams.get("tab") && !window.location.hash) {
+        switchUserTab('subscriptions', subDefaultBtn);
     }
     if (urlParams.get("openSub") === "true") {
-        const subNavBtn = document.querySelectorAll('.cart-layout button')[1];
-        if (subNavBtn) switchUserTab('subscriptions', subNavBtn);
+        if (subDefaultBtn) switchUserTab('subscriptions', subDefaultBtn);
         openSubscriptionModal();
     }
 }

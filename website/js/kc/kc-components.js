@@ -107,7 +107,7 @@
         const thHref = activePage === "account"
             ? "/pages/account.html"
             : activePage === "orders"
-                ? "/pages/account.html#orders"
+                ? "/pages/orders.html"
                 : "/index.html";
         return `
             <a href="${thHref}" class="kc-sw-card">
@@ -146,18 +146,16 @@
             ];
 
         mount.innerHTML = `
+            <div class="kc-announce kc-unified-row1" aria-label="Kari &amp; Catch Announcements">
+                <div class="kc-announce-track">
+                    <span>Fresh Cuts Prepared to Order &bull; Hygienically Cleaned &amp; Chill-Packed &bull; Scheduled Pre-Order Delivery &bull; Support: 93606 71533</span>
+                    <span>Fresh Cuts Prepared to Order &bull; Hygienically Cleaned &amp; Chill-Packed &bull; Scheduled Pre-Order Delivery &bull; Support: 93606 71533</span>
+                </div>
+            </div>
             <div class="kc-top-svc-bar" role="navigation" aria-label="Switch Service">
                 <div class="kc-container kc-top-svc-inner">${servicePillsHtml(activePage)}</div>
             </div>
-            ${isAccountShell ? "" : `
-            <div class="kc-announce">
-                <div class="kc-container kc-announce-inner">
-                    <span>Fresh Cuts Prepared to Order</span>
-                    <span>Hygienically Cleaned &amp; Chill-Packed</span>
-                    <span>Scheduled Pre-Order Delivery</span>
-                    <span>Support: 93606 71533</span>
-                </div>
-            </div>`}
+            <div class="kc-loc-bar-row kc-desktop-loc-row" data-shared-loc-slot="kc-desktop"></div>
             <header class="kc-header ${isAccountShell ? "kc-header-compact" : ""}">
                 <div class="kc-container kc-header-inner">
                     <a href="/kc/index.html" class="kc-brand">
@@ -171,8 +169,9 @@
                         ${navItems.map(n => `<a href="${n.href}" class="kc-nav-link ${activePage === n.id ? "active" : ""}">${n.label}</a>`).join("")}
                     </nav>
                     <div class="kc-header-actions">
-                        ${isAccountShell ? "" : `<a href="/kc/shop.html#search" class="kc-icon-btn" title="Search Kari &amp; Catch" aria-label="Search">${KC_ICONS.search}</a>`}
-                        ${isAccountShell ? "" : `<a href="/kc/account.html" class="kc-icon-btn" title="Account" aria-label="Account">${KC_ICONS.user}</a>`}
+                        <a href="/kc/shop.html#search" class="kc-icon-btn" title="Search Kari &amp; Catch" aria-label="Search">${KC_ICONS.search}</a>
+                        <a href="/kc/account.html" class="kc-icon-btn ${activePage === "account" ? "active" : ""}" title="Account" aria-label="Account">${KC_ICONS.user}</a>
+                        <a href="/kc/orders.html" class="kc-icon-btn ${activePage === "orders" ? "active" : ""}" title="My Orders" aria-label="Orders">${KC_ICONS.bell}</a>
                         <a href="/kc/cart.html" class="kc-cart-pill">
                             ${KC_ICONS.cart}
                             <span>Cart</span>
@@ -184,19 +183,19 @@
 
             <div class="kc-mob-shell ${isAccountShell ? "kc-mob-shell-compact" : ""}">
                 <div class="kc-mob-sw-bar" role="navigation" aria-label="Switch Service">${servicePillsHtml(activePage)}</div>
+                <div class="kc-loc-bar-row kc-mob-loc-row" data-shared-loc-slot="kc-mobile"></div>
                 <div class="kc-mob-top">
                     <a href="/kc/index.html" class="kc-mob-left">
                         <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-mob-logo">
                         <div class="kc-mob-meta">
                             <div class="kc-mob-title">Kari &amp; Catch</div>
-                            <button type="button" class="kc-mob-loc" id="kcMobLocBtn">
-                                ${KC_ICONS.mapPin}
-                                <span class="kc-js-location">${loc}</span>
-                                <span>▾</span>
-                            </button>
+                            <div class="kc-mob-sub">Meat &amp; Seafood</div>
                         </div>
                     </a>
                     <div class="kc-mob-actions">
+                        <a href="/kc/shop.html#search" class="kc-mob-icon" aria-label="Search">${KC_ICONS.search}</a>
+                        <a href="/kc/account.html" class="kc-mob-icon" aria-label="Account">${KC_ICONS.user}</a>
+                        <a href="/kc/orders.html" class="kc-mob-icon" aria-label="Orders">${KC_ICONS.bell}</a>
                         <a href="/kc/cart.html" class="kc-mob-icon" aria-label="Kari &amp; Catch Cart">
                             ${KC_ICONS.cart}
                             <span class="kc-mob-badge kc-js-cart-count" data-hide-zero="true" style="display:none;">0</span>
@@ -1448,7 +1447,7 @@
 
     if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
         const locScript = document.createElement("script");
-        locScript.src = "/js/location-serviceability.js?v=20261229";
+        locScript.src = "/js/location-serviceability.js?v=20261230";
         locScript.async = true;
         document.head.appendChild(locScript);
     }

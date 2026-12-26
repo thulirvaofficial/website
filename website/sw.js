@@ -1,10 +1,11 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-26";
+const CACHE_VERSION = "thulirva-kc-v2026-12-30";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
   "/pages/shop.html",
   "/pages/cart.html",
   "/pages/checkout.html",
+  "/pages/orders.html",
   "/pages/account.html",
   "/css/style.css",
   "/js/dual-service.js",

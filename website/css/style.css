@@ -2390,8 +2390,8 @@ section { padding: 84px 0; }
 
 .footer-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1.4fr;
-    gap: 40px;
+    grid-template-columns: 2fr 1fr 1fr 1.2fr;
+    gap: 36px;
 }
 
 .footer-brand .brand-name { color: white; font-size: 32px; }
@@ -2443,55 +2443,6 @@ section { padding: 84px 0; }
 }
 
 .footer-column a:hover { color: var(--light-gold); padding-left: 3px; }
-
-.footer-newsletter h3 {
-    font-family: var(--font-sans);
-    color: white;
-    font-size: 17px;
-    margin-bottom: 8px;
-}
-
-.footer-newsletter p {
-    color: rgba(255,255,255,.62);
-    font-size: 12.5px;
-    margin-bottom: 14px;
-    line-height: 1.6;
-}
-
-.newsletter-form {
-    display: flex;
-    gap: 0;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.2);
-}
-
-.newsletter-input {
-    flex: 1;
-    padding: 11px 14px;
-    background: rgba(255,255,255,.08);
-    border: none;
-    font-size: 12.5px;
-    color: white;
-    outline: none;
-    font-family: inherit;
-}
-
-.newsletter-input::placeholder { color: rgba(255,255,255,.4); }
-
-.newsletter-btn {
-    padding: 11px 18px;
-    background: var(--gold);
-    border: none;
-    font-size: 12px;
-    font-weight: 700;
-    color: white;
-    cursor: pointer;
-    transition: var(--transition);
-    white-space: nowrap;
-}
-
-.newsletter-btn:hover { background: var(--dark-gold); }
 
 .footer-bottom {
     border-top: 1px solid rgba(255,255,255,.12);
@@ -3645,8 +3596,7 @@ body.mobile-nav-open {
 /* --- Breakpoint 1: Tablets & Small Laptops (max-width: 1024px) --- */
 @media (max-width: 1024px) {
     .container { width: min(calc(100% - 32px), var(--container)); }
-    .footer-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .footer-newsletter { grid-column: 1 / -1; }
+    .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
     .category-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .product-grid, .shop-product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .shop-layout { grid-template-columns: 240px 1fr; gap: 20px; }
@@ -4843,25 +4793,6 @@ body.mobile-nav-open {
         grid-template-columns: 1fr !important;
         gap: 20px !important;
     }
-    .footer-newsletter .newsletter-form {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 8px !important;
-        border: none !important;
-        overflow: visible !important;
-    }
-    .footer-newsletter .newsletter-input {
-        width: 100% !important;
-        border: 1px solid rgba(255,255,255,.25) !important;
-        border-radius: 8px !important;
-        height: 42px !important;
-        box-sizing: border-box !important;
-    }
-    .footer-newsletter .newsletter-btn {
-        width: 100% !important;
-        border-radius: 8px !important;
-        height: 42px !important;
-    }
     section { padding: 40px 0 !important; }
 }
 
@@ -6016,7 +5947,7 @@ label {
         gap: 14px !important;
     }
     .footer-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 24px !important;
     }
 }
@@ -6126,15 +6057,7 @@ label {
     .footer-tagline {
         max-width: 100% !important;
     }
-    .newsletter-form {
-        flex-direction: column;
-        gap: 8px;
     }
-    .newsletter-input,
-    .newsletter-btn {
-        width: 100%;
-    }
-}
 
 /* Narrow Mobile Phones (320px - 480px) */
 @media (max-width: 480px) {
@@ -6174,7 +6097,6 @@ label {
 .mobile-menu-button,
 .notif-bell-btn,
 .mobile-get-app-btn,
-.mobile-floating-cart-btn,
 .hero-btn-primary {
     display: inline-flex;
     align-items: center;

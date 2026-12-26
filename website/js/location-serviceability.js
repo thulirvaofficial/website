@@ -1021,33 +1021,8 @@
         const thState = saved.result.services?.daily_essentials || {};
         const kcState = saved.result.services?.meat_seafood || {};
         const activeState = currentSvc === "meat_seafood" ? kcState : thState;
-
-        if (!kcState.available) {
-            document.querySelectorAll('.th-sw-card[href*="/kc"], .kc-sw-card[href*="/kc"]').forEach(el => {
-                el.classList.add("svc-disabled");
-                el.title = kcState.reason || "Sorry, We Currently Don't Deliver Kari & Catch to This Location";
-                const strong = el.querySelector("strong");
-                if (strong && !strong.querySelector(".th-svc-unavail-tag")) {
-                    const t = document.createElement("span");
-                    t.className = "th-svc-unavail-tag";
-                    t.textContent = "Unavailable";
-                    strong.appendChild(t);
-                }
-            });
-        }
-        if (!thState.available) {
-            document.querySelectorAll('.th-sw-card[href*="/index.html"], .kc-sw-card[href*="/index.html"], .th-sw-card[href*="/pages/account"], .kc-sw-card[href*="/pages/account"]').forEach(el => {
-                el.classList.add("svc-disabled");
-                el.title = thState.reason || "Sorry, We Currently Don't Deliver Thulirva to This Location";
-                const strong = el.querySelector("strong");
-                if (strong && !strong.querySelector(".th-svc-unavail-tag")) {
-                    const t = document.createElement("span");
-                    t.className = "th-svc-unavail-tag";
-                    t.textContent = "Unavailable";
-                    strong.appendChild(t);
-                }
-            });
-        }
+        // Keep both service cards clean & selectable — no false hardcoded "Unavailable" badges.
+        // Service-specific availability is shown inside the location picker and validated at checkout.
 
         // Permanent green delivery banner removed per UX requirement.
         // Location status stays compact inside the header location pill (.th-loc-pill / #kcMobLocBtn).
@@ -1488,15 +1463,32 @@
 
     function mountPill() {
         injectStyles();
-        const bar = document.querySelector(".th-top-svc-inner, .kc-top-svc-inner");
-        if (bar && !document.getElementById("thLocPillBtn")) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.id = "thLocPillBtn";
-            btn.className = "th-loc-pill";
-            btn.innerHTML = `<span class="th-loc-dot"></span>${ICONS.pin}<span class="lbl">Select Your Delivery Location</span>`;
-            btn.onclick = openLocationModal;
-            bar.appendChild(btn);
+        const slots = document.querySelectorAll("[data-shared-loc-slot]");
+        if (slots.length) {
+            slots.forEach((slot, idx) => {
+                if (slot.querySelector(".th-loc-pill")) return;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                if (idx === 0) btn.id = "thLocPillBtn";
+                btn.className = "th-loc-pill";
+                btn.style.maxWidth = "420px";
+                btn.style.width = "100%";
+                btn.style.justifyContent = "center";
+                btn.innerHTML = `<span class="th-loc-dot"></span>${ICONS.pin}<span class="lbl">Select Your Delivery Location</span>`;
+                btn.onclick = openLocationModal;
+                slot.appendChild(btn);
+            });
+        } else {
+            const bar = document.querySelector(".th-top-svc-inner, .kc-top-svc-inner");
+            if (bar && !document.getElementById("thLocPillBtn")) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.id = "thLocPillBtn";
+                btn.className = "th-loc-pill";
+                btn.innerHTML = `<span class="th-loc-dot"></span>${ICONS.pin}<span class="lbl">Select Your Delivery Location</span>`;
+                btn.onclick = openLocationModal;
+                bar.appendChild(btn);
+            }
         }
         const saved = loadSaved();
         applyAvailabilityUI(saved);

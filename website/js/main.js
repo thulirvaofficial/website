@@ -661,23 +661,7 @@ function toggleWishlist(btn) {
 }
 
 
-/* =========================================================
-   NEWSLETTER
-========================================================= */
-function subscribeNewsletter() {
-    const el = document.getElementById("newsletterEmail");
-    if (el && el.value && el.value.includes("@")) {
-        showToast("🎉 Subscribed successfully! Thank you.");
-        el.value = "";
-    } else {
-        showToast("⚠️ Please enter a valid email address.");
-    }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("newsletterBtn");
-    if (btn) btn.addEventListener("click", subscribeNewsletter);
-});
+/* Newsletter feature removed cleanly across storefront */
 
 
 /* =========================================================
@@ -1217,7 +1201,7 @@ async function loadCustomerNotifications() {
             const isSub = String(n.type || "").includes("sub");
             const href = isSub
                 ? (isPages ? "subscriptions.html" : "pages/subscriptions.html")
-                : (isPages ? "account.html#orders" : "pages/account.html#orders");
+                : (isPages ? "orders.html" : "pages/orders.html");
             return `
                 <a href="${href}" class="notif-item ${n.is_read ? "" : "unread"}" data-notif-id="${n.id}">
                     <div class="notif-item-title">${n.title || "THULIRVA Update"}</div>

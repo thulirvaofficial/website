@@ -11,8 +11,9 @@
         home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
         layoutGrid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
         search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-        package: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
-        user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+        package: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+        repeat: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+        user: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
     };
 
     // Redirect legacy ?service=meat_seafood URLs straight to isolated Kari & Catch storefront
@@ -28,6 +29,7 @@
             else if (p.endsWith("/product.html")) target = "/kc/product.html";
             else if (p.endsWith("/cart.html")) target = "/kc/cart.html";
             else if (p.endsWith("/checkout.html")) target = "/kc/checkout.html";
+            else if (p.endsWith("/orders.html")) target = "/kc/orders.html";
             else if (p.endsWith("/account.html")) target = "/kc/account.html";
             else if (p.endsWith("/about.html")) target = "/kc/about.html";
             else if (p.endsWith("/contact.html")) target = "/kc/contact.html";
@@ -88,33 +90,44 @@
         const style = document.createElement("style");
         style.id = "thulirvaKcUiStyles";
         style.textContent = `
-            /* Top Horizontal Service Switching Bar (Full-Width — Zero Header Crowding!) */
+            /* Row 2: Dual-Service Switcher Bar (Identical 50/50 cards across Thulirva & KC) */
             .th-top-svc-bar {
                 background: #EEF2E9;
                 border-bottom: 1px solid #D5E0CF;
-                padding: 7px 16px;
+                padding: 6px 12px;
                 position: relative;
                 z-index: 105;
             }
             .th-top-svc-inner {
-                max-width: 1280px;
+                max-width: 560px;
                 margin: 0 auto;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 8px;
+            }
+            .th-loc-bar-row {
+                background: #F6F8F3;
+                border-bottom: 1px solid #DCE5D6;
+                padding: 6px 12px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                gap: 12px;
+                position: relative;
+                z-index: 104;
             }
             .th-sw-card {
                 display: inline-flex;
                 align-items: center;
                 gap: 10px;
-                padding: 6px 16px;
+                padding: 6px 14px;
                 border-radius: 12px;
                 text-decoration: none;
                 background: #FFFFFF;
                 border: 1.5px solid #D0DAC9;
                 color: #1E2A18;
-                min-width: 220px;
+                min-width: 0;
+                width: 100%;
+                box-sizing: border-box;
                 font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
                 transition: all 0.18s ease;
                 line-height: 1.18;
@@ -338,9 +351,11 @@
 
         if (header && !document.getElementById("thulirvaTopServiceBar")) {
             const curPath = window.location.pathname.replace(/\\/g, "/").toLowerCase();
-            const kcTarget = curPath.endsWith("/account.html")
-                ? (window.location.hash === "#orders" ? "/kc/orders.html" : "/kc/account.html")
-                : "/kc/index.html";
+            const kcTarget = curPath.endsWith("/orders.html")
+                ? "/kc/orders.html"
+                : curPath.endsWith("/account.html")
+                    ? (window.location.hash === "#orders" ? "/kc/orders.html" : "/kc/account.html")
+                    : "/kc/index.html";
             const bar = document.createElement("div");
             bar.id = "thulirvaTopServiceBar";
             bar.className = "th-top-svc-bar";
@@ -366,14 +381,19 @@
                 </div>
             `;
             header.insertAdjacentElement("beforebegin", bar);
+            const locRow = document.createElement("div");
+            locRow.className = "th-loc-bar-row";
+            locRow.setAttribute("data-shared-loc-slot", "thulirva");
+            bar.insertAdjacentElement("afterend", locRow);
         }
 
         if (!document.getElementById("thulirvaMobileBottomNav")) {
             const path = window.location.pathname.replace(/\\/g, "/").toLowerCase();
             const isHome = path === "/" || path.endsWith("/index.html");
             const isShop = path.endsWith("/shop.html");
+            const isSubs = path.endsWith("/subscriptions.html");
+            const isOrders = path.endsWith("/orders.html");
             const isAccount = path.endsWith("/account.html");
-            const isOrdersHash = isAccount && window.location.hash === "#orders";
             const bnav = document.createElement("nav");
             bnav.id = "thulirvaMobileBottomNav";
             bnav.className = "sw-mob-bottom-nav";
@@ -381,28 +401,11 @@
             bnav.innerHTML = `
                 <a href="/index.html" class="sw-bnav-item ${isHome ? "active" : ""}">${ICONS.home}<span>Home</span></a>
                 <a href="/pages/shop.html" class="sw-bnav-item ${isShop ? "active" : ""}">${ICONS.layoutGrid}<span>Categories</span></a>
-                <button type="button" class="sw-bnav-item" id="thMobSearchFocus">${ICONS.search}<span>Search</span></button>
-                <a href="/pages/account.html#orders" id="thBnavOrders" class="sw-bnav-item ${isOrdersHash ? "active" : ""}">${ICONS.package}<span>Orders</span></a>
-                <a href="/pages/account.html" id="thBnavAccount" class="sw-bnav-item ${isAccount && !isOrdersHash ? "active" : ""}">${ICONS.user}<span>Account</span></a>
+                <a href="/pages/subscriptions.html" class="sw-bnav-item ${isSubs ? "active" : ""}">${ICONS.repeat}<span>Subscriptions</span></a>
+                <a href="/pages/orders.html" id="thBnavOrders" class="sw-bnav-item ${isOrders ? "active" : ""}">${ICONS.package}<span>Orders</span></a>
+                <a href="/pages/account.html" id="thBnavAccount" class="sw-bnav-item ${isAccount ? "active" : ""}">${ICONS.user}<span>Account</span></a>
             `;
             document.body.appendChild(bnav);
-            window.addEventListener("hashchange", () => {
-                const p = window.location.pathname.replace(/\\/g, "/").toLowerCase();
-                if (!p.endsWith("/account.html")) return;
-                const ordActive = window.location.hash === "#orders";
-                document.getElementById("thBnavOrders")?.classList.toggle("active", ordActive);
-                document.getElementById("thBnavAccount")?.classList.toggle("active", !ordActive);
-                const kcSw = document.getElementById("thSwitchToKcLink");
-                if (kcSw) kcSw.setAttribute("href", ordActive ? "/kc/orders.html" : "/kc/account.html");
-            });
-            const sb = document.getElementById("thMobSearchFocus");
-            if (sb) {
-                sb.addEventListener("click", () => {
-                    const inp = document.getElementById("shopSearchInput");
-                    if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
-                    else window.location.href = "/pages/shop.html#search";
-                });
-            }
         }
 
         updateSwitcherBadges();
@@ -474,7 +477,7 @@
         registerServiceWorkerAndIosPrompt();
         if (!window._thulirvaLocInit && !document.querySelector('script[src*="location-serviceability.js"]')) {
             const locScript = document.createElement("script");
-            locScript.src = "/js/location-serviceability.js?v=20261229";
+            locScript.src = "/js/location-serviceability.js?v=20261230";
             locScript.async = true;
             document.head.appendChild(locScript);
         }

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>My Orders | THULIRVA</title>
+    <meta name="description" content="Track your THULIRVA farm orders, delivery status, and order history.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://thulirva.com/pages/orders.html">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#174B36">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css?v=20261230">
+    <style>
+        .th-ord-page { background: var(--light-cream, #F8F7EE); min-height: 60vh; padding: 18px 0 92px; }
+        .th-ord-wrap { max-width: 860px; margin: 0 auto; padding: 0 14px; box-sizing: border-box; }
+        .th-ord-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .th-ord-head h1 { margin: 0; font-size: 24px; font-weight: 800; color: #174B36; letter-spacing: -0.02em; }
+        .th-ord-head p { margin: 2px 0 0; font-size: 13px; color: #546458; }
+        .th-ord-tabs { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 12px; scrollbar-width: none; }
+        .th-ord-tabs::-webkit-scrollbar { display: none; }
+        .th-ord-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #D5E0CF; background: #FFFFFF; color: #1E2A18; font-size: 13px; font-weight: 700; font-family: inherit; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+        .th-ord-pill .cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #EAF1E6; color: #174B36; }
+        .th-ord-pill.active { background: #174B36; border-color: #174B36; color: #FFFFFF; }
+        .th-ord-pill.active .cnt { background: #D6B45C; color: #174B36; }
+        .th-ord-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #FFFFFF; border: 1.5px solid #DCE5D6; border-radius: 18px; padding: 34px 20px; box-shadow: 0 4px 16px rgba(23, 75, 54, 0.05); }
+        .th-ord-empty svg { width: 72px; height: 72px; margin-bottom: 12px; display: block; }
+        .th-ord-empty h2 { margin: 0 0 6px; font-size: 19px; font-weight: 800; color: #174B36; }
+        .th-ord-empty p { margin: 0 auto 18px; max-width: 310px; font-size: 13.5px; line-height: 1.5; color: #546458; }
+        .th-ord-empty .btn { min-height: 42px; padding: 10px 24px; max-width: 100%; }
+        .th-ord-card { background: #FFFFFF; border: 1px solid #DCE5D6; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(23, 75, 54, 0.05); box-sizing: border-box; }
+        .th-ord-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .th-ord-id { font-size: 15px; font-weight: 800; color: #174B36; }
+        .th-ord-date { font-size: 12px; color: #546458; margin-top: 2px; }
+        .th-status-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
+        .th-status-chip.active { background: #EAF1E6; color: #174B36; }
+        .th-status-chip.delivered { background: #DCFCE7; color: #166534; }
+        .th-status-chip.cancelled { background: #FEE2E2; color: #991B1B; }
+        .th-ord-items { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid #EEF2E9; border-bottom: 1px solid #EEF2E9; margin-bottom: 12px; }
+        .th-ord-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .th-ord-item img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #E5EBDF; flex-shrink: 0; }
+        .th-ord-item-meta { flex: 1; min-width: 0; }
+        .th-ord-item-meta strong { display: block; font-size: 13.5px; color: #1E2A18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .th-ord-item-meta small { font-size: 12px; color: #546458; }
+        .th-ord-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .th-ord-total { font-size: 17px; font-weight: 800; color: #174B36; }
+        .th-ord-pay { font-size: 11px; font-weight: 700; color: #546458; text-transform: uppercase; }
+        .th-ord-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .th-ord-actions .btn { padding: 8px 14px; font-size: 12.5px; }
+        .th-ord-modal-bg { position: fixed; inset: 0; z-index: 10800; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; padding: 14px; }
+        .th-ord-modal-bg.open { display: flex; }
+        .th-ord-modal { background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; padding: 18px; box-sizing: border-box; box-shadow: 0 24px 60px rgba(0,0,0,0.28); }
+        .th-ord-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 6px; background: #F6F8F3; border-radius: 12px; margin: 12px 0; }
+        .th-ord-step { text-align: center; font-size: 10.5px; font-weight: 600; color: #7B8A7E; }
+        .th-ord-step .d { width: 10px; height: 10px; border-radius: 50%; background: #D5E0CF; margin: 0 auto 4px; }
+        .th-ord-step.done { color: #174B36; font-weight: 700; }
+        .th-ord-step.done .d { background: #174B36; box-shadow: 0 0 0 3px rgba(214, 180, 92, 0.35); }
+        @media (max-width: 520px) {
+            .th-ord-head h1 { font-size: 21px; }
+            .th-ord-actions { width: 100%; }
+            .th-ord-actions .btn { flex: 1; text-align: center; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="announcement-bar">
+    <div class="container announcement-content">
+        <span>Pure by Nature, Made for You!</span>
+        <span>Morning Doorstep Delivery</span>
+        <span>93606 71533</span>
+        <span>Kanchipuram Fresh</span>
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="container header-container">
+        <a href="../index.html" class="brand">
+            <div class="brand-logo-wrap">
+                <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA – Rooted in Nature" class="brand-logo-img" width="44" height="44">
+                <div class="brand-text">
+                    <span class="brand-name">THULIRVA</span>
+                    <span class="brand-tagline">ROOTED IN NATURE</span>
+                </div>
+            </div>
+        </a>
+        <nav class="main-navigation">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link">Shop</a>
+            <a href="subscriptions.html" class="nav-link">Subscriptions</a>
+            <a href="about.html" class="nav-link">About Us</a>
+            <a href="farms.html" class="nav-link">Our Farms</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </nav>
+        <div class="header-actions">
+            <a href="shop.html#search" class="header-icon" title="Search" aria-label="Search"><svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a>
+            <a href="account.html" class="header-icon" title="Account" aria-label="Account"><svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+            <a href="cart.html" class="cart-button" title="Cart" aria-label="Cart">
+                <svg class="lucide-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="cart-count" id="cartCount">0</span>
+            </a>
+            <button class="mobile-menu-button" id="mobileMenuButton" aria-label="Open menu"><svg class="lucide-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
+        </div>
+    </div>
+    <nav class="mobile-navigation" id="mobileNavigation">
+        <a href="../index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="subscriptions.html">Subscriptions</a>
+        <a href="orders.html">My Orders</a>
+        <a href="account.html">My Account</a>
+        <a href="about.html">About Us</a>
+        <a href="farms.html">Our Farms</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+</header>
+
+<main class="th-ord-page">
+    <div class="th-ord-wrap">
+        <div class="th-ord-head">
+            <div>
+                <h1>My Orders</h1>
+                <p>Track your Thulirva farm orders and upcoming deliveries.</p>
+            </div>
+            <a href="shop.html" class="btn btn-outline btn-sm" style="flex-shrink:0;white-space:nowrap;">Shop Now</a>
+        </div>
+        <div id="thOrdersTabs" class="th-ord-tabs" role="tablist" aria-label="Filter Orders"></div>
+        <div id="thOrdersContent"></div>
+    </div>
+</main>
+
+<div id="thOrderModalBg" class="th-ord-modal-bg" role="dialog" aria-modal="true" aria-label="Order Details">
+    <div class="th-ord-modal" id="thOrderModalBody"></div>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-top">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="brand-logo-wrap">
+                    <img src="../assets/images/thulirva-favicon-512.png?v=20261221" alt="THULIRVA – Rooted in Nature" class="brand-logo-img" width="44" height="44">
+                    <div class="brand-text">
+                        <span class="brand-name" style="color:#e5c97a;">THULIRVA</span>
+                        <span class="brand-tagline" style="color:#c8dbbf;">ROOTED IN NATURE</span>
+                    </div>
+                </div>
+                <p class="footer-tagline">Pure, unadulterated dairy and agro products delivered direct from our organic certified farm to your home.</p>
+                <p style="font-size:12.5px; color:#e5c97a; margin-top:8px;">Farm: No 1, Mayana Salai, Thimmarajampettai, Kanchipuram - 631601, Tamil Nadu</p>
+            </div>
+            <div class="footer-column">
+                <h3>Explore</h3>
+                <a href="../index.html">Home</a>
+                <a href="shop.html">Shop All</a>
+                <a href="subscriptions.html">Subscriptions</a>
+                <a href="about.html">About Us</a>
+                <a href="farms.html">Our Farms</a>
+            </div>
+            <div class="footer-column">
+                <h3>Customer Support</h3>
+                <a href="orders.html">My Orders</a>
+                <a href="account.html">My Account</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="about.html#faq">FAQ</a>
+            </div>
+            <div class="footer-column">
+                <h3>Contact</h3>
+                <p style="font-size:13px; color:#c8dbbf; margin:0 0 6px;">9360671533</p>
+                <p style="font-size:13px; color:#c8dbbf; margin:0 0 6px;">support@thulirva.com</p>
+                <p style="font-size:12.5px; color:rgba(255,255,255,0.72); margin:0;">Daily: 6:00 AM – 9:00 PM</p>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container footer-bottom-content">
+            <p>© 2026 THULIRVA. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="about.html#privacy">Privacy Policy</a>
+                <a href="about.html#terms">Terms of Service</a>
+                <a href="../sitemap.xml">Sitemap</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/dual-service.js?v=20261230"></script>
+<script src="../js/main.js?v=20261230"></script>
+<script>
+(function () {
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const fmtDate = (raw) => {
+        if (!raw) return "Recently placed";
+        const d = new Date(raw);
+        return isNaN(d.getTime()) ? String(raw) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    };
+    const statusInfo = (o) => {
+        const s = String(o.order_status || o.status || "pending").toLowerCase();
+        if (s.includes("cancel") || s.includes("reject")) return { step: 0, label: s, cls: "cancelled" };
+        if (s.includes("deliver") && !s.includes("out")) return { step: 4, label: "Delivered", cls: "delivered" };
+        if (s.includes("ship") || s.includes("out") || s.includes("dispatch")) return { step: 3, label: "Out for Delivery", cls: "active" };
+        if (s.includes("process") || s.includes("confirm") || s.includes("pack")) return { step: 2, label: "Farm Packed", cls: "active" };
+        return { step: 1, label: "Order Placed", cls: "active" };
+    };
+    const emptySvg = `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#EAF1E6" stroke="#D6B45C" stroke-width="2"/>
+        <path d="M26 35L40 27L54 35V49L40 57L26 49V35Z" fill="#FFFFFF" stroke="#174B36" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M26 35L40 43L54 35" stroke="#174B36" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M40 43V57" stroke="#174B36" stroke-width="2"/>
+        <circle cx="57" cy="24" r="4" fill="#D6B45C"/>
+    </svg>`;
+
+    const tabsEl = document.getElementById("thOrdersTabs");
+    const contentEl = document.getElementById("thOrdersContent");
+    const modalBg = document.getElementById("thOrderModalBg");
+    const modalBody = document.getElementById("thOrderModalBody");
+    modalBg.addEventListener("click", (e) => { if (e.target === modalBg) modalBg.classList.remove("open"); });
+
+    let allOrders = [];
+    let counts = { all: 0, active: 0, history: 0 };
+    let activeTab = "all";
+
+    function openDetails(o, showTrackOnly = false) {
+        const st = statusInfo(o);
+        const items = Array.isArray(o.items) ? o.items : [];
+        modalBody.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="margin:0;font-size:17px;color:#174B36;">${showTrackOnly ? "Track Order" : "Order Details"} • ${esc(o.order_number || "#" + o.id)}</h3>
+                <button type="button" id="thOrdModalClose" style="border:none;background:none;font-size:22px;cursor:pointer;color:#546458;">&times;</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#546458;">
+                <span>Placed ${esc(fmtDate(o.created_at))}</span>
+                <span class="th-status-chip ${st.cls}">${esc(st.label)}</span>
+            </div>
+            ${st.step > 0 ? `<div class="th-ord-steps">${["Placed","Packed","On Way","Delivered"].map((lbl,i)=>`<div class="th-ord-step ${st.step >= i+1 ? "done":""}"><div class="d"></div>${lbl}</div>`).join("")}</div>` : ""}
+            <div style="margin-top:10px;">
+                ${items.map(it => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #EEF2E9;font-size:13px;"><span>${esc(it.product_name || it.name || "Farm Item")} &times; ${Number(it.quantity || 1)}</span><strong>₹${(Number(it.price || 0) * Number(it.quantity || 1)).toFixed(0)}</strong></div>`).join("")}
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:800;font-size:15px;color:#174B36;">
+                <span>Total (${esc(o.payment_method || "Prepaid")} • ${esc(o.payment_status || "Pending")})</span>
+                <span>₹${Number(o.total || 0).toFixed(0)}</span>
+            </div>
+            ${o.address ? `<p style="font-size:12.5px;color:#546458;margin:10px 0 0;">Deliver to: ${esc(o.address)}${o.city ? ", " + esc(o.city) : ""}${o.pincode ? " - " + esc(o.pincode) : ""}</p>` : ""}
+        `;
+        modalBody.querySelector("#thOrdModalClose").onclick = () => modalBg.classList.remove("open");
+        modalBg.classList.add("open");
+    }
+
+    function render() {
+        const isHist = (o) => ["delivered", "cancelled"].includes(statusInfo(o).cls);
+        const list = activeTab === "active"
+            ? allOrders.filter(o => !isHist(o))
+            : activeTab === "history"
+                ? allOrders.filter(isHist)
+                : allOrders;
+
+        const defs = [
+            { id: "all", label: "All Orders", count: counts.all },
+            { id: "active", label: "Active Orders", count: counts.active },
+            { id: "history", label: "Order History", count: counts.history }
+        ];
+        tabsEl.innerHTML = defs.map(d => `<button type="button" role="tab" class="th-ord-pill ${d.id === activeTab ? "active" : ""}" data-tab="${d.id}"><span>${d.label}</span><span class="cnt">${d.count}</span></button>`).join("");
+        tabsEl.querySelectorAll(".th-ord-pill").forEach(btn => {
+            btn.onclick = () => { activeTab = btn.dataset.tab; render(); };
+        });
+
+        if (!list.length) {
+            contentEl.innerHTML = `
+                <div class="th-ord-empty">
+                    ${emptySvg}
+                    <h2>No Orders Yet</h2>
+                    <p>Your fresh farm products and upcoming deliveries will appear here.</p>
+                    <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+                </div>
+            `;
+            return;
+        }
+
+        contentEl.innerHTML = list.map((o, idx) => {
+            const st = statusInfo(o);
+            const items = Array.isArray(o.items) ? o.items : [];
+            return `
+                <article class="th-ord-card">
+                    <div class="th-ord-card-head">
+                        <div>
+                            <div class="th-ord-id">Order ${esc(o.order_number || "#" + o.id)}</div>
+                            <div class="th-ord-date">${esc(fmtDate(o.created_at))}</div>
+                        </div>
+                        <span class="th-status-chip ${st.cls}">${esc(st.label)}</span>
+                    </div>
+                    <div class="th-ord-items">
+                        ${items.map(it => `
+                            <div class="th-ord-item">
+                                <img src="${esc(it.image || it.image_url || "../assets/images/products/fresh_cow_milk.jpg")}" alt="" onerror="this.src='../assets/images/products/fresh_cow_milk.jpg'">
+                                <div class="th-ord-item-meta">
+                                    <strong>${esc(it.product_name || it.name || "Farm Item")}</strong>
+                                    <small>Qty ${Number(it.quantity || 1)} &bull; ₹${Number(it.price || 0).toFixed(0)} each</small>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                    <div class="th-ord-foot">
+                        <div>
+                            <div class="th-ord-total">₹${Number(o.total || 0).toFixed(0)}</div>
+                            <div class="th-ord-pay">${esc(o.payment_method || "Prepaid")} &bull; ${esc(o.payment_status || "Pending")}</div>
+                        </div>
+                        <div class="th-ord-actions">
+                            <button type="button" class="btn btn-outline" data-view="${idx}">View Details</button>
+                            <button type="button" class="btn btn-primary" data-track="${idx}">Track Order</button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+        contentEl.querySelectorAll("[data-view]").forEach(b => { b.onclick = () => openDetails(list[Number(b.dataset.view)], false); });
+        contentEl.querySelectorAll("[data-track]").forEach(b => { b.onclick = () => openDetails(list[Number(b.dataset.track)], true); });
+    }
+
+    async function load() {
+        const tok = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
+        if (!tok) {
+            tabsEl.innerHTML = "";
+            contentEl.innerHTML = `
+                <div class="th-ord-empty">
+                    ${emptySvg}
+                    <h2>Sign In to View Orders</h2>
+                    <p>Sign in with your Thulirva account to view your farm orders and track deliveries.</p>
+                    <a href="login.html?next=/pages/orders.html" class="btn btn-primary">Sign In</a>
+                </div>
+            `;
+            return;
+        }
+        contentEl.innerHTML = `<div class="th-ord-empty"><p style="margin:0;">Loading your orders...</p></div>`;
+        try {
+            const res = await fetch("/api/orders/my-orders?service_type=agro_dairy", {
+                headers: { "Authorization": `Bearer ${tok}` },
+                cache: "no-store"
+            });
+            if (res.status === 401) {
+                ["thulirva_token","token","thulirva_user","user"].forEach(k => localStorage.removeItem(k));
+                load();
+                return;
+            }
+            const data = await res.json();
+            allOrders = Array.isArray(data.orders) ? data.orders.filter(o => String(o.service_type || "").toLowerCase() !== "meat_seafood") : [];
+            const active = allOrders.filter(o => !["delivered","cancelled"].includes(statusInfo(o).cls)).length;
+            const history = allOrders.length - active;
+            counts = data.counts ? { all: data.counts.all, active: data.counts.active, history: data.counts.history } : { all: allOrders.length, active, history };
+            render();
+        } catch (_) {
+            contentEl.innerHTML = `<div class="th-ord-empty"><h2>Could Not Load Orders</h2><p>Please check your connection and try again.</p><button type="button" class="btn btn-primary" onclick="location.reload()">Retry</button></div>`;
+        }
+    }
+    load();
+})();
+</script>
+</body>
+</html>
+
