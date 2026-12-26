@@ -194,11 +194,17 @@
                         </div>
                     </div>
                     <div class="dam-legend">
-                        <span><span class="dam-dot" style="background:#15803D;"></span>Both Active</span>
-                        <span><span class="dam-dot" style="background:#174B36;"></span>Thulirva Only</span>
-                        <span><span class="dam-dot" style="background:#D4A63D;"></span>Kari &amp; Catch Only</span>
+                        <span><span class="dam-dot" style="background:#15803D;"></span>Common Active Coverage (Both Services)</span>
                         <span><span class="dam-dot" style="background:#D97706;"></span>Temporarily Suspended</span>
                         <span><span class="dam-dot" style="background:#94A3B8;"></span>Inactive / Disabled</span>
+                    </div>
+                    <div style="padding:12px 14px;background:#FFFFFF;border-top:1px solid #E5E7EB;">
+                        <div style="font-size:12px;font-weight:800;color:#173F2D;margin-bottom:6px;">Test a Location Before Publishing</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input type="text" id="zoneTestInput" class="form-control" placeholder="13.0403, 80.1723  or  600087" style="flex:1;min-width:190px;">
+                            <button type="button" class="btn btn-primary" onclick="testCoverageLocation()">Test Coverage</button>
+                        </div>
+                        <div id="zoneTestResult" style="margin-top:8px;font-size:12.5px;color:#475569;"></div>
                     </div>
                 </div>
 
@@ -290,7 +296,7 @@
                             <div class="svc-head">
                                 <span style="color:#171717;">Kari &amp; Catch — Meat, Seafood &amp; Eggs</span>
                                 <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;">
-                                    <input type="checkbox" id="zoneKcEnabled"> Enabled
+                                    <input type="checkbox" id="zoneKcEnabled" checked> Enabled
                                 </label>
                             </div>
                             <div class="dam-grid-3 mb-2">
@@ -766,7 +772,7 @@ function resetZoneForm() {
     document.getElementById("zoneCoordsJson").value = "";
     document.getElementById("zoneBoundaryType").value = "polygon";
     document.getElementById("zoneThEnabled").checked = true;
-    document.getElementById("zoneKcEnabled").checked = false;
+    document.getElementById("zoneKcEnabled").checked = true;
     document.getElementById("zoneKcPreorder").checked = true;
     clearDraftShape();
     toggleSuspensionNote();
@@ -868,6 +874,46 @@ async function openInsights(id) {
         `;
     } catch (err) {
         body.innerHTML = `Error: ${err.message}`;
+    }
+}
+
+let testPinMarker = null;
+async function testCoverageLocation() {
+    const raw = (document.getElementById("zoneTestInput")?.value || "").trim();
+    const out = document.getElementById("zoneTestResult");
+    if (!raw || !out) return;
+    let body = { bypass_cache: true };
+    const coordMatch = raw.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+    if (coordMatch) {
+        body.latitude = Number(coordMatch[1]);
+        body.longitude = Number(coordMatch[2]);
+    } else if (/^\d{6}$/.test(raw)) {
+        body.pincode = raw;
+    } else {
+        body.area_name = raw;
+    }
+    out.textContent = "Checking central delivery polygons...";
+    try {
+        const res = await fetch("/api/serviceability/check", {
+            method: "POST",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        const d = await res.json();
+        const th = d.services?.daily_essentials || {};
+        const kc = d.services?.meat_seafood || {};
+        const badge = d.geographically_covered
+            ? `<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:999px;font-weight:700;">INSIDE: ${d.area?.area_name || ""} (${d.matchType || "match"})</span>`
+            : `<span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:999px;font-weight:700;">OUTSIDE COVERAGE</span>`;
+        out.innerHTML = `${badge} &nbsp;•&nbsp; <strong>Thulirva:</strong> ${th.available ? `Available (₹${th.delivery_charge}, min ₹${th.min_order})` : (th.reason || "Unavailable")} &nbsp;|&nbsp; <strong>Kari &amp; Catch:</strong> ${kc.available ? `Available (₹${kc.delivery_charge}, min ₹${kc.min_order})` : (kc.reason || "Unavailable")}`;
+        if (googleMapsReady && gMap && body.latitude !== undefined) {
+            if (testPinMarker) testPinMarker.setMap(null);
+            testPinMarker = new google.maps.Marker({ position: { lat: body.latitude, lng: body.longitude }, map: gMap, title: "Coverage Test Pin" });
+            gMap.panTo({ lat: body.latitude, lng: body.longitude });
+        }
+    } catch (err) {
+        out.textContent = `Test failed: ${err.message}`;
     }
 }
 

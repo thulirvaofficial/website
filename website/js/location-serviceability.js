@@ -705,12 +705,14 @@
     async function checkCoords(lat, lng, extra = {}) {
         const res = await fetch("/api/serviceability/check", {
             method: "POST",
+            cache: "no-store",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 latitude: Number(lat),
                 longitude: Number(lng),
                 pincode: extra.pincode || "",
-                address: extra.address || ""
+                address: extra.address || "",
+                bypass_cache: true
             })
         });
         if (!res.ok) {
@@ -869,12 +871,19 @@
         }
         const th = loc.result.services?.daily_essentials || {};
         const kc = loc.result.services?.meat_seafood || {};
-        const headline = (th.available || kc.available)
-            ? `<div style="font-size:13px;font-weight:800;color:#166534;">Delivery Available at Your Location</div>`
+        const headline = (th.available && kc.available)
+            ? `<div style="font-size:13px;font-weight:800;color:#166534;">Delivery Available for Thulirva &amp; Kari &amp; Catch</div>`
+            : (th.available || kc.available)
+            ? `<div style="font-size:13px;font-weight:800;color:#92400E;">Partial Delivery Availability at Your Location</div>`
             : `<div style="font-size:13px;font-weight:800;color:#991B1B;">Sorry, We Currently Don't Deliver to This Location</div>`;
+        const srcBadge = loc.source === "gps"
+            ? `<span style="display:inline-block;background:#DCFCE7;color:#166534;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;">GPS Verified</span>`
+            : loc.source === "search"
+            ? `<span style="display:inline-block;background:#E0F2FE;color:#075985;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;">Manual Search</span>`
+            : `<span style="display:inline-block;background:#F1F5F9;color:#475569;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;">Map Pin</span>`;
         box.innerHTML = `
             ${headline}
-            <div style="font-size:12px;color:#334155;margin:3px 0 2px;"><strong>${esc(loc.label || "Selected Location")}</strong>${loc.pincode ? ` • PIN ${esc(loc.pincode)}` : ""}</div>
+            <div style="font-size:12px;color:#334155;margin:4px 0 2px;display:flex;align-items:center;flex-wrap:wrap;gap:2px;"><strong>${esc(loc.label || "Selected Location")}</strong>${loc.pincode ? ` • PIN ${esc(loc.pincode)}` : ""}${srcBadge}</div>
             <div style="font-size:11.5px;color:#64748B;margin-bottom:4px;">${esc(loc.address || "")}</div>
             ${buildSvcCardsHtml(loc.result)}
         `;
@@ -941,7 +950,7 @@
     let lastPreviewKey = "";
     let lastPreviewAt = 0;
 
-    async function reverseAndPreview(lat, lng, fallbackLabel = "") {
+    async function reverseAndPreview(lat, lng, fallbackLabel = "", source = "map_pin") {
         if (!isValidCoords(lat, lng)) {
             renderFullMapPanel(null, "Invalid coordinates selected.");
             return;
@@ -958,7 +967,7 @@
         if (msgEl) { msgEl.className = "th-loc-msg"; msgEl.textContent = "Checking polygon delivery zones..."; }
 
         try {
-            const geoPromise = fetch(`/api/serviceability/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`)
+            const geoPromise = fetch(`/api/serviceability/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`, { cache: "no-store" })
                 .then(r => r.json()).catch(() => null);
             const svcPromise = checkCoords(lat, lng);
             const [geo, result] = await Promise.all([geoPromise, svcPromise]);
@@ -987,6 +996,7 @@
                 state,
                 address,
                 pincode,
+                source,
                 latitude: Number(lat),
                 longitude: Number(lng),
                 result: finalResult
@@ -1283,7 +1293,7 @@
                         fullMap.panTo({ lat, lng });
                         if ((fullMap.getZoom() || 15) < 16) fullMap.setZoom(16);
                     }
-                    await reverseAndPreview(lat, lng, "Current Location");
+                    await reverseAndPreview(lat, lng, "Current Location", "gps");
                     if (accuracy > 500) {
                         const alertEl = document.getElementById("thFullMapAlert");
                         if (alertEl) alertEl.textContent = `${alertEl.textContent} (GPS accuracy ±${Math.round(accuracy)}m — adjust pin if needed.)`;
@@ -1307,7 +1317,7 @@
                     fullMap.panTo({ lat, lng });
                     fullMap.setZoom(16);
                 }
-                await reverseAndPreview(lat, lng, label);
+                await reverseAndPreview(lat, lng, label, "search");
             }
         );
 
@@ -1463,7 +1473,7 @@
             if (msgEl) { msgEl.className = "th-loc-msg"; msgEl.textContent = "Detecting your GPS location..."; }
             requestGps(
                 async (lat, lng, accuracy) => {
-                    await reverseAndPreview(lat, lng, "Current Location");
+                    await reverseAndPreview(lat, lng, "Current Location", "gps");
                     if (accuracy > 500 && msgEl) {
                         msgEl.textContent = `GPS accuracy ±${Math.round(accuracy)}m — open the map to adjust your pin.`;
                     }
@@ -1481,7 +1491,7 @@
             bg.querySelector("#thLocClearBtn"),
             bg.querySelector("#thLocResults"),
             msgEl,
-            async (lat, lng, label) => reverseAndPreview(lat, lng, label)
+            async (lat, lng, label) => reverseAndPreview(lat, lng, label, "search")
         );
 
         return bg;
