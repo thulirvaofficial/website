@@ -91,6 +91,7 @@ body {
 }
 
 img { max-width: 100%; display: block; object-fit: cover; }
+.gm-style img { max-width: none !important; max-height: none !important; object-fit: initial !important; }
 a   { text-decoration: none; color: inherit; }
 button { border: none; cursor: pointer; font-family: inherit; background: none; }
 ul, ol { list-style: none; }

@@ -45,6 +45,9 @@
     window.gm_authFailure = function () {
         gMapsAuthError = "Google Maps authorization failed. Verify Maps JavaScript API, Cloud Billing, and HTTP referrer restrictions for this domain.";
         gMapsLoaded = false;
+        gMapsPromise = null;
+        fullMap = null;
+        console.error("[Google Maps Auth Failure]:", gMapsAuthError);
         const pinEl = document.getElementById("thFullMapPin");
         if (pinEl) pinEl.style.display = "none";
         const canvas = document.getElementById("thFullMapCanvas");
@@ -502,6 +505,17 @@
                 inset: 0;
                 width: 100%;
                 height: 100%;
+                min-height: 280px;
+            }
+            /* Protect Google Maps tiles, markers & sprites from global img resets */
+            .gm-style img,
+            #thFullMapCanvas .gm-style img {
+                max-width: none !important;
+                max-height: none !important;
+                object-fit: initial !important;
+            }
+            .gm-style {
+                font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
             }
             .th-fullmap-fallback {
                 position: absolute;
@@ -924,11 +938,20 @@
         if (confirmBtn) confirmBtn.disabled = false;
     }
 
+    let lastPreviewKey = "";
+    let lastPreviewAt = 0;
+
     async function reverseAndPreview(lat, lng, fallbackLabel = "") {
         if (!isValidCoords(lat, lng)) {
             renderFullMapPanel(null, "Invalid coordinates selected.");
             return;
         }
+        const coordKey = `${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
+        if (coordKey === lastPreviewKey && Date.now() - lastPreviewAt < 1200 && (isResolving || pendingLocation?.result)) {
+            return;
+        }
+        lastPreviewKey = coordKey;
+        lastPreviewAt = Date.now();
         const seq = ++previewSeq;
         setResolving(true);
         const msgEl = document.getElementById("thLocMsg");
@@ -1331,6 +1354,11 @@
 
         if (pinEl) pinEl.style.display = "flex";
         const center = { lat: startLat, lng: startLng };
+        // Wait for layout frame so overlay flex container has real non-zero dimensions
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (gMapsAuthError && String(gMapsAuthError).toLowerCase().includes("authorization failed")) {
+            return;
+        }
         if (!fullMap) {
             canvas.innerHTML = "";
             fullMap = new google.maps.Map(canvas, {
@@ -1361,9 +1389,16 @@
                     reverseAndPreview(la, ln);
                 }, 350);
             });
+            window.addEventListener("resize", () => {
+                if (fullMap && ov.classList.contains("open")) {
+                    const c = fullMap.getCenter() || center;
+                    google.maps.event.trigger(fullMap, "resize");
+                    fullMap.setCenter(c);
+                }
+            });
         } else {
             google.maps.event.trigger(fullMap, "resize");
-            fullMap.panTo(center);
+            fullMap.setCenter(center);
         }
 
         if (!pendingLocation?.result && isValidCoords(startLat, startLng)) {

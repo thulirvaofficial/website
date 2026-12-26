@@ -68,6 +68,11 @@
     max-width: 100%;
     display: block;
 }
+.gm-style img {
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: initial !important;
+}
 
 .kc-container {
     width: min(calc(100% - 32px), 1240px);

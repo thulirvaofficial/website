@@ -543,7 +543,7 @@ function loadGoogleMapsScript() {
     }
     if (_googleMapsPromise) return _googleMapsPromise;
     _googleMapsPromise = (async () => {
-        const cfg = await fetch("/api/serviceability/maps-config").then(r => r.json());
+        const cfg = await fetch("/api/serviceability/maps-config", { cache: "no-store" }).then(r => r.json());
         if (!cfg?.keyConfigured || !cfg?.apiKey) {
             throw new Error(cfg?.reason || "GOOGLE_MAPS_API_KEY not configured on backend");
         }

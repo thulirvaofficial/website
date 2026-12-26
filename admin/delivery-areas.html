@@ -68,6 +68,11 @@
             background: #E8F0E8;
             position: relative;
         }
+        #zoneMap .gm-style img {
+            max-width: none !important;
+            max-height: none !important;
+            object-fit: initial !important;
+        }
         @media (max-width: 640px) {
             #zoneMap { height: 380px; }
         }
@@ -496,7 +501,7 @@ async function initGoogleMaps() {
         document.getElementById("zoneMap").innerHTML = `<div class="dam-map-fallback"><strong style="color:#991B1B;">Google Maps Authorization Error</strong><p style="font-size:13px;color:#475569;max-width:460px;margin-top:6px;">${msg}</p></div>`;
     };
     try {
-        const cfgRes = await fetch("/api/serviceability/maps-config");
+        const cfgRes = await fetch("/api/serviceability/maps-config", { cache: "no-store" });
         const cfg = await cfgRes.json();
         if (!cfg.keyConfigured || !cfg.apiKey) throw new Error(cfg.reason || "GOOGLE_MAPS_API_KEY not configured on server");
 
