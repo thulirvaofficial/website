@@ -1,12 +1,14 @@
 /* ==========================================================================
-   THULIRVA & KARI & CATCH — TRANSPARENT FESTIVAL EFFECTS OVERLAY ENGINE
-   - Never alters existing website brand color palettes or CSS variables
-   - Strictly pointer-events: none; isolated fixed container; zero overflow
-   - Supports 7 festivals: Christmas, Diwali, Pongal, Halloween, New Year,
-     Valentine's Day, Tamil New Year (Puthandu)
-   - Respects prefers-reduced-motion, pauses on hidden tab, mobile-throttled
-   - Cleans up all animation frames, listeners, and DOM nodes when disabled
-   - Supports live same-origin Admin preview via postMessage
+   THULIRVA & KARI & CATCH — PREMIUM MINIMAL SEASONAL EFFECTS ENGINE
+   - Subtle, luxury e-commerce atmosphere; NEVER clutters or covers UI chrome
+   - Strictly bounded inside safe viewport area (below header, above bottom nav)
+   - Zero overlap over announcement bars, logos, menus, text, buttons, or modals
+   - Pure GPU CSS animations (zero heavy requestAnimationFrame loops)
+   - Brand-aware palettes:
+       * Thulirva: warm champagne gold, soft cream frost & botanical sage
+       * Kari & Catch: brushed metallic gold & translucent ivory
+   - Respects prefers-reduced-motion & pauses automatically when tab is hidden
+   - Complete cleanup on disable / service switch / preview change
    ========================================================================== */
 (function () {
     if (window._thulirvaFestivalInit) return;
@@ -16,325 +18,381 @@
     const SERVICE = IS_KC ? "kc" : "thulirva";
     const IS_PREVIEW = new URLSearchParams(window.location.search).get("festPreview") === "1";
 
-    let rafId = null;
-    let resizeHandler = null;
-    let visHandler = null;
     let activeConfig = null;
-    let isRunning = false;
-    let lastTime = 0;
+    let visHandler = null;
+    let resizeHandler = null;
+    let scrollHandler = null;
+    let rafBounds = null;
+    let boundsObserver = null;
+    let boundsTimers = [];
 
     function injectStyles() {
-        if (document.getElementById("thFestStyles")) return;
-        const s = document.createElement("style");
-        s.id = "thFestStyles";
-        s.textContent = `
+        if (document.getElementById("thFestMinimalStyles")) return;
+        const style = document.createElement("style");
+        style.id = "thFestMinimalStyles";
+        style.textContent = `
             #thFestivalOverlay {
                 position: fixed;
-                inset: 0;
-                width: 100%;
-                height: 100%;
+                left: 0;
+                right: 0;
+                top: var(--th-fest-top, 0px);
+                bottom: var(--th-fest-bot, 0px);
                 pointer-events: none !important;
-                z-index: 9985;
+                z-index: 40;
                 overflow: hidden;
+                contain: layout style paint;
             }
             #thFestivalOverlay * {
                 pointer-events: none !important;
+                box-sizing: border-box;
             }
-            #thFestivalCanvas {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                display: block;
+            #thFestivalOverlay.th-fest-paused *,
+            #thFestivalOverlay.th-fest-paused *::before,
+            #thFestivalOverlay.th-fest-paused *::after {
+                animation-play-state: paused !important;
             }
-            .th-fest-lights {
+
+            /* Ultra-slim luminous accent strip flush beneath header edge (zero text overlap) */
+            .th-fest-edge-strip {
                 position: absolute;
                 top: 0;
                 left: 0;
                 right: 0;
-                height: 44px;
+                height: 14px;
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-around;
                 overflow: hidden;
             }
-            .th-fest-lights svg {
-                width: 100%;
-                height: 100%;
-                display: block;
+            .th-fest-bulb {
+                width: 4px;
+                height: 4px;
+                border-radius: 50%;
+                margin-top: 3px;
+                will-change: opacity;
+                animation: thFestGlow var(--bdur, 3.6s) ease-in-out var(--bdel, 0s) infinite;
             }
-            @keyframes thFestTwinkle {
-                0%, 100% { opacity: 0.55; }
-                50% { opacity: 1; }
+            @keyframes thFestGlow {
+                0%, 100% { opacity: 0.32; transform: scale(0.92); }
+                50% { opacity: 0.88; transform: scale(1.08); }
             }
-            @keyframes thFestSway {
-                0%, 100% { transform: rotate(-2deg); }
+
+            /* Minimal corner & margin ambient accents (never over headings/cards) */
+            .th-fest-aura {
+                position: absolute;
+                width: clamp(120px, 20vw, 260px);
+                height: clamp(120px, 20vw, 260px);
+                border-radius: 50%;
+                filter: blur(28px);
+                will-change: opacity;
+                animation: thFestBreathe 6.5s ease-in-out infinite;
+            }
+            .th-fest-aura.tl { top: -80px; left: -80px; }
+            .th-fest-aura.tr { top: -80px; right: -80px; animation-delay: 2.2s; }
+            .th-fest-aura.bl { bottom: -90px; left: -80px; animation-delay: 1.1s; }
+            .th-fest-aura.br { bottom: -90px; right: -80px; animation-delay: 3.1s; }
+            @keyframes thFestBreathe {
+                0%, 100% { opacity: 0.45; }
+                50% { opacity: 0.85; }
+            }
+
+            /* Slender edge-only botanical / geometric line art (desktop >= 1024px) */
+            .th-fest-margin-art {
+                position: absolute;
+                width: 58px;
+                height: auto;
+                display: none;
+            }
+            @media (min-width: 1024px) {
+                .th-fest-margin-art { display: block; }
+            }
+            .th-fest-margin-art.tl { top: 4px; left: 4px; transform-origin: top left; }
+            .th-fest-margin-art.tr { top: 4px; right: 4px; transform: scaleX(-1); transform-origin: top center; }
+            .th-fest-margin-art.bl { bottom: 6px; left: 2px; transform-origin: bottom left; animation: thFestGentleSway 7s ease-in-out infinite; }
+            .th-fest-margin-art.br { bottom: 6px; right: 2px; transform: scaleX(-1); transform-origin: bottom center; animation: thFestGentleSwayR 7.8s ease-in-out infinite; }
+            @keyframes thFestGentleSway {
+                0%, 100% { transform: rotate(-1.5deg); }
                 50% { transform: rotate(2deg); }
             }
-            @keyframes thFestFlame {
-                0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.9; }
-                50% { transform: scaleY(1.14) scaleX(0.92); opacity: 1; }
+            @keyframes thFestGentleSwayR {
+                0%, 100% { transform: scaleX(-1) rotate(-1.5deg); }
+                50% { transform: scaleX(-1) rotate(2deg); }
             }
-            .th-fest-twinkle-a { animation: thFestTwinkle 1.8s ease-in-out infinite; }
-            .th-fest-twinkle-b { animation: thFestTwinkle 2.4s ease-in-out 0.6s infinite; }
-            .th-fest-twinkle-c { animation: thFestTwinkle 2.1s ease-in-out 1.1s infinite; }
-            .th-fest-corner {
+
+            /* Subtle snow accumulation hairline right beneath header (Christmas only) */
+            .th-fest-snow-rim {
                 position: absolute;
                 top: 0;
-                width: clamp(70px, 14vw, 138px);
-                height: auto;
-                transform-origin: top center;
-                animation: thFestSway 4.8s ease-in-out infinite;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 14%, rgba(255,255,255,0.22) 30%, rgba(255,255,255,0.52) 52%, rgba(255,255,255,0.18) 72%, rgba(255,255,255,0.42) 88%, transparent 100%);
             }
-            .th-fest-corner.left { left: 0; }
-            .th-fest-corner.right { right: 0; transform: scaleX(-1); animation: none; }
-            .th-fest-bottom-corner {
-                position: absolute;
-                bottom: calc(116px + env(safe-area-inset-bottom, 0px));
-                width: clamp(50px, 10vw, 90px);
-                height: auto;
-            }
-            .th-fest-bottom-corner.left { left: 8px; }
-            .th-fest-bottom-corner.right { right: 8px; transform: scaleX(-1); }
-            @media (min-width: 901px) {
-                .th-fest-bottom-corner { bottom: 16px; }
-            }
-            .th-fest-pattern {
+
+            /* GPU CSS particle layer (low count, tiny, subtle opacity) */
+            .th-fest-particles {
                 position: absolute;
                 inset: 0;
                 overflow: hidden;
             }
+            .th-fp {
+                position: absolute;
+                left: var(--x, 10%);
+                opacity: 0;
+                will-change: transform, opacity;
+            }
+            .th-fp-down {
+                top: -16px;
+                animation: thFestFall var(--dur, 14s) linear var(--del, 0s) infinite;
+            }
+            .th-fp-up {
+                bottom: -16px;
+                animation: thFestRise var(--dur, 15s) ease-in-out var(--del, 0s) infinite;
+            }
+            .th-fp-glide {
+                top: var(--y, 14%);
+                left: -32px;
+                animation: thFestGlide var(--dur, 20s) linear var(--del, 0s) infinite;
+            }
+            @keyframes thFestFall {
+                0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+                10% { opacity: var(--op, 0.42); }
+                50% { transform: translate3d(var(--drift, 18px), 46vh, 0) rotate(95deg); }
+                88% { opacity: var(--op, 0.42); }
+                100% { transform: translate3d(calc(var(--drift, 18px) * -0.5), 95vh, 0) rotate(190deg); opacity: 0; }
+            }
+            @keyframes thFestRise {
+                0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0; }
+                14% { opacity: var(--op, 0.45); }
+                55% { transform: translate3d(var(--drift, 16px), -45vh, 0) scale(1); }
+                88% { opacity: var(--op, 0.35); }
+                100% { transform: translate3d(calc(var(--drift, 16px) * -0.6), -92vh, 0) scale(0.8); opacity: 0; }
+            }
+            @keyframes thFestGlide {
+                0% { transform: translate3d(0, 0, 0); opacity: 0; }
+                12% { opacity: var(--op, 0.28); }
+                50% { transform: translate3d(52vw, var(--drift, 18px), 0); }
+                88% { opacity: var(--op, 0.28); }
+                100% { transform: translate3d(108vw, -8px, 0); opacity: 0; }
+            }
+
+            /* Faint geometric edge pattern */
+            .th-fest-pattern-bar {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                opacity: 0.4;
+            }
+
             @media (prefers-reduced-motion: reduce) {
-                .th-fest-twinkle-a, .th-fest-twinkle-b, .th-fest-twinkle-c, .th-fest-corner {
+                .th-fest-particles,
+                .th-fest-bulb,
+                .th-fest-aura,
+                .th-fest-margin-art {
                     animation: none !important;
                 }
+                .th-fest-particles { display: none !important; }
             }
         `;
-        document.head.appendChild(s);
+        document.head.appendChild(style);
     }
 
     function teardown() {
-        isRunning = false;
         activeConfig = null;
-        if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-        }
-        if (resizeHandler) {
-            window.removeEventListener("resize", resizeHandler);
-            resizeHandler = null;
+        if (rafBounds !== null) {
+            cancelAnimationFrame(rafBounds);
+            rafBounds = null;
         }
         if (visHandler) {
             document.removeEventListener("visibilitychange", visHandler);
             visHandler = null;
         }
+        if (resizeHandler) {
+            window.removeEventListener("resize", resizeHandler);
+            resizeHandler = null;
+        }
+        if (scrollHandler) {
+            window.removeEventListener("scroll", scrollHandler);
+            scrollHandler = null;
+        }
+        if (boundsObserver) {
+            boundsObserver.disconnect();
+            boundsObserver = null;
+        }
+        boundsTimers.forEach(clearTimeout);
+        boundsTimers = [];
         document.getElementById("thFestivalOverlay")?.remove();
     }
 
-    function buildLightsSvg(festival, intensity) {
-        const op = Math.min(0.95, Math.max(0.25, intensity));
-        if (festival === "christmas") {
-            const bulbs = Array.from({ length: 18 }, (_, i) => {
-                const x = (i + 0.5) * (1000 / 18);
-                const y = 14 + Math.sin(i * 0.9) * 6;
-                const colors = ["#EF4444", "#FACC15", "#22C55E", "#60A5FA", "#FDE047"];
-                const c = colors[i % colors.length];
-                const cls = i % 3 === 0 ? "th-fest-twinkle-a" : i % 3 === 1 ? "th-fest-twinkle-b" : "th-fest-twinkle-c";
-                return `<line x1="${x}" y1="0" x2="${x}" y2="${y}" stroke="#1E3A2F" stroke-width="1.2"/><circle cx="${x}" cy="${y + 4}" r="4.5" fill="${c}" class="${cls}"/>`;
-            }).join("");
-            return `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="opacity:${op}"><path d="M0,4 Q250,22 500,6 T1000,8" fill="none" stroke="#1E3A2F" stroke-width="1.6"/>${bulbs}</svg>`;
+    function measureSafeBounds() {
+        const root = document.getElementById("thFestivalOverlay");
+        if (!root) return;
+        let topEdge = 0;
+        const headerCandidates = document.querySelectorAll(
+            ".announcement-bar, .kc-unified-row1, .th-top-svc-bar, .kc-top-svc-bar, .th-loc-bar-row, .kc-loc-bar-row, .site-header, .kc-header, .kc-mob-sub"
+        );
+        headerCandidates.forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.height > 0 && r.width > 0 && r.bottom > topEdge && r.top < 260) {
+                topEdge = Math.min(240, Math.round(r.bottom));
+            }
+        });
+        let botEdge = 0;
+        const botNav = document.querySelector(".sw-mob-bottom-nav, .kc-mob-bottom-nav");
+        if (botNav) {
+            const br = botNav.getBoundingClientRect();
+            if (br.height > 0 && br.top < window.innerHeight + 2) {
+                botEdge = Math.max(0, Math.round(window.innerHeight - br.top));
+            }
         }
-        if (festival === "diwali") {
-            const bulbs = Array.from({ length: 20 }, (_, i) => {
-                const x = (i + 0.5) * 50;
-                const y = 12 + (i % 2) * 8;
-                const cls = i % 2 === 0 ? "th-fest-twinkle-a" : "th-fest-twinkle-b";
-                return `<circle cx="${x}" cy="${y}" r="4" fill="#FBBF24" class="${cls}"/><circle cx="${x}" cy="${y}" r="8" fill="#F59E0B" opacity="0.24" class="${cls}"/>`;
-            }).join("");
-            return `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="opacity:${op}"><path d="M0,4 Q125,20 250,6 T500,6 T750,6 T1000,6" fill="none" stroke="#B45309" stroke-width="1.5"/>${bulbs}</svg>`;
-        }
-        if (festival === "pongal" || festival === "tamil_new_year") {
-            const leaves = Array.from({ length: 22 }, (_, i) => {
-                const x = i * 46 + 10;
-                const flower = i % 3 === 0 ? `<circle cx="${x + 12}" cy="11" r="4" fill="#F59E0B"/><circle cx="${x + 12}" cy="11" r="1.8" fill="#FEF08A"/>` : "";
-                return `<path d="M${x},4 Q${x + 8},26 ${x + 12},34 Q${x + 16},24 ${x + 24},4 Z" fill="${i % 2 === 0 ? "#15803D" : "#16A34A"}" opacity="0.88"/>${flower}`;
-            }).join("");
-            return `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="opacity:${op * 0.85}"><line x1="0" y1="4" x2="1000" y2="4" stroke="#92400E" stroke-width="2"/>${leaves}</svg>`;
-        }
-        if (festival === "halloween") {
-            const flags = Array.from({ length: 16 }, (_, i) => {
-                const x = i * 62.5;
-                const fill = i % 2 === 0 ? "#EA580C" : "#1F2937";
-                return `<polygon points="${x},2 ${x + 56},2 ${x + 28},28" fill="${fill}" opacity="0.82"/>`;
-            }).join("");
-            return `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="opacity:${op * 0.85}">${flags}</svg>`;
-        }
-        if (festival === "new_year") {
-            const sparks = Array.from({ length: 22 }, (_, i) => {
-                const x = (i + 0.5) * 45;
-                const colors = ["#F59E0B", "#FDE047", "#38BDF8", "#F472B6", "#FFFFFF"];
-                const cls = i % 3 === 0 ? "th-fest-twinkle-a" : "th-fest-twinkle-b";
-                return `<circle cx="${x}" cy="${10 + (i % 3) * 6}" r="3.6" fill="${colors[i % colors.length]}" class="${cls}"/>`;
-            }).join("");
-            return `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="opacity:${op}"><path d="M0,4 Q250,18 500,6 T1000,6" fill="none" stroke="#D4A63D" stroke-width="1.4"/>${sparks}</svg>`;
-        }
-        if (festival === "valentine") {
-            const hearts = Array.from({ length: 16 }, (_, i) => {
-                const x = (i + 0.5) * 62.5;
-                const cls = i % 2 === 0 ? "th-fest-twinkle-a" : "th-fest-twinkle-c";
-                return `<path transform="translate(${x - 6}, 8) scale(0.55)" d="M12 21s-7-4.5-9.5-9C.5 8 3 4 7 4c2 0 4 1.2 5 3 1-1.8 3-3 5-3 4 0 6.5 4 4.5 8-2.5 4.5-9.5 9-9.5 9z" fill="${i % 2 === 0 ? "#E11D48" : "#FB7185"}" class="${cls}"/>`;
-            }).join("");
-            return `<svg viewBox="0 0 1000 40" preserveAspectRatio="none" style="opacity:${op * 0.9}"><path d="M0,4 Q250,18 500,6 T1000,6" fill="none" stroke="#BE123C" stroke-width="1.2"/>${hearts}</svg>`;
-        }
-        return "";
+        root.style.setProperty("--th-fest-top", `${Math.max(0, topEdge)}px`);
+        root.style.setProperty("--th-fest-bot", `${botEdge}px`);
     }
 
-    function buildCornerMarkup(festival, intensity) {
-        const op = Math.min(0.92, Math.max(0.25, intensity));
-        if (festival === "christmas") {
-            const sprig = `<svg viewBox="0 0 120 120" style="opacity:${op}"><path d="M0,0 C30,10 55,25 88,52 C60,46 32,36 12,18 Z" fill="#166534"/><path d="M0,0 C10,34 22,60 44,96 C26,68 12,38 0,16 Z" fill="#15803D"/><path d="M0,0 C40,2 68,10 104,24 C74,24 44,22 14,12 Z" fill="#14532D"/><circle cx="28" cy="24" r="6" fill="#DC2626"/><circle cx="38" cy="18" r="5" fill="#EF4444"/><circle cx="26" cy="36" r="4.5" fill="#B91C1C"/><circle cx="52" cy="34" r="3" fill="#FDE047" class="th-fest-twinkle-a"/></svg>`;
-            return `<div class="th-fest-corner left">${sprig}</div><div class="th-fest-corner right">${sprig}</div>`;
-        }
-        if (festival === "diwali") {
-            const diya = `<svg viewBox="0 0 90 70" style="opacity:${op}"><path d="M12,42 Q45,68 78,42 L70,38 Q45,50 20,38 Z" fill="#B45309" stroke="#FBBF24" stroke-width="1.5"/><ellipse cx="45" cy="39" rx="26" ry="6" fill="#78350F"/><path d="M45,10 Q54,26 45,36 Q36,26 45,10 Z" fill="#F59E0B" style="transform-origin:45px 36px;animation:thFestFlame 1.2s ease-in-out infinite;"/><path d="M45,18 Q50,27 45,34 Q40,27 45,18 Z" fill="#FEF08A"/><circle cx="45" cy="24" r="18" fill="#FBBF24" opacity="0.22"/></svg>`;
-            return `<div class="th-fest-bottom-corner left">${diya}</div><div class="th-fest-bottom-corner right">${diya}</div>`;
-        }
-        if (festival === "pongal") {
-            const pot = `<svg viewBox="0 0 110 100" style="opacity:${op}"><path d="M18,96 L36,12" stroke="#65A30D" stroke-width="5" stroke-linecap="round"/><path d="M28,96 L52,16" stroke="#84CC16" stroke-width="4" stroke-linecap="round"/><ellipse cx="64" cy="70" rx="22" ry="20" fill="#B45309" stroke="#FDE047" stroke-width="2"/><path d="M46,56 Q64,46 82,56 L78,50 Q64,42 50,50 Z" fill="#FFFBEB"/><path d="M56,48 Q64,34 72,48 Z" fill="#F9FAFB"/><path d="M50,68 L78,68" stroke="#FEF08A" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
-            return `<div class="th-fest-bottom-corner left">${pot}</div><div class="th-fest-bottom-corner right">${pot}</div>`;
-        }
-        if (festival === "halloween") {
-            const web = `<svg viewBox="0 0 120 120" style="opacity:${op * 0.72}"><g stroke="#64748B" stroke-width="1" fill="none"><line x1="0" y1="0" x2="115" y2="10"/><line x1="0" y1="0" x2="98" y2="54"/><line x1="0" y1="0" x2="54" y2="98"/><line x1="0" y1="0" x2="10" y2="115"/><path d="M28,2 Q26,20 2,28"/><path d="M58,5 Q52,40 5,58"/><path d="M88,8 Q78,62 8,88"/></g></svg>`;
-            const pump = `<svg viewBox="0 0 90 70" style="opacity:${op}"><ellipse cx="45" cy="44" rx="24" ry="18" fill="#EA580C"/><ellipse cx="45" cy="44" rx="14" ry="18" fill="#F97316"/><rect x="42" y="18" width="6" height="10" rx="2" fill="#15803D"/><polygon points="33,40 39,34 41,42" fill="#FEF08A"/><polygon points="57,40 51,34 49,42" fill="#FEF08A"/><path d="M34,50 Q45,57 56,50" stroke="#FEF08A" stroke-width="2.5" fill="none"/></svg>`;
-            return `<div class="th-fest-corner left">${web}</div><div class="th-fest-corner right">${web}</div><div class="th-fest-bottom-corner left">${pump}</div><div class="th-fest-bottom-corner right">${pump}</div>`;
-        }
-        if (festival === "new_year") {
-            const burst = `<svg viewBox="0 0 100 100" style="opacity:${op}"><g stroke="#D4A63D" stroke-width="2" stroke-linecap="round" class="th-fest-twinkle-a"><line x1="50" y1="50" x2="50" y2="14"/><line x1="50" y1="50" x2="80" y2="28"/><line x1="50" y1="50" x2="84" y2="62"/><line x1="50" y1="50" x2="22" y2="28"/><line x1="50" y1="50" x2="20" y2="64"/></g><circle cx="50" cy="50" r="5" fill="#FDE047"/></svg>`;
-            return `<div class="th-fest-corner left">${burst}</div><div class="th-fest-corner right">${burst}</div>`;
-        }
-        if (festival === "valentine") {
-            const bouquet = `<svg viewBox="0 0 100 100" style="opacity:${op}"><path transform="translate(8,14) scale(1.2)" d="M12 21s-7-4.5-9.5-9C.5 8 3 4 7 4c2 0 4 1.2 5 3 1-1.8 3-3 5-3 4 0 6.5 4 4.5 8-2.5 4.5-9.5 9-9.5 9z" fill="#E11D48" opacity="0.82"/><path transform="translate(36,8) scale(0.85)" d="M12 21s-7-4.5-9.5-9C.5 8 3 4 7 4c2 0 4 1.2 5 3 1-1.8 3-3 5-3 4 0 6.5 4 4.5 8-2.5 4.5-9.5 9-9.5 9z" fill="#FB7185" opacity="0.78"/></svg>`;
-            return `<div class="th-fest-corner left">${bouquet}</div><div class="th-fest-corner right">${bouquet}</div>`;
-        }
-        if (festival === "tamil_new_year") {
-            const lamp = `<svg viewBox="0 0 90 90" style="opacity:${op}"><rect x="30" y="76" width="30" height="6" rx="3" fill="#B45309"/><rect x="42" y="38" width="6" height="40" fill="#D97706"/><ellipse cx="45" cy="38" rx="16" ry="5" fill="#F59E0B"/><path d="M45,14 Q52,26 45,34 Q38,26 45,14 Z" fill="#F59E0B" style="transform-origin:45px 34px;animation:thFestFlame 1.3s ease-in-out infinite;"/><path d="M45,20 Q49,27 45,32 Q41,27 45,20 Z" fill="#FEF08A"/></svg>`;
-            return `<div class="th-fest-bottom-corner left">${lamp}</div><div class="th-fest-bottom-corner right">${lamp}</div>`;
-        }
-        return "";
+    function scheduleMeasure() {
+        if (rafBounds !== null) return;
+        rafBounds = requestAnimationFrame(() => {
+            rafBounds = null;
+            measureSafeBounds();
+        });
     }
 
-    function buildPatternSvg(festival, intensity) {
-        const op = Math.min(0.14, Math.max(0.04, intensity * 0.14));
-        if (festival === "pongal" || festival === "tamil_new_year") {
-            return `<div class="th-fest-pattern" style="opacity:${op}"><svg viewBox="0 0 200 200" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:220px;height:220px;"><circle cx="100" cy="100" r="76" fill="none" stroke="#D4A63D" stroke-width="2" stroke-dasharray="6 6"/><circle cx="100" cy="100" r="52" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><path d="M100,16 L124,76 L184,100 L124,124 L100,184 L76,124 L16,100 L76,76 Z" fill="none" stroke="#D4A63D" stroke-width="2"/></svg></div>`;
-        }
-        if (festival === "diwali") {
-            return `<div class="th-fest-pattern" style="opacity:${op};background:radial-gradient(circle at 50% 0%, rgba(251,191,36,0.45), transparent 55%);"></div>`;
-        }
-        if (festival === "christmas") {
-            return `<div class="th-fest-pattern" style="opacity:${op};background:radial-gradient(circle at 50% 0%, rgba(224,242,254,0.6), transparent 50%);"></div>`;
-        }
-        if (festival === "valentine") {
-            return `<div class="th-fest-pattern" style="opacity:${op};background:radial-gradient(circle at 50% 10%, rgba(251,113,133,0.45), transparent 52%);"></div>`;
-        }
-        if (festival === "new_year") {
-            return `<div class="th-fest-pattern" style="opacity:${op};background:radial-gradient(circle at 20% 20%, rgba(250,204,21,0.4), transparent 36%), radial-gradient(circle at 80% 15%, rgba(56,189,248,0.35), transparent 34%);"></div>`;
-        }
-        return "";
+    function resolveLevel(cfg) {
+        const lv = String(cfg.intensity_level || "").toLowerCase();
+        if (lv === "low") return { key: "low", mult: 0.65, opCap: 0.30, desktopCount: 8, mobileCount: 5 };
+        if (lv === "high") return { key: "high", mult: 1.0, opCap: 0.50, desktopCount: 20, mobileCount: 11 };
+        // Fallback from numeric intensity
+        const n = Number(cfg.intensity ?? 0.65);
+        if (n <= 0.45) return { key: "low", mult: 0.65, opCap: 0.30, desktopCount: 8, mobileCount: 5 };
+        if (n >= 0.85) return { key: "high", mult: 1.0, opCap: 0.50, desktopCount: 20, mobileCount: 11 };
+        return { key: "medium", mult: 0.85, opCap: 0.40, desktopCount: 13, mobileCount: 8 };
     }
 
-    function createParticles(festival, count, w, h) {
-        const list = [];
+    function buildEdgeStrip(festival, level) {
+        const count = window.innerWidth <= 640 ? 9 : 16;
+        const bulbs = [];
         for (let i = 0; i < count; i++) {
-            const p = {
-                x: Math.random() * w,
-                y: Math.random() * h,
-                r: 2.5 + Math.random() * 4.5,
-                vx: (Math.random() - 0.5) * 0.6,
-                vy: 0.6 + Math.random() * 1.1,
-                rot: Math.random() * Math.PI * 2,
-                vrot: (Math.random() - 0.5) * 0.04,
-                alpha: 0.45 + Math.random() * 0.45,
-                phase: Math.random() * Math.PI * 2
-            };
-            if (festival === "diwali") {
-                p.vy = -(0.4 + Math.random() * 0.85);
-                p.r = 1.6 + Math.random() * 3.0;
-                p.color = ["#FDE047", "#FBBF24", "#F59E0B", "#FFFBEB"][i % 4];
-            } else if (festival === "christmas") {
-                p.vy = 0.5 + Math.random() * 0.9;
-                p.color = "#FFFFFF";
-                p.isFlake = i % 4 === 0;
+            let color = "#D6B45C";
+            let shadow = "0 0 6px rgba(214,180,92,0.55)";
+            if (festival === "christmas") {
+                const pal = IS_KC ? ["#E8C66F", "#FFFDF7", "#D4A63D"] : ["#D6B45C", "#B91C1C", "#15803D"];
+                color = pal[i % pal.length];
+                shadow = `0 0 5px ${color}80`;
+            } else if (festival === "diwali") {
+                color = i % 2 === 0 ? "#F59E0B" : "#FDE68A";
+                shadow = "0 0 7px rgba(245,158,11,0.65)";
             } else if (festival === "pongal" || festival === "tamil_new_year") {
-                p.vy = 0.55 + Math.random() * 0.85;
-                p.r = 4 + Math.random() * 4.5;
-                p.color = festival === "pongal"
-                    ? ["#F59E0B", "#F97316", "#FEF08A", "#FFFFFF"][i % 4]
-                    : ["#FACC15", "#F59E0B", "#FFFFFF", "#FDE047"][i % 4];
-            } else if (festival === "halloween") {
-                p.isBat = i % 3 === 0;
-                p.vy = p.isBat ? (Math.random() - 0.5) * 0.35 : -0.35 - Math.random() * 0.4;
-                p.vx = p.isBat ? (Math.random() < 0.5 ? 0.9 : -0.9) * (0.7 + Math.random() * 0.6) : (Math.random() - 0.5) * 0.4;
-                p.r = p.isBat ? 7 + Math.random() * 6 : 2 + Math.random() * 2.5;
-                p.color = p.isBat ? "#1E1B4B" : "#FB923C";
-            } else if (festival === "new_year") {
-                p.vy = 0.7 + Math.random() * 1.1;
-                p.r = 3.5 + Math.random() * 4.0;
-                p.color = ["#F59E0B", "#FDE047", "#38BDF8", "#F472B6", "#34D399", "#FFFFFF"][i % 6];
+                color = i % 2 === 0 ? "#D6B45C" : "#EAB308";
+                shadow = "0 0 5px rgba(214,180,92,0.45)";
             } else if (festival === "valentine") {
-                p.vy = -(0.38 + Math.random() * 0.7);
-                p.r = 4.5 + Math.random() * 5.0;
-                p.isHeart = i % 2 === 0;
-                p.color = ["#E11D48", "#FB7185", "#FDA4AF", "#F43F5E"][i % 4];
+                color = i % 2 === 0 ? "#FB7185" : (IS_KC ? "#E8C66F" : "#F43F5E");
+                shadow = `0 0 5px ${color}66`;
+            } else if (festival === "halloween") {
+                color = i % 2 === 0 ? "#EA580C" : "#D4A63D";
+                shadow = "0 0 6px rgba(234,88,12,0.5)";
+            } else if (festival === "new_year") {
+                color = i % 2 === 0 ? "#E8C66F" : "#FFFDF7";
+                shadow = "0 0 6px rgba(232,198,111,0.6)";
             }
-            list.push(p);
+            const dur = (3.0 + (i % 4) * 0.65).toFixed(2);
+            const del = ((i % 5) * 0.45).toFixed(2);
+            bulbs.push(`<span class="th-fest-bulb" style="background:${color};box-shadow:${shadow};--bdur:${dur}s;--bdel:${del}s;"></span>`);
         }
-        return list;
+        const rim = festival === "christmas" ? `<div class="th-fest-snow-rim" style="opacity:${level.mult};"></div>` : "";
+        return `${rim}<div class="th-fest-edge-strip" style="opacity:${(0.75 * level.mult).toFixed(2)};">${bulbs.join("")}</div>`;
     }
 
-    function drawParticle(ctx, p, festival, t) {
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        if (festival === "christmas" && p.isFlake) {
-            ctx.strokeStyle = "#FFFFFF";
-            ctx.lineWidth = 1.2;
-            for (let k = 0; k < 3; k++) {
-                ctx.rotate(Math.PI / 3);
-                ctx.beginPath();
-                ctx.moveTo(-p.r, 0);
-                ctx.lineTo(p.r, 0);
-                ctx.stroke();
-            }
-        } else if (festival === "christmas" || festival === "diwali" || (festival === "halloween" && !p.isBat)) {
-            ctx.beginPath();
-            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
-            ctx.fill();
-        } else if (festival === "halloween" && p.isBat) {
-            const wing = Math.sin(t * 0.012 + p.phase) * (p.r * 0.55);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.quadraticCurveTo(-p.r * 0.9, -p.r + wing, -p.r * 1.8, wing);
-            ctx.quadraticCurveTo(-p.r * 0.9, p.r * 0.3, 0, p.r * 0.4);
-            ctx.quadraticCurveTo(p.r * 0.9, p.r * 0.3, p.r * 1.8, wing);
-            ctx.quadraticCurveTo(p.r * 0.9, -p.r + wing, 0, 0);
-            ctx.fill();
-        } else if (festival === "new_year") {
-            ctx.fillRect(-p.r, -p.r * 0.42, p.r * 2, p.r * 0.84);
-        } else if (festival === "valentine" && p.isHeart) {
-            const s = p.r * 0.14;
-            ctx.scale(s, s);
-            ctx.beginPath();
-            ctx.moveTo(0, 4);
-            ctx.bezierCurveTo(-10, -4, -10, -12, 0, -6);
-            ctx.bezierCurveTo(10, -12, 10, -4, 0, 4);
-            ctx.fill();
-        } else {
-            // Petal shape (Pongal, Tamil New Year, Valentine petals)
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
-            ctx.fill();
+    function buildMarginAccents(festival, level) {
+        const op = (0.28 * level.mult).toFixed(2);
+        if (festival === "christmas") {
+            const sprig = `<svg viewBox="0 0 64 64" fill="none" style="opacity:${op}"><path d="M2 2C18 10 34 22 48 40M2 2C12 18 18 34 22 50M2 2C20 6 36 10 52 18" stroke="${IS_KC ? "#D4A63D" : "#174B36"}" stroke-width="1.4" stroke-linecap="round"/><circle cx="14" cy="14" r="2.2" fill="#B91C1C"/><circle cx="20" cy="11" r="1.8" fill="#B91C1C"/></svg>`;
+            return `<div class="th-fest-margin-art tl">${sprig}</div><div class="th-fest-margin-art tr">${sprig}</div>`;
         }
-        ctx.restore();
+        if (festival === "diwali") {
+            const auraColor = IS_KC ? "rgba(212,166,61,0.34)" : "rgba(217,119,6,0.22)";
+            return `<div class="th-fest-aura bl" style="background:radial-gradient(circle, ${auraColor}, transparent 70%);"></div><div class="th-fest-aura br" style="background:radial-gradient(circle, ${auraColor}, transparent 70%);"></div>`;
+        }
+        if (festival === "pongal" || festival === "tamil_new_year") {
+            const leafColor = IS_KC ? "#D4A63D" : "#2D6A4F";
+            const leaf = `<svg viewBox="0 0 56 120" fill="none" style="opacity:${(0.22 * level.mult).toFixed(2)}"><path d="M6 118C10 78 20 38 42 4" stroke="${leafColor}" stroke-width="2" stroke-linecap="round"/><path d="M12 92C24 84 36 80 48 82" stroke="${leafColor}" stroke-width="1.3" stroke-linecap="round"/><path d="M18 68C28 58 38 54 50 56" stroke="${leafColor}" stroke-width="1.2" stroke-linecap="round"/><path d="M24 46C32 38 40 34 48 34" stroke="${leafColor}" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+            const auraColor = "rgba(214,180,92,0.16)";
+            return `<div class="th-fest-aura tr" style="background:radial-gradient(circle, ${auraColor}, transparent 70%);"></div><div class="th-fest-margin-art bl">${leaf}</div><div class="th-fest-margin-art br">${leaf}</div>`;
+        }
+        if (festival === "halloween") {
+            const webColor = IS_KC ? "#E8C66F" : "#475569";
+            const web = `<svg viewBox="0 0 64 64" fill="none" style="opacity:${(0.20 * level.mult).toFixed(2)}"><g stroke="${webColor}" stroke-width="0.8"><line x1="0" y1="0" x2="62" y2="8"/><line x1="0" y1="0" x2="50" y2="34"/><line x1="0" y1="0" x2="26" y2="56"/><line x1="0" y1="0" x2="4" y2="62"/><path d="M18 2Q15 14 2 18"/><path d="M36 5Q30 26 4 36"/></g></svg>`;
+            return `<div class="th-fest-margin-art tl">${web}</div><div class="th-fest-margin-art tr">${web}</div>`;
+        }
+        if (festival === "valentine") {
+            const blush = "rgba(244,63,94,0.12)";
+            return `<div class="th-fest-aura tl" style="background:radial-gradient(circle, ${blush}, transparent 72%);"></div><div class="th-fest-aura br" style="background:radial-gradient(circle, ${blush}, transparent 72%);"></div>`;
+        }
+        if (festival === "new_year") {
+            const burst = `<svg viewBox="0 0 64 64" fill="none" style="opacity:${(0.26 * level.mult).toFixed(2)}"><g stroke="#D4A63D" stroke-width="1.2" stroke-linecap="round"><line x1="20" y1="20" x2="20" y2="4"/><line x1="20" y1="20" x2="36" y2="12"/><line x1="20" y1="20" x2="36" y2="28"/><line x1="20" y1="20" x2="6" y2="10"/><line x1="20" y1="20" x2="6" y2="30"/></g><circle cx="20" cy="20" r="2" fill="#E8C66F"/></svg>`;
+            return `<div class="th-fest-margin-art tl">${burst}</div><div class="th-fest-margin-art tr">${burst}</div>`;
+        }
+        return "";
+    }
+
+    function buildParticles(festival, level, speed) {
+        const isMobile = window.innerWidth <= 768;
+        const count = isMobile ? level.mobileCount : level.desktopCount;
+        const spd = Math.min(1.8, Math.max(0.4, Number(speed || 0.85)));
+        const items = [];
+
+        for (let i = 0; i < count; i++) {
+            // Bias slightly toward outer edges so center headlines stay calm and crisp
+            const edgeBias = i % 3 !== 2;
+            const x = edgeBias
+                ? (i % 2 === 0 ? 2 + Math.random() * 24 : 74 + Math.random() * 24)
+                : (18 + Math.random() * 64);
+            const dur = ((12 + Math.random() * 10) / spd).toFixed(2);
+            const del = (Math.random() * 9).toFixed(2);
+            const drift = `${Math.round((Math.random() - 0.5) * 42)}px`;
+            const op = (level.opCap * (0.55 + Math.random() * 0.45)).toFixed(2);
+
+            if (festival === "christmas") {
+                const sz = (2 + Math.random() * 3).toFixed(1);
+                if (i % 5 === 0) {
+                    items.push(`<span class="th-fp th-fp-down" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${op};width:9px;height:9px;"><svg viewBox="0 0 12 12" fill="none" stroke="${IS_KC ? "#FFFDF7" : "#DCE7E2"}" stroke-width="1"><path d="M6 1v10M1 6h10M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></span>`);
+                } else {
+                    items.push(`<span class="th-fp th-fp-down" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${op};width:${sz}px;height:${sz}px;border-radius:50%;background:${IS_KC ? "rgba(255,253,247,0.9)" : "rgba(214,228,220,0.95)"};box-shadow:0 0 4px rgba(255,255,255,0.65);"></span>`);
+                }
+            } else if (festival === "diwali") {
+                const sz = (2 + Math.random() * 3.5).toFixed(1);
+                items.push(`<span class="th-fp th-fp-up" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${op};width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(circle,#FEF08A 0%,#F59E0B 55%,transparent 100%);box-shadow:0 0 7px rgba(245,158,11,0.5);"></span>`);
+            } else if (festival === "pongal" || festival === "tamil_new_year") {
+                if (i < (isMobile ? 2 : 4)) {
+                    // Rare delicate sunlit petal along outer edge
+                    items.push(`<span class="th-fp th-fp-down" style="--x:${(i % 2 === 0 ? 4 + Math.random() * 14 : 82 + Math.random() * 14).toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${(Number(op) * 0.85).toFixed(2)};width:7px;height:4px;border-radius:999px;background:#D6B45C;"></span>`);
+                } else {
+                    const sz = (2 + Math.random() * 2.5).toFixed(1);
+                    items.push(`<span class="th-fp th-fp-up" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${op};width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(circle,#FDE68A 0%,rgba(214,180,92,0.55) 60%,transparent 100%);"></span>`);
+                }
+            } else if (festival === "valentine") {
+                if (i % 3 === 0) {
+                    const hColor = IS_KC ? "#E8C66F" : "#E11D48";
+                    items.push(`<span class="th-fp th-fp-up" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${(Number(op) * 0.78).toFixed(2)};width:8px;height:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="${hColor}" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9C.5 8 3 4 7 4c2 0 4 1.2 5 3 1-1.8 3-3 5-3 4 0 6.5 4 4.5 8-2.5 4.5-9.5 9-9.5 9z"/></svg></span>`);
+                } else {
+                    items.push(`<span class="th-fp th-fp-up" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${(Number(op) * 0.75).toFixed(2)};width:3px;height:3px;border-radius:50%;background:#FB7185;"></span>`);
+                }
+            } else if (festival === "halloween") {
+                if (i < (isMobile ? 1 : 2)) {
+                    const y = (8 + i * 16).toFixed(0);
+                    items.push(`<span class="th-fp th-fp-glide" style="--y:${y}%;--dur:${((22 + i * 6) / spd).toFixed(1)}s;--del:${(i * 5).toFixed(1)}s;--drift:14px;--op:${(Number(op) * 0.65).toFixed(2)};width:14px;height:8px;"><svg viewBox="0 0 24 12" fill="${IS_KC ? "#E8C66F" : "#334155"}"><path d="M12 5C9 2 5 1 0 4c3 1 5 3 6 6 2-2 4-2 6 0 2-2 4-2 6 0 1-3 3-5 6-6-5-3-9-2-12 1z"/></svg></span>`);
+                } else {
+                    items.push(`<span class="th-fp th-fp-up" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${(Number(op) * 0.7).toFixed(2)};width:2.5px;height:2.5px;border-radius:50%;background:${i % 2 === 0 ? "#EA580C" : "#94A3B8"};"></span>`);
+                }
+            } else if (festival === "new_year") {
+                const sz = (2.5 + Math.random() * 2.5).toFixed(1);
+                const c = ["#E8C66F", "#D4A63D", "#FFFDF7"][i % 3];
+                items.push(`<span class="th-fp th-fp-down" style="--x:${x.toFixed(1)}%;--dur:${dur}s;--del:${del}s;--drift:${drift};--op:${op};width:${sz}px;height:${(Number(sz) * 0.65).toFixed(1)}px;background:${c};border-radius:1px;"></span>`);
+            }
+        }
+
+        return `<div class="th-fest-particles">${items.join("")}</div>`;
     }
 
     function applyEffect(cfg) {
@@ -343,90 +401,56 @@
         activeConfig = cfg;
         injectStyles();
 
+        const level = resolveLevel(cfg);
+        const dec = cfg.decorations || { particles: true, lights: true, corners: true, patterns: true };
+
         const root = document.createElement("div");
         root.id = "thFestivalOverlay";
         root.setAttribute("aria-hidden", "true");
-        const dec = cfg.decorations || { particles: true, lights: true, corners: true, patterns: true };
-        const intensity = Math.min(1, Math.max(0.1, Number(cfg.intensity ?? 0.7)));
-        const speed = Math.min(2.5, Math.max(0.3, Number(cfg.speed ?? 1)));
-        const density = Math.min(1, Math.max(0.1, Number(cfg.density ?? 0.65)));
+        root.dataset.festival = cfg.festival;
+        root.dataset.service = SERVICE;
+        root.dataset.intensity = level.key;
 
         let html = "";
-        if (dec.patterns) html += buildPatternSvg(cfg.festival, intensity);
-        if (dec.particles) html += `<canvas id="thFestivalCanvas"></canvas>`;
-        if (dec.lights) html += `<div class="th-fest-lights">${buildLightsSvg(cfg.festival, intensity)}</div>`;
-        if (dec.corners) html += buildCornerMarkup(cfg.festival, intensity);
+        if (dec.patterns) {
+            const pColor = cfg.festival === "valentine" ? "#FB7185" : (cfg.festival === "halloween" ? "#EA580C" : "#D4A63D");
+            html += `<div class="th-fest-pattern-bar" style="background:linear-gradient(90deg,transparent,${pColor},transparent);opacity:${(0.32 * level.mult).toFixed(2)};"></div>`;
+        }
+        if (dec.lights) html += buildEdgeStrip(cfg.festival, level);
+        if (dec.corners) html += buildMarginAccents(cfg.festival, level);
+        if (dec.particles) html += buildParticles(cfg.festival, level, cfg.speed);
+
         root.innerHTML = html;
         document.body.appendChild(root);
+        measureSafeBounds();
+        boundsTimers.push(setTimeout(measureSafeBounds, 250), setTimeout(measureSafeBounds, 900));
+        if (typeof ResizeObserver === "function") {
+            boundsObserver = new ResizeObserver(scheduleMeasure);
+            document.querySelectorAll(".site-header, .kc-header, .th-loc-bar-row, .kc-loc-bar-row, .th-top-svc-bar, .kc-top-svc-bar").forEach(el => boundsObserver.observe(el));
+        }
 
-        const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-        if (!dec.particles || prefersReduced) return;
+        // Keep overlay strictly below header & above mobile bottom nav on resize/scroll
+        resizeHandler = scheduleMeasure;
+        scrollHandler = scheduleMeasure;
+        window.addEventListener("resize", resizeHandler, { passive: true });
+        window.addEventListener("scroll", scrollHandler, { passive: true });
 
-        const canvas = document.getElementById("thFestivalCanvas");
-        if (!canvas) return;
-        const ctx = canvas.getContext("2d");
-        const isMobile = window.innerWidth <= 768;
-        const maxCount = isMobile ? 28 : 56;
-        const count = Math.max(8, Math.round(maxCount * density));
-
-        let w = 0;
-        let h = 0;
-        let particles = [];
-
-        const resize = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            w = window.innerWidth;
-            h = window.innerHeight;
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (!particles.length) particles = createParticles(cfg.festival, count, w, h);
-        };
-        resizeHandler = resize;
-        resize();
-        window.addEventListener("resize", resize);
-
-        isRunning = true;
-        lastTime = performance.now();
-
-        const step = (now) => {
-            if (!isRunning) return;
-            if (document.hidden) {
-                rafId = null;
-                return;
-            }
-            const dt = Math.min(2.2, (now - lastTime) / 16.67) * speed;
-            lastTime = now;
-            ctx.clearRect(0, 0, w, h);
-            for (const p of particles) {
-                p.x += (p.vx + Math.sin(now * 0.001 + p.phase) * 0.25) * dt;
-                p.y += p.vy * dt;
-                p.rot += p.vrot * dt;
-                if (p.vy > 0 && p.y > h + 16) { p.y = -14; p.x = Math.random() * w; }
-                if (p.vy < 0 && p.y < -16) { p.y = h + 14; p.x = Math.random() * w; }
-                if (p.x > w + 24) p.x = -20;
-                if (p.x < -24) p.x = w + 20;
-                drawParticle(ctx, p, cfg.festival, now);
-            }
-            rafId = requestAnimationFrame(step);
-        };
-
+        // Pause CSS animations cleanly when tab is hidden
         visHandler = () => {
-            if (document.hidden) {
-                if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-            } else if (isRunning && rafId === null) {
-                lastTime = performance.now();
-                rafId = requestAnimationFrame(step);
-            }
+            const el = document.getElementById("thFestivalOverlay");
+            if (el) el.classList.toggle("th-fest-paused", Boolean(document.hidden));
         };
         document.addEventListener("visibilitychange", visHandler);
-        rafId = requestAnimationFrame(step);
+        visHandler();
     }
 
     async function loadActive() {
         if (IS_PREVIEW) return;
         try {
-            const res = await fetch(`/api/festival-effects/active?service=${encodeURIComponent(SERVICE)}`, { cache: "no-store" });
+            const res = await fetch(`/api/festival-effects/active?service=${encodeURIComponent(SERVICE)}&_t=${Date.now()}`, {
+                cache: "no-store",
+                headers: { "Cache-Control": "no-cache" }
+            });
             if (!res.ok) return;
             const data = await res.json();
             if (data?.active && data?.effect) {
@@ -437,7 +461,6 @@
         } catch (_) {}
     }
 
-    // Live preview messaging strictly from same origin
     window.addEventListener("message", (e) => {
         if (e.origin !== window.location.origin) return;
         const msg = e.data;
@@ -460,4 +483,3 @@
         setTimeout(loadActive, 350);
     }
 })();
-

@@ -483,7 +483,7 @@
         }
         if (!window._thulirvaFestivalInit && !document.querySelector('script[src*="festival-effects.js"]')) {
             const festScript = document.createElement("script");
-            festScript.src = "/js/festival-effects.js?v=20261231";
+            festScript.src = "/js/festival-effects.js?v=20261231d";
             festScript.async = true;
             document.head.appendChild(festScript);
         }

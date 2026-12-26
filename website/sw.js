@@ -1,4 +1,4 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-31c";
+const CACHE_VERSION = "thulirva-kc-v2026-12-31d";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
