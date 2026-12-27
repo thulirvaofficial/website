@@ -67,7 +67,18 @@
                             <option value="meat_seafood">Kari &amp; Catch Only (Meat &amp; Seafood)</option>
                         </select>
                     </div>
-                    <div><label>Temporary Password (optional)</label><input id="ePass" placeholder="Auto-generated secure password"></div>
+                    <div>
+                        <label>Password (min 8 chars, blank = auto)</label>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            <input id="ePass" type="password" minlength="8" placeholder="Enter or generate password" style="flex:1;">
+                            <button type="button" class="btn btn-outline" style="padding:8px 10px;" onclick="toggleEmpPwd()" id="ePassToggle">Show</button>
+                            <button type="button" class="btn btn-outline" style="padding:8px 10px;" onclick="genEmpPwd()">Gen</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label>Confirm Password</label>
+                        <input id="ePassConfirm" type="password" minlength="8" placeholder="Re-enter password">
+                    </div>
                     <div style="display:flex;align-items:flex-end;gap:8px;">
                         <button type="submit" class="btn btn-primary">Create Account</button>
                         <button type="button" class="btn btn-outline" onclick="document.getElementById('createPanel').style.display='none'">Cancel</button>
@@ -197,24 +208,57 @@ function renderCurrent() {
     }
 }
 
+function toggleEmpPwd() {
+    const p = document.getElementById("ePass");
+    const c = document.getElementById("ePassConfirm");
+    const btn = document.getElementById("ePassToggle");
+    const show = p.type === "password";
+    p.type = show ? "text" : "password";
+    c.type = show ? "text" : "password";
+    btn.textContent = show ? "Hide" : "Show";
+}
+
+function genEmpPwd() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let body = "";
+    const arr = new Uint32Array(8);
+    (window.crypto || window.msCrypto).getRandomValues(arr);
+    for (let i = 0; i < arr.length; i++) body += chars[arr[i] % chars.length];
+    const pwd = `Th@${body}${10 + (arr[0] % 89)}`;
+    const p = document.getElementById("ePass");
+    const c = document.getElementById("ePassConfirm");
+    p.value = pwd;
+    c.value = pwd;
+    p.type = "text";
+    c.type = "text";
+    document.getElementById("ePassToggle").textContent = "Hide";
+}
+
 async function submitEmployee(ev) {
     ev.preventDefault();
+    const pwd = document.getElementById("ePass").value.trim();
+    const confirmPwd = document.getElementById("ePassConfirm").value.trim();
+    if (pwd && pwd.length < 8) { toast("Password must be at least 8 characters.", true); return; }
+    if (pwd !== confirmPwd) { toast("Password and Confirm Password do not match.", true); return; }
     try {
         const res = await reqJson("/api/admin/employees", {
             method: "POST",
             body: JSON.stringify({
-                full_name: document.getElementById("eName").value,
-                login_id: document.getElementById("eLogin").value,
-                employee_code: document.getElementById("eCode").value || undefined,
-                phone: document.getElementById("ePhone").value || undefined,
+                full_name: document.getElementById("eName").value.trim(),
+                login_id: document.getElementById("eLogin").value.trim(),
+                employee_code: document.getElementById("eCode").value.trim() || undefined,
+                phone: document.getElementById("ePhone").value.trim() || undefined,
                 role_key: document.getElementById("eRole").value,
                 service_access: document.getElementById("eService").value,
-                temporary_password: document.getElementById("ePass").value || undefined
+                password: pwd || undefined,
+                confirm_password: confirmPwd || undefined
             })
         });
         const box = document.getElementById("tempPwdBox");
         box.style.display = "block";
         box.textContent = `Created ${res.employee.employee_code} (${res.employee.login_id}) — Temporary password (shown once): ${res.temporary_password}`;
+        document.getElementById("ePass").value = "";
+        document.getElementById("ePassConfirm").value = "";
         toast("Employee created successfully.");
         loadAll();
     } catch (err) { toast(err.message, true); }

@@ -821,7 +821,7 @@
                 C.clearCart();
                 mount.innerHTML = renderKCEmptyState({
                     icon: "✅",
-                    title: "Kari &amp; Catch Pre-Order Confirmed!",
+                    title: "Kari & Catch Pre-Order Confirmed!",
                     message: `Order ${data.order?.order_number || `#${data.order?.id || ""}`} is scheduled for ${document.getElementById("kcDate").value} (${selectedSlotLabel}).`,
                     actionHref: "/kc/orders.html",
                     actionLabel: "Track Orders"
@@ -1354,12 +1354,17 @@
             bg.querySelectorAll("[data-del-addr]").forEach(btn => {
                 btn.onclick = async () => {
                     const tok = C.getToken();
-                    await fetch(`/api/addresses/${encodeURIComponent(btn.dataset.delAddr)}`, {
+                    const res = await fetch(`/api/addresses/${encodeURIComponent(btn.dataset.delAddr)}`, {
                         method: "DELETE",
                         headers: tok ? { "Authorization": `Bearer ${tok}` } : {}
                     });
+                    if (!res.ok) {
+                        C.toast("Unable to delete address");
+                        return;
+                    }
                     const updatedCount = (await loadAddresses()).length;
                     if (statAddrsEl) statAddrsEl.textContent = String(updatedCount);
+                    C.toast("Address deleted");
                     openAddressesModal();
                 };
             });
@@ -1367,7 +1372,7 @@
                 e.preventDefault();
                 const tok = C.getToken();
                 const locNow = window.ThulirvaLocation?.getSelected?.();
-                await fetch("/api/addresses", {
+                const res = await fetch("/api/addresses", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -1383,6 +1388,11 @@
                         longitude: locNow?.longitude ?? undefined
                     })
                 });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || data.success === false) {
+                    C.toast(data.message || "Unable to save address");
+                    return;
+                }
                 const updatedCount = (await loadAddresses()).length;
                 if (statAddrsEl) statAddrsEl.textContent = String(updatedCount);
                 C.toast("Address saved");
