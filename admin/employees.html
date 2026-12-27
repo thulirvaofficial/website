@@ -273,13 +273,50 @@ async function toggleSuspend(id, suspend) {
     } catch (err) { toast(err.message, true); }
 }
 
-async function resetPwd(id) {
-    if (!confirm("Generate a new temporary password and force password change on next login?")) return;
-    try {
-        const res = await reqJson(`/api/admin/employees/${id}/reset-password`, { method: "POST", body: JSON.stringify({}) });
-        alert(`New temporary password (copy now, shown once):\n${res.temporary_password}`);
-        loadAll();
-    } catch (err) { toast(err.message, true); }
+function resetPwd(id) {
+    document.getElementById("resetEmpPwdModal")?.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "resetEmpPwdModal";
+    wrap.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    wrap.innerHTML = `
+        <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.28);">
+            <h3 style="margin:0 0 8px;font-size:18px;color:#0f172a;">Reset Employee Password</h3>
+            <p style="margin:0 0 14px;font-size:12.5px;color:#64748b;">Enter a custom password (min 8 chars) or leave blank to auto-generate a secure temporary password.</p>
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#334155;">Custom Password (optional)</label>
+            <input id="resetPwdCustom" type="password" placeholder="Leave blank to auto-generate" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;box-sizing:border-box;">
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:#334155;">Confirm Custom Password</label>
+            <input id="resetPwdConfirm" type="password" placeholder="Repeat custom password" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;box-sizing:border-box;">
+            <div id="resetPwdErr" style="color:#b91c1c;font-size:12px;min-height:16px;margin-bottom:8px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="resetPwdCancel">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="resetPwdSubmit">Reset Password</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.querySelector("#resetPwdCancel").onclick = () => wrap.remove();
+    wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+    wrap.querySelector("#resetPwdSubmit").onclick = async () => {
+        const p1 = wrap.querySelector("#resetPwdCustom").value.trim();
+        const p2 = wrap.querySelector("#resetPwdConfirm").value.trim();
+        const errEl = wrap.querySelector("#resetPwdErr");
+        if (p1 && p1.length < 8) { errEl.textContent = "Custom password must be at least 8 characters."; return; }
+        if (p1 && p1 !== p2) { errEl.textContent = "Passwords do not match."; return; }
+        errEl.textContent = "";
+        try {
+            const payload = p1 ? { temporary_password: p1 } : {};
+            const res = await reqJson(`/api/admin/employees/${id}/reset-password`, { method: "POST", body: JSON.stringify(payload) });
+            wrap.remove();
+            if (p1) {
+                toast("Password updated & active sessions revoked.");
+            } else {
+                alert(`New temporary password (copy now, shown once):\n${res.temporary_password}`);
+            }
+            loadAll();
+        } catch (err) {
+            errEl.textContent = err.message;
+        }
+    };
 }
 
 async function revokeSessions(id) {

@@ -18,6 +18,18 @@
         };
     }
 
+    function friendlyRewardsError(err, fallback = "Wallet & Rewards is temporarily unavailable. Please try again.") {
+        const msg = String(err?.message || err || "");
+        if (!msg || /relation\s+"|column\s+"|syntax error|constraint|pg_|does not exist|duplicate key|internal server/i.test(msg)) {
+            return fallback;
+        }
+        return msg;
+    }
+
+    function escHtml(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
     let currentSummary = null;
 
     window.loadAccountRewardsDashboard = async function () {
@@ -34,7 +46,7 @@
             currentSummary = data;
             renderRewardsDashboard(data);
         } catch (err) {
-            root.innerHTML = `<div style="padding:20px; background:#fff9e9; border:1px solid #e6b943; border-radius:12px; color:#173f2d;">${err.message}</div>`;
+            root.innerHTML = `<div style="padding:20px; background:#fff9e9; border:1px solid #e6b943; border-radius:12px; color:#173f2d;">${escHtml(friendlyRewardsError(err))}</div>`;
         }
     };
 
@@ -187,7 +199,7 @@
             currentSummary = data;
             renderRewardsDashboard(data);
         } catch (err) {
-            alert(err.message);
+            alert(friendlyRewardsError(err, "Unable to claim deposit reward right now."));
         }
     };
 
@@ -204,7 +216,7 @@
             currentSummary = data;
             renderRewardsDashboard(data);
         } catch (err) {
-            alert(err.message);
+            alert(friendlyRewardsError(err, "Unable to claim cashback right now."));
         }
     };
 
@@ -228,7 +240,7 @@
             currentSummary = data;
             renderRewardsDashboard(data);
         } catch (err) {
-            if (fb) fb.textContent = err.message;
+            if (fb) fb.textContent = friendlyRewardsError(err, "Unable to redeem loyalty points right now.");
         }
     };
 })();

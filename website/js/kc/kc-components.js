@@ -14,7 +14,8 @@
         { key: "Prawns", label: "Prawns" },
         { key: "Crab", label: "Crab" },
         { key: "Seafood", label: "Other Seafood" },
-        { key: "Eggs", label: "Eggs" }
+        { key: "Eggs", label: "Eggs" },
+        { key: "Ready-to-Cook", label: "Ready-to-Cook" }
     ];
 
     const KC_ICONS = {
@@ -171,7 +172,7 @@
                     <div class="kc-header-actions">
                         <a href="/kc/shop.html#search" class="kc-icon-btn" title="Search Kari &amp; Catch" aria-label="Search">${KC_ICONS.search}</a>
                         <a href="/kc/account.html" class="kc-icon-btn ${activePage === "account" ? "active" : ""}" title="Account" aria-label="Account">${KC_ICONS.user}</a>
-                        <a href="/kc/orders.html" class="kc-icon-btn ${activePage === "orders" ? "active" : ""}" title="My Orders" aria-label="Orders">${KC_ICONS.bell}</a>
+                        <button type="button" class="kc-icon-btn kc-js-notif-btn" title="Notifications" aria-label="Notifications">${KC_ICONS.bell}</button>
                         <a href="/kc/cart.html" class="kc-cart-pill">
                             ${KC_ICONS.cart}
                             <span>Cart</span>
@@ -195,7 +196,7 @@
                     <div class="kc-mob-actions">
                         <a href="/kc/shop.html#search" class="kc-mob-icon" aria-label="Search">${KC_ICONS.search}</a>
                         <a href="/kc/account.html" class="kc-mob-icon" aria-label="Account">${KC_ICONS.user}</a>
-                        <a href="/kc/orders.html" class="kc-mob-icon" aria-label="Orders">${KC_ICONS.bell}</a>
+                        <button type="button" class="kc-mob-icon kc-js-notif-btn" aria-label="Notifications">${KC_ICONS.bell}</button>
                         <a href="/kc/cart.html" class="kc-mob-icon" aria-label="Kari &amp; Catch Cart">
                             ${KC_ICONS.cart}
                             <span class="kc-mob-badge kc-js-cart-count" data-hide-zero="true" style="display:none;">0</span>
@@ -218,6 +219,37 @@
                 promptLocation();
             });
         }
+
+        document.querySelectorAll(".kc-js-notif-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const bg = openKcModal("Notifications — Kari & Catch", `<p style="font-size:13px;color:var(--kc-muted);">Loading your alerts...</p>`);
+                const bodyEl = bg.querySelector(".kc-modal-body") || bg;
+                const u = C.getUser();
+                const uid = String(u?.id || "").replace(/^USR-/i, "");
+                if (!uid) {
+                    bodyEl.innerHTML = `<p style="font-size:13.5px;margin-bottom:12px;">Sign in to view your pre-order and delivery notifications.</p><a href="/pages/login.html?next=${encodeURIComponent(location.pathname)}" class="kc-btn kc-btn-primary kc-btn-sm">Sign In</a>`;
+                    return;
+                }
+                try {
+                    const tok = C.getToken();
+                    const res = await fetch(`/api/notifications/user/${encodeURIComponent(uid)}`, { headers: tok ? { "Authorization": `Bearer ${tok}` } : {}, cache: "no-store" });
+                    const d = await res.json().catch(() => ({}));
+                    const list = (Array.isArray(d.notifications) ? d.notifications : []).filter(n => !n.service_type || String(n.service_type).toLowerCase() !== "daily_essentials");
+                    if (!list.length) {
+                        bodyEl.innerHTML = `<p style="font-size:13px;color:var(--kc-muted);">You're all caught up! Pre-order updates and slot reminders appear here.</p>`;
+                        return;
+                    }
+                    bodyEl.innerHTML = list.slice(0, 15).map(n => `
+                        <div style="padding:10px 0;border-bottom:1px solid var(--kc-border);">
+                            <strong style="font-size:13.5px;color:#111111;">${C.esc(n.title || "Update")}</strong>
+                            <p style="margin:3px 0 0;font-size:12.5px;color:#475569;">${C.esc(n.message || "")}</p>
+                        </div>
+                    `).join("");
+                } catch (_) {
+                    bodyEl.innerHTML = `<p style="font-size:13px;color:var(--kc-muted);">Unable to load notifications right now.</p>`;
+                }
+            });
+        });
 
         if (!isAccountShell) {
             mount.querySelectorAll(".kc-mob-tab").forEach(tab => {
@@ -749,8 +781,16 @@
                                 <option value="UPI Direct">UPI Direct (Enter Reference ID below)</option>
                             </select>
                         </div>
-                        <div class="kc-field" id="kcUtrWrap" style="display:none;">
-                            <label for="kcUtr">UPI Transaction Reference / UTR</label>
+                        <div class="kc-field" id="kcUtrWrap" style="display:none;background:#F8F5EC;border:1px solid #D6AD45;border-radius:12px;padding:12px;">
+                            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+                                <img id="kcUpiQrImg" src="/assets/images/payment_qr.jpg" alt="UPI QR Code" style="width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #e2d8be;padding:4px;">
+                                <div style="flex:1;min-width:160px;">
+                                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#8a6b24;">Scan &amp; Pay via UPI</div>
+                                    <div style="font-size:14px;font-weight:800;color:#111111;margin:4px 0;" id="kcUpiIdText">7904880944@superyes</div>
+                                    <button type="button" class="kc-btn kc-btn-outline kc-btn-sm" id="kcCopyUpiBtn">Copy UPI ID</button>
+                                </div>
+                            </div>
+                            <label for="kcUtr">UPI Transaction Reference / UTR *</label>
                             <input id="kcUtr" class="kc-input" placeholder="Enter 12-digit UTR number">
                         </div>
                     </div>
@@ -779,6 +819,18 @@
         document.getElementById("kcPay").addEventListener("change", (e) => {
             document.getElementById("kcUtrWrap").style.display = e.target.value === "UPI Direct" ? "block" : "none";
         });
+        const copyUpiBtn = document.getElementById("kcCopyUpiBtn");
+        if (copyUpiBtn) {
+            copyUpiBtn.addEventListener("click", () => {
+                const upiId = document.getElementById("kcUpiIdText")?.textContent?.trim() || "7904880944@superyes";
+                navigator.clipboard?.writeText(upiId).then(() => C.toast("UPI ID copied")).catch(() => C.toast(upiId));
+            });
+        }
+        fetch("/api/payment-qr").then(r => r.json()).then(d => {
+            const qr = d?.qr || d?.data || d;
+            if (qr?.qr_image_url) { const img = document.getElementById("kcUpiQrImg"); if (img) img.src = qr.qr_image_url; }
+            if (qr?.upi_id) { const txt = document.getElementById("kcUpiIdText"); if (txt) txt.textContent = qr.upi_id; }
+        }).catch(() => {});
 
         document.getElementById("kcCheckoutForm").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1128,9 +1180,12 @@
         const initials = String(user.name || user.email || "KC").trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
         const rawCustId = String(user.id || "").trim();
         const displayCustId = rawCustId ? (rawCustId.startsWith("USR-") ? rawCustId : `USR-${rawCustId}`) : "MEMBER";
+        const photoUrl = user.profile_photo || user.photoUrl || "";
         mount.innerHTML = `
             <section class="kc-profile-card">
-                <div class="kc-acc-avatar">${C.esc(initials)}</div>
+                <div class="kc-acc-avatar" style="width:64px;height:64px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;border:2.5px solid #D6AD45;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;">
+                    ${photoUrl ? `<img id="kcAccAvatarImg" src="${C.esc(photoUrl)}" alt="${C.esc(user.name || "Customer")}" style="width:100%;height:100%;object-fit:cover;display:block;">` : C.esc(initials)}
+                </div>
                 <div class="kc-profile-info">
                     <h2 id="kcAccName">${C.esc(user.name || "Customer")}</h2>
                     <p id="kcAccEmail">${C.esc(user.email || "No email added")}</p>
@@ -1182,6 +1237,11 @@
                     <button type="button" class="kc-acc-menu-item" id="kcMenuProfileBtn">
                         <span class="ic">${KC_ICONS.user}</span>
                         <span class="txt"><strong>Manage Profile</strong><small>Update your name, email &amp; phone</small></span>
+                        <span class="chev">${KC_ICONS.chevronRight}</span>
+                    </button>
+                    <button type="button" class="kc-acc-menu-item" id="kcOpenRewardsBtn">
+                        <span class="ic">${KC_ICONS.star || KC_ICONS.fileText}</span>
+                        <span class="txt"><strong>Wallet &amp; Rewards</strong><small>Balance, loyalty points &amp; cashback</small></span>
                         <span class="chev">${KC_ICONS.chevronRight}</span>
                     </button>
                     <button type="button" class="kc-acc-menu-item" id="kcOpenNotifBtn">
@@ -1261,18 +1321,82 @@
 
         const openProfileModal = () => {
             const cur = C.getUser() || user;
+            const curPhoto = cur.profile_photo || cur.photoUrl || "";
             const bg = openKcModal("Manage Profile", `
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--kc-border);">
+                    <div style="position:relative;width:72px;height:72px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;border:2.5px solid #D6AD45;background:#111111;color:#E8C66F;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;">
+                        <img id="kcModalPhotoPreview" src="${C.esc(curPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover;display:${curPhoto ? "block" : "none"};">
+                        <span id="kcModalPhotoInit" style="display:${curPhoto ? "none" : "block"};">${C.esc(initials)}</span>
+                    </div>
+                    <div style="flex:1;">
+                        <input type="file" id="kcProfPhotoInput" accept="image/*" style="display:none;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="kc-btn kc-btn-outline kc-btn-sm" id="kcChoosePhotoBtn">Choose Photo</button>
+                            <button type="button" class="kc-btn kc-btn-primary kc-btn-sm" id="kcSavePhotoBtn" style="display:none;">Upload</button>
+                        </div>
+                        <small id="kcPhotoStatus" style="display:block;margin-top:4px;font-size:11.5px;color:#64748b;">1:1 circular avatar</small>
+                    </div>
+                </div>
                 <form id="kcProfileForm" class="kc-form">
                     <label>Full Name<input type="text" id="kcProfName" required value="${C.esc(cur.name || "")}"></label>
                     <label>Email Address<input type="email" id="kcProfEmail" value="${C.esc(cur.email || "")}"></label>
                     <label>Phone Number<input type="tel" id="kcProfPhone" value="${C.esc(cur.phone || "")}"></label>
                     <div id="kcProfMsg" style="font-size:12.5px;min-height:18px;color:#991B1B;"></div>
-                    <button type="submit" class="kc-btn kc-btn-primary kc-btn-full">Save Profile</button>
+                    <button type="submit" id="kcSaveProfBtn" class="kc-btn kc-btn-primary kc-btn-full">Save Changes</button>
                 </form>
             `);
+            let pendingFile = null;
+            const photoInput = bg.querySelector("#kcProfPhotoInput");
+            const savePhotoBtn = bg.querySelector("#kcSavePhotoBtn");
+            const photoStatus = bg.querySelector("#kcPhotoStatus");
+            bg.querySelector("#kcChoosePhotoBtn").onclick = () => photoInput.click();
+            photoInput.onchange = () => {
+                const f = photoInput.files?.[0];
+                if (!f || !f.type.startsWith("image/")) return;
+                pendingFile = f;
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    const img = bg.querySelector("#kcModalPhotoPreview");
+                    img.src = ev.target.result;
+                    img.style.display = "block";
+                    bg.querySelector("#kcModalPhotoInit").style.display = "none";
+                    savePhotoBtn.style.display = "inline-flex";
+                    photoStatus.textContent = "Preview ready — click Upload.";
+                };
+                r.readAsDataURL(f);
+            };
+            savePhotoBtn.onclick = async () => {
+                if (!pendingFile) return;
+                savePhotoBtn.disabled = true;
+                photoStatus.textContent = "Uploading...";
+                try {
+                    const fd = new FormData();
+                    fd.append("photo", pendingFile);
+                    const tok = C.getToken();
+                    const res = await fetch("/api/auth/profile/photo", { method: "POST", headers: tok ? { "Authorization": `Bearer ${tok}` } : {}, body: fd });
+                    const d = await res.json();
+                    if (!res.ok || !d.success) throw new Error(d.message || "Photo upload failed");
+                    const url = (d.profile_photo || d.photoUrl || "");
+                    const updated = { ...(C.getUser() || cur), profile_photo: url };
+                    localStorage.setItem("thulirva_user", JSON.stringify(updated));
+                    localStorage.setItem("user", JSON.stringify(updated));
+                    savePhotoBtn.style.display = "none";
+                    photoStatus.textContent = "✓ Photo updated!";
+                    const av = document.getElementById("kcAccAvatarImg");
+                    if (av) av.src = url;
+                    else C.toast("Profile photo updated — refresh to see it.");
+                } catch (e) {
+                    photoStatus.textContent = e.message;
+                } finally {
+                    savePhotoBtn.disabled = false;
+                }
+            };
             bg.querySelector("#kcProfileForm").onsubmit = async (e) => {
                 e.preventDefault();
+                const saveBtn = bg.querySelector("#kcSaveProfBtn");
                 const msg = bg.querySelector("#kcProfMsg");
+                saveBtn.disabled = true;
+                saveBtn.textContent = "Saving...";
                 const payload = {
                     name: bg.querySelector("#kcProfName").value.trim(),
                     email: bg.querySelector("#kcProfEmail").value.trim(),
@@ -1300,8 +1424,48 @@
                     C.toast("Profile updated");
                 } catch (err) {
                     msg.textContent = err.message;
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "Save Changes";
                 }
             };
+        };
+
+        const openRewardsModal = async () => {
+            const bg = openKcModal("Wallet & Rewards — Kari & Catch", `<p style="font-size:13px;color:var(--kc-muted);">Loading your wallet and loyalty points...</p>`, 520);
+            const bodyEl = bg.querySelector(".kc-modal-body") || bg;
+            try {
+                const tok = C.getToken();
+                const res = await fetch("/api/rewards/summary", { headers: tok ? { "Authorization": `Bearer ${tok}` } : {}, cache: "no-store" });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok || !d.success) {
+                    throw new Error(d.message || "Unable to load Wallet & Rewards.");
+                }
+                const w = d.wallet || {};
+                const l = d.loyalty || {};
+                const cb = d.cashback || {};
+                bodyEl.innerHTML = `
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                        <div style="background:linear-gradient(135deg,#111111,#080808);color:#F8F5EC;border:1px solid #D6AD45;border-radius:14px;padding:14px;">
+                            <div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#D6AD45;font-weight:700;">Wallet Balance</div>
+                            <div style="font-size:26px;font-weight:800;margin-top:4px;">₹${Number(w.available_balance || 0).toFixed(2)}</div>
+                        </div>
+                        <div style="background:#F8F5EC;color:#111111;border:1px solid #D6AD45;border-radius:14px;padding:14px;">
+                            <div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#8a6b24;font-weight:700;">Loyalty Points</div>
+                            <div style="font-size:26px;font-weight:800;margin-top:4px;">${Number(l.available_points || 0)} <span style="font-size:13px;">pts</span></div>
+                        </div>
+                    </div>
+                    <div style="font-size:12.5px;color:#475569;background:#fff;border:1px solid var(--kc-border);border-radius:12px;padding:12px;">
+                        Cashback available: <strong>₹${Number(cb.available_cashback || 0).toFixed(2)}</strong> &bull; Total credits: ₹${Number(w.total_credits || 0).toFixed(2)}
+                    </div>
+                `;
+            } catch (e) {
+                const raw = String(e?.message || "");
+                const safe = /relation\s+"|column\s+"|syntax|pg_|does not exist/i.test(raw)
+                    ? "Wallet & Rewards is temporarily unavailable. Please try again shortly."
+                    : (raw || "Wallet & Rewards is temporarily unavailable.");
+                bodyEl.innerHTML = `<div style="padding:14px;background:#F8F5EC;border:1px solid #D6AD45;border-radius:12px;color:#111111;font-size:13px;">${C.esc(safe)}</div>`;
+            }
         };
 
         const openAddressesModal = async () => {
@@ -1426,6 +1590,7 @@
         document.getElementById("kcOpenAddrsBtn").onclick = openAddressesModal;
         document.getElementById("kcStatAddrBtn").onclick = openAddressesModal;
         document.getElementById("kcOpenNotifBtn").onclick = openNotifModal;
+        document.getElementById("kcOpenRewardsBtn").onclick = openRewardsModal;
         document.getElementById("kcOpenPrivacyBtn").onclick = () => openKcModal("Privacy Policy — Kari & Catch", `
             <p style="font-size:13.5px;line-height:1.6;color:#334155;">Kari &amp; Catch uses your name, phone number, email, and delivery coordinates strictly to prepare custom meat &amp; seafood pre-orders, verify delivery-zone coverage, and share order status updates. We never sell customer contact details to third parties.</p>
             <p style="font-size:13px;color:var(--kc-muted);">For data requests, email support@thulirva.com or call +91 93606 71533.</p>

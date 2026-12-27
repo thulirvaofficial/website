@@ -13,16 +13,16 @@
    ========================================================================== */
 
 .kc-root {
-    --kc-primary: #171717;
+    --kc-primary: #111111;
     --kc-dark: #080808;
-    --kc-secondary: #2A2A2A;
+    --kc-secondary: #222222;
     --kc-ocean: #9C721D;
-    --kc-soft: #FBF4E0;
-    --kc-accent: #D4A63D;
+    --kc-soft: #F8F5EC;
+    --kc-accent: #D6AD45;
     --kc-accent-light: #E8C66F;
-    --kc-bg: #FFFDF7;
+    --kc-bg: #F8F5EC;
     --kc-surface: #FFFFFF;
-    --kc-text: #171717;
+    --kc-text: #111111;
     --kc-muted: #5A554A;
     --kc-border: #EAE2CC;
     --kc-success: #166534;
