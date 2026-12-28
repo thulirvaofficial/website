@@ -1,4 +1,4 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-31h";
+const CACHE_VERSION = "thulirva-kc-v2026-12-31i";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -61,8 +61,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
-  // Never cache API calls or admin routes
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) {
+  // Never cache API calls, admin routes, or dynamic uploaded product/category images
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/uploads/")) {
     return;
   }
   event.respondWith(

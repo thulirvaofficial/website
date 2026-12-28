@@ -458,12 +458,12 @@
                     const key = cat.name || cat.slug;
                     const title = cat.displayName || cat.display_name || cat.name;
                     const active = String(activeCat || "").toLowerCase() === String(key || "").toLowerCase();
-                    const img = C.resolveKcProductImage(cat.image || cat.category_image, title, cat.slug || key);
+                    const img = C.resolveKcProductImage(cat.image || cat.category_image);
                     const count = Number(cat.itemCount || 0);
                     return `
                         <button type="button" class="kc-cat-card ${active ? "active" : ""}" data-cat-key="${C.esc(key)}">
                             <div class="kc-cat-icon">
-                                <img src="${C.esc(img)}" alt="${C.esc(title)}" loading="lazy" onerror="this.parentElement.textContent='${C.esc(cat.emoji || "🥩")}'">
+                                ${img ? `<img src="${C.esc(img)}" alt="${C.esc(title)}" loading="lazy" onerror="this.parentElement.textContent='${C.esc(cat.emoji || "🥩")}'">` : C.esc(cat.emoji || "🥩")}
                             </div>
                             <span class="kc-cat-name">${C.esc(title)}</span>
                             <span class="kc-cat-count">${count} item${count !== 1 ? "s" : ""}</span>
@@ -483,8 +483,7 @@
     function buildProductCard(product) {
         const card = document.createElement("article");
         card.className = "kc-card";
-        const img = C.resolveKcProductImage(product.image || product.image_url, product.name, product.category || product.category_name);
-        const fallbackImg = C.resolveKcProductImage("", product.name, product.category || product.category_name);
+        const img = C.resolveKcProductImage(product.image || product.image_url);
         const mrp = Number(product.mrp || product.compare_price || 0);
         const price = Number(product.price || 0);
         const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
@@ -497,7 +496,7 @@
             <span class="kc-card-badge">${C.esc(product.badge || "Pre-Order Fresh")}</span>
             <button type="button" class="kc-card-wish" aria-label="Save item" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button>
             <a href="/kc/product.html?id=${encodeURIComponent(product.id)}" class="kc-card-media">
-                <img src="${C.esc(img)}" alt="${C.esc(product.name)}" loading="lazy" onerror="this.onerror=null;this.src='${C.esc(fallbackImg)}'">
+                ${img ? `<img src="${C.esc(img)}" alt="${C.esc(product.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:32px;opacity:.55;&quot;>🥩</span>'">` : `<span style="font-size:32px;opacity:.55;">🥩</span>`}
             </a>
             <div class="kc-card-body">
                 <a href="/kc/product.html?id=${encodeURIComponent(product.id)}">
@@ -591,7 +590,7 @@
             mount.innerHTML = `
                 <div class="kc-detail-grid">
                     <div class="kc-detail-img">
-                        <img src="${C.esc(C.resolveKcProductImage(p.image || p.image_url, p.name, p.category || p.category_name))}" alt="${C.esc(p.name)}" onerror="this.onerror=null;this.src='${C.esc(C.resolveKcProductImage("", p.name, p.category || p.category_name))}'">
+                        ${(() => { const dImg = C.resolveKcProductImage(p.image || p.image_url); return dImg ? `<img src="${C.esc(dImg)}" alt="${C.esc(p.name)}" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:48px;opacity:.55;&quot;>🥩</span>'">` : `<span style="font-size:48px;opacity:.55;">🥩</span>`; })()}
                     </div>
                     <div>
                         <span class="kc-fresh-tag">${C.esc(p.category || "Kari & Catch")} &bull; Pre-Order Fresh</span>
@@ -669,7 +668,7 @@
                             const key = item._key || `${item.id}__${item.cut_type || ""}__${item.cleaning_option || ""}`;
                             return `
                                 <div class="kc-cart-item">
-                                    <img src="${C.esc(C.resolveKcProductImage(item.image, item.name, item.category))}" alt="${C.esc(item.name)}" class="kc-cart-thumb" onerror="this.onerror=null;this.src='${C.esc(C.resolveKcProductImage("", item.name, item.category))}'">
+                                    ${(() => { const cImg = C.resolveKcProductImage(item.image); return cImg ? `<img src="${C.esc(cImg)}" alt="${C.esc(item.name)}" class="kc-cart-thumb" onerror="this.style.visibility='hidden'">` : `<div class="kc-cart-thumb" style="display:flex;align-items:center;justify-content:center;background:#191919;font-size:20px;">🥩</div>`; })()}
                                     <div style="min-width:0;">
                                         <div style="font-weight:700;font-size:14.5px;">${C.esc(item.name)}</div>
                                         <div style="font-size:12px;color:var(--kc-muted);">${C.esc(item.weight || "500 g")}${item.cut_type ? ` &bull; ${C.esc(item.cut_type)}` : ""}${item.cleaning_option ? ` &bull; ${C.esc(item.cleaning_option)}` : ""}</div>
@@ -1014,7 +1013,7 @@
                 name: it.product_name || it.name || "KC Cut",
                 price: Number(it.price || 0),
                 weight: it.weight || "500 g",
-                image: C.resolveKcProductImage(it.image || it.image_url, it.product_name || it.name, it.category),
+                image: C.resolveKcProductImage(it.image || it.image_url),
                 category: it.category || "Meat & Seafood"
             }, {
                 quantity: Math.max(1, Number(it.quantity || 1)),
