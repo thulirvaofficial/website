@@ -611,6 +611,7 @@
     background: var(--kc-surface);
     border: 1.5px solid var(--kc-border);
     border-radius: 14px;
+    overflow: hidden;
     padding: 14px 10px;
     display: flex;
     flex-direction: column;
@@ -644,7 +645,10 @@
 .kc-cat-icon img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
 }
 
 .kc-cat-name {
@@ -858,17 +862,20 @@
 .kc-card-media {
     position: relative;
     aspect-ratio: 4 / 3;
-    background: #FFFDF7;
+    background: #191919;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    border-radius: 15px 15px 0 0;
 }
 
 .kc-card-media img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
+    object-position: center;
 }
 
 .kc-card-media img.kc-img-contain {
@@ -1093,14 +1100,15 @@
 .kc-detail-img {
     aspect-ratio: 4 / 3;
     border-radius: 14px;
+    border: 1px solid var(--kc-border);
     overflow: hidden;
-    background: var(--kc-bg);
+    background: #191919;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.kc-detail-img img { width: 100%; height: 100%; object-fit: cover; }
+.kc-detail-img img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
 
 .kc-cut-box {
     background: var(--kc-soft);
