@@ -4,211 +4,524 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-
     <meta name="robots" content="noindex, nofollow">
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>THULIRVA Admin — Category Management</title>
     <link rel="stylesheet" href="css/admin.css">
     <style>
-        .cat-thumb {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-sm);
-            object-fit: cover;
-            border: 1px solid var(--thulirva-border);
+        /* Service Theme Variables */
+        .cat-page {
+            --svc-primary: #174F38;
+            --svc-primary-dark: #103B2B;
+            --svc-accent: #D6B45C;
+            --svc-soft: #EBF3EE;
+            --svc-border: #CFE0D5;
+            --svc-text: #103B2B;
+        }
+        .cat-page.svc-kc {
+            --svc-primary: #111111;
+            --svc-primary-dark: #080808;
+            --svc-accent: #D6AD45;
+            --svc-soft: #F8F4E8;
+            --svc-border: #D8C593;
+            --svc-text: #111111;
         }
 
-        /* Category Image Upload Component */
-        .upload-dropzone {
-            border: 2px dashed var(--thulirva-border, #E5E0D5);
+        /* Prominent Dual Service Tabs */
+        .svc-tabs-wrap {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .svc-tab {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: #FFFFFF;
+            border: 2px solid #E5E0D5;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .svc-tab:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+        .svc-tab img {
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
-            background: var(--thulirva-cream, #FAF7F0);
-            padding: 22px 16px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1.5px solid #E5E0D5;
+            background: #F7F6EB;
+        }
+        .svc-tab-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .svc-tab-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #1A2420;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .svc-tab-sub {
+            font-size: 12px;
+            color: #6B7280;
+            margin-top: 2px;
+        }
+        .svc-count-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 99px;
+            background: #F3F4F6;
+            color: #374151;
+        }
+        .svc-tab.active-th {
+            background: linear-gradient(135deg, #174F38 0%, #103B2B 100%);
+            border-color: #D6B45C;
+            box-shadow: 0 8px 20px rgba(23, 79, 56, 0.22);
+        }
+        .svc-tab.active-th .svc-tab-title { color: #FFFFFF; }
+        .svc-tab.active-th .svc-tab-sub { color: rgba(255, 255, 255, 0.8); }
+        .svc-tab.active-th .svc-count-pill { background: #D6B45C; color: #103B2B; }
+        .svc-tab.active-th img { border-color: #D6B45C; }
+
+        .svc-tab.active-kc {
+            background: linear-gradient(135deg, #161616 0%, #080808 100%);
+            border-color: #D6AD45;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        }
+        .svc-tab.active-kc .svc-tab-title { color: #F8F5EC; }
+        .svc-tab.active-kc .svc-tab-sub { color: #CFC8B8; }
+        .svc-tab.active-kc .svc-count-pill { background: #D6AD45; color: #111111; }
+        .svc-tab.active-kc img { border-color: #D6AD45; background: #111111; }
+
+        .btn-svc {
+            background: var(--svc-primary) !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid var(--svc-primary) !important;
+        }
+        .cat-page.svc-kc .btn-svc {
+            color: #F8F5EC !important;
+            border-color: #D6AD45 !important;
+        }
+
+        /* Dashboard Stats */
+        .cat-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .cat-stat {
+            background: #FFFFFF;
+            border: 1px solid #E5E0D5;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .cat-stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6B7280;
+        }
+        .cat-stat-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: #111827;
+            margin: 6px 0 2px;
+            line-height: 1.1;
+        }
+        .cat-stat-meta {
+            font-size: 11.5px;
+            color: #6B7280;
+        }
+        .cat-stat.th-stat { border-left: 4px solid #174F38; }
+        .cat-stat.kc-stat { border-left: 4px solid #D6AD45; }
+        .cat-stat.act-stat { border-left: 4px solid #16A34A; }
+        .cat-stat.inact-stat { border-left: 4px solid #DC2626; }
+
+        /* Controls Bar */
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .toolbar-left, .toolbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .search-wrap {
+            position: relative;
+            min-width: 240px;
+            flex: 1;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding-left: 34px;
+        }
+        .search-wrap .search-ico {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            color: #6B7280;
+            pointer-events: none;
+        }
+        .view-toggle {
+            display: inline-flex;
+            border: 1px solid #E5E0D5;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #F9FAFB;
+        }
+        .view-toggle button {
+            border: none;
+            background: transparent;
+            padding: 7px 11px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4B5563;
+        }
+        .view-toggle button.active {
+            background: var(--svc-primary);
+            color: #FFFFFF;
+        }
+
+        /* Service Badges & Thumbnails */
+        .cat-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1.5px solid var(--svc-border);
+            background: var(--svc-soft);
+            display: block;
+        }
+        .svc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 99px;
+            letter-spacing: 0.3px;
+        }
+        .svc-badge.th { background: #EBF3EE; color: #174F38; border: 1px solid #BFD7C8; }
+        .svc-badge.kc { background: #141414; color: #D6AD45; border: 1px solid #65512C; }
+
+        /* Toggle Switch */
+        .switch-btn {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            border-radius: 99px;
+            border: none;
+            background: #D1D5DB;
+            cursor: pointer;
+            transition: background 0.2s;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .switch-btn.on { background: #16A34A; }
+        .switch-btn::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .switch-btn.on::after { transform: translateX(18px); }
+
+        /* Card Grid View */
+        .cat-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .cat-card {
+            background: #FFFFFF;
+            border: 1.5px solid var(--svc-border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .cat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.07);
+        }
+        .cat-card-media {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            background: var(--svc-soft);
+            overflow: hidden;
+        }
+        .cat-card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .cat-card-order {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(0,0,0,0.72);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+        .cat-card-svc {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+        .cat-card-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+        .cat-card-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #111827;
+            margin: 0;
+        }
+        .cat-card-desc {
+            font-size: 12px;
+            color: #6B7280;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .cat-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 8px;
+            margin-top: auto;
+            border-top: 1px solid #F3F4F6;
+        }
+
+        /* Pagination */
+        .pager-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #EFECE3;
+            font-size: 12.5px;
+            color: #4B5563;
+        }
+
+        /* Read-only Service Banner inside Modal */
+        .modal-svc-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1.5px solid #CFE0D5;
+            background: #EBF3EE;
+            color: #103B2B;
+        }
+        .modal-svc-banner.kc {
+            background: #141414;
+            border-color: #D6AD45;
+            color: #F8F5EC;
+        }
+        .modal-svc-banner img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        /* Form Dropzone */
+        .upload-dropzone {
+            border: 2px dashed #D1D5DB;
+            border-radius: 12px;
+            background: #FAF9F5;
+            padding: 18px 14px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.2s ease-in-out;
+            transition: all 0.2s ease;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
         .upload-dropzone:hover, .upload-dropzone.dragover {
-            border-color: var(--thulirva-forest, #173F2D);
-            background: #EBF3EE;
-            box-shadow: 0 0 0 3px rgba(23, 63, 45, 0.08);
-        }
-        .dropzone-icon {
-            font-size: 30px;
-            line-height: 1;
-        }
-        .dropzone-title {
-            margin: 0;
-            font-size: 13px;
-            color: var(--thulirva-text, #17241A);
-        }
-        .dropzone-browse {
-            color: var(--thulirva-forest, #173F2D);
-            font-weight: 700;
-            text-decoration: underline;
-        }
-        .dropzone-sub {
-            margin: 2px 0 0 0;
-            font-size: 11px;
-            color: var(--thulirva-text-muted, #59655B);
+            border-color: var(--svc-primary);
+            background: var(--svc-soft);
         }
         .upload-preview-card {
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 12px;
+            gap: 12px;
+            padding: 10px;
             border-radius: 12px;
-            border: 1.5px solid var(--thulirva-border, #E5E0D5);
+            border: 1.5px solid #E5E0D5;
             background: #FFFFFF;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
         }
-        .preview-thumbnail-container {
-            width: 72px;
-            height: 72px;
-            border-radius: 8px;
+        .preview-thumb-box {
+            width: 68px;
+            height: 68px;
+            border-radius: 10px;
             overflow: hidden;
             flex-shrink: 0;
             background: #F3EFE4;
-            border: 1px solid var(--thulirva-border, #E5E0D5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border: 1px solid #E5E0D5;
         }
-        .preview-thumbnail {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .preview-info {
-            flex: 1;
-            min-width: 0;
-        }
-        .preview-filename {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--thulirva-forest-deep, #091C13);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-bottom: 3px;
-        }
-        .preview-meta {
-            font-size: 11.5px;
-            color: var(--thulirva-text-muted, #59655B);
-            margin-bottom: 8px;
-        }
-        .preview-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .upload-progress-wrapper {
-            background: #FFFFFF;
-            border: 1px solid var(--thulirva-border, #E5E0D5);
-            border-radius: 8px;
-            padding: 8px 12px;
-        }
-        .progress-bar-bg {
-            width: 100%;
-            height: 6px;
-            background: #E5E0D5;
-            border-radius: 99px;
-            overflow: hidden;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background: var(--thulirva-forest, #173F2D);
-            border-radius: 99px;
-            transition: width 0.15s ease-in-out;
-        }
-        .upload-error-banner {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .preview-thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .progress-bar-bg { width: 100%; height: 6px; background: #E5E0D5; border-radius: 99px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--svc-primary); transition: width 0.15s ease; }
+        .inline-err {
             background: #FEE2E2;
             border: 1px solid #F87171;
             color: #991B1B;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            margin-top: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 12px;
         }
+        .key-preview {
+            font-size: 11px;
+            color: #6B7280;
+            margin-top: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .cat-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .svc-tabs-wrap { grid-template-columns: 1fr; }
+            .cat-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .form-grid-2 { grid-template-columns: 1fr !important; }
+            .desktop-only-table { display: none; }
+            .mobile-only-cards { display: grid !important; }
+        }
+        .mobile-only-cards { display: none; }
     </style>
 </head>
 <body>
 
-<div class="admin-layout">
+<div class="admin-layout cat-page" id="catPageRoot">
     <aside class="sidebar" id="adminSidebar"></aside>
 
     <div class="admin-container">
-        <header class="topbar" id="adminTopbar">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-
-    <meta name="robots" content="noindex, nofollow">
-</header>
+        <header class="topbar" id="adminTopbar"></header>
 
         <main class="admin-main">
             <!-- Header -->
             <div class="page-header">
                 <div>
                     <h1 class="page-title">Category Management</h1>
-                    <p class="page-subtitle">Configure farm product categories, navigation taxonomy, and display priority across the storefront and mobile apps.</p>
+                    <p class="page-subtitle" id="pageSubtitle">Manage THULIRVA dairy, vegetables &amp; grocery categories separately from Kari &amp; Catch.</p>
                 </div>
                 <div class="header-actions">
-                    <a href="products.html" class="btn btn-secondary">
-                        🛍 View Catalog
-                    </a>
-                    <button class="btn btn-primary" onclick="openAddModal()">
-                        ＋ Add New Category
-                    </button>
+                    <a href="products.html" class="btn btn-secondary">🛍 View Catalog</a>
+                    <button class="btn btn-svc" id="addCatBtn" onclick="openAddModal()">＋ Add THULIRVA Category</button>
                 </div>
             </div>
 
-            <!-- Categories Stat Metrics -->
-            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-title">Total Categories</span>
-                        <div class="stat-icon">🏷</div>
+            <!-- Dual Service Tabs -->
+            <div class="svc-tabs-wrap" role="tablist" aria-label="Select Service">
+                <button type="button" class="svc-tab active-th" id="tabThulirva" role="tab" aria-selected="true" onclick="switchServiceTab('thulirva')">
+                    <img src="images/thulirva_emblem.png" alt="THULIRVA">
+                    <div class="svc-tab-info">
+                        <div class="svc-tab-title">
+                            THULIRVA
+                            <span class="svc-count-pill" id="tabThCount">0</span>
+                        </div>
+                        <div class="svc-tab-sub">Dairy, Vegetables, Groceries &amp; Farm Essentials</div>
                     </div>
-                    <div class="stat-value" id="totalCategoriesCount">0</div>
-                    <div class="stat-meta"><span>Active product taxonomies</span></div>
-                </div>
+                </button>
+                <button type="button" class="svc-tab" id="tabKc" role="tab" aria-selected="false" onclick="switchServiceTab('meat_seafood')">
+                    <img src="assets/images/kari_and_catch_logo.png" alt="Kari & Catch">
+                    <div class="svc-tab-info">
+                        <div class="svc-tab-title">
+                            KARI &amp; CATCH (KC)
+                            <span class="svc-count-pill" id="tabKcCount">0</span>
+                        </div>
+                        <div class="svc-tab-sub">Meat, Seafood, Poultry, Eggs &amp; Ready-to-Cook</div>
+                    </div>
+                </button>
+            </div>
 
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-title">Active on Mobile App</span>
-                        <div class="stat-icon" style="background:#EBF3EE; color:var(--thulirva-forest);">📱</div>
-                    </div>
-                    <div class="stat-value" id="activeCategoriesCount">0</div>
-                    <div class="stat-meta"><span class="stat-trend-up">Synchronized with Flutter</span></div>
+            <!-- Dashboard Statistics -->
+            <div class="cat-stats-grid">
+                <div class="cat-stat th-stat">
+                    <div class="cat-stat-top"><span>Total Thulirva Categories</span><span>🌿</span></div>
+                    <div class="cat-stat-val" id="statThulirva">0</div>
+                    <div class="cat-stat-meta" id="statThulirvaMeta">0 active • 0 inactive</div>
                 </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-title">Dairy &amp; Fresh</span>
-                        <div class="stat-icon" style="background:#E0F2FE; color:#0369A1;">🥛</div>
-                    </div>
-                    <div class="stat-value">Primary</div>
-                    <div class="stat-meta"><span>High velocity items</span></div>
+                <div class="cat-stat kc-stat">
+                    <div class="cat-stat-top"><span>Total KC Categories</span><span>🦀</span></div>
+                    <div class="cat-stat-val" id="statKc">0</div>
+                    <div class="cat-stat-meta" id="statKcMeta">0 active • 0 inactive</div>
+                </div>
+                <div class="cat-stat act-stat">
+                    <div class="cat-stat-top"><span>Active Categories</span><span>✅</span></div>
+                    <div class="cat-stat-val" id="statActive">0</div>
+                    <div class="cat-stat-meta" id="statActiveMeta">Visible on customer app &amp; web</div>
+                </div>
+                <div class="cat-stat inact-stat">
+                    <div class="cat-stat-top"><span>Inactive Categories</span><span>🙈</span></div>
+                    <div class="cat-stat-val" id="statInactive">0</div>
+                    <div class="cat-stat-meta" id="statInactiveMeta">Hidden from customers</div>
                 </div>
             </div>
 
-            <!-- Market Fresh Vegetables (Friday & Sunday) Quick Control -->
-            <div class="panel-card" id="marketFreshControlCard" style="margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-left:4px solid var(--thulirva-forest, #173F2D);">
+            <!-- Market Fresh Quick Control (THULIRVA tab only) -->
+            <div class="panel-card" id="marketFreshControlCard" style="margin-bottom:18px; display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-left:4px solid #174F38;">
                 <div>
-                    <div style="font-size:15px; font-weight:700; color:var(--thulirva-forest-deep, #173F2D);">
-                        🥬 Market Fresh Vegetables (Friday &amp; Sunday Only)
+                    <div style="font-size:14.5px; font-weight:800; color:#103B2B;">
+                        🥬 Market Fresh Vegetables (Friday &amp; Sunday Schedule)
                     </div>
-                    <div id="marketFreshScheduleNote" style="font-size:12.5px; color:var(--thulirva-text-muted); margin-top:3px;">
+                    <div id="marketFreshScheduleNote" style="font-size:12px; color:#59655B; margin-top:2px;">
                         Checking schedule and category status...
                     </div>
                 </div>
@@ -220,159 +533,192 @@
 
             <!-- Main Panel -->
             <div class="panel-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <input type="text" id="searchInput" placeholder="Search category name..." onkeyup="filterCategories()" class="form-control" style="width:260px;">
+                <div class="toolbar-row">
+                    <div class="toolbar-left" style="flex:1; min-width:240px;">
+                        <div class="search-wrap">
+                            <span class="search-ico">🔍</span>
+                            <input type="text" id="searchInput" placeholder="Search name, key, description..." class="form-control" oninput="onFilterChange()">
+                        </div>
+                        <select id="statusFilter" class="form-select" style="width:140px;" onchange="onFilterChange()">
+                            <option value="all">All Status</option>
+                            <option value="active">Active Only</option>
+                            <option value="inactive">Inactive Only</option>
+                        </select>
+                        <select id="sortSelect" class="form-select" style="width:165px;" onchange="onFilterChange()">
+                            <option value="order">Sort: Display Order</option>
+                            <option value="name">Sort: Name A–Z</option>
+                            <option value="products">Sort: Most Products</option>
+                            <option value="newest">Sort: Recently Updated</option>
+                        </select>
                     </div>
-                    <div style="font-size:12px; color:var(--thulirva-text-muted);">
-                        Showing <strong id="visibleCatCount">0</strong> categories
+                    <div class="toolbar-right">
+                        <span style="font-size:12px; color:#6B7280;" id="showingMeta">Showing 0</span>
+                        <div class="view-toggle" role="group" aria-label="View Mode">
+                            <button type="button" id="btnViewTable" class="active" onclick="setViewMode('table')">Table</button>
+                            <button type="button" id="btnViewCards" onclick="setViewMode('cards')">Cards</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Table -->
-                <div class="table-responsive">
+                <!-- Table View -->
+                <div id="tableViewWrap" class="table-responsive desktop-only-table">
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th style="width: 60px;">Priority</th>
-                                <th style="width: 70px;">Thumbnail</th>
-                                <th>Category Key</th>
-                                <th>Display Title</th>
-                                <th>Description</th>
+                                <th style="width:58px;">Order</th>
+                                <th style="width:68px;">Image</th>
+                                <th>Category Name</th>
+                                <th>Key / Slug</th>
+                                <th>Service</th>
+                                <th>Products</th>
                                 <th>Status</th>
-                                <th style="text-align: right;">Actions</th>
+                                <th style="text-align:right;">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="categoriesTable">
-                            <!-- Injected by JavaScript -->
-                        </tbody>
+                        <tbody id="categoriesTableBody"></tbody>
                     </table>
+                </div>
+
+                <!-- Cards View (also automatic on narrow mobile) -->
+                <div id="cardsViewWrap" class="cat-cards-grid mobile-only-cards" style="display:none;"></div>
+
+                <!-- Pagination -->
+                <div class="pager-row">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span>Rows per page:</span>
+                        <select id="pageSizeSelect" class="form-select" style="width:74px; padding:4px 8px;" onchange="onPageSizeChange()">
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnPrevPage" onclick="changePage(-1)">← Prev</button>
+                        <span id="pageIndicator" style="font-weight:700;">Page 1 of 1</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnNextPage" onclick="changePage(1)">Next →</button>
+                    </div>
                 </div>
             </div>
         </main>
     </div>
 </div>
 
-<!-- ADD / EDIT CATEGORY MODAL -->
-<div class="modal-overlay" id="categoryModal">
-    <div class="modal-content" style="max-width: 540px;">
+<!-- CLEAN ADD / EDIT CATEGORY MODAL -->
+<div class="modal-overlay" id="categoryModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content" style="max-width:520px; width:94%;">
         <div class="modal-header">
-            <h3 class="modal-title" id="modalTitle">＋ Add New Category</h3>
-            <button class="modal-close-btn" onclick="closeModal()">✕</button>
+            <h3 class="modal-title" id="modalTitle">Add Category</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal()">✕</button>
         </div>
         <form id="categoryForm" onsubmit="handleCategorySubmit(event)">
             <input type="hidden" id="catId">
+            <input type="hidden" id="catServiceLocked">
             <div class="modal-body">
+                <!-- Read-only Service Indicator -->
+                <div class="modal-svc-banner" id="modalSvcBanner">
+                    <img id="modalSvcLogo" src="images/thulirva_emblem.png" alt="Service">
+                    <div>
+                        <div style="font-size:11px; opacity:0.8; text-transform:uppercase; font-weight:700; letter-spacing:0.5px;">Service (Locked)</div>
+                        <div id="modalSvcLabel" style="font-size:14px; font-weight:800;">THULIRVA — Dairy, Vegetables &amp; Groceries</div>
+                    </div>
+                </div>
+
+                <div id="formErrorBanner" class="inline-err" style="display:none;"></div>
+
                 <div class="form-group">
-                    <label class="form-label">Category Key / Tag *</label>
-                    <input type="text" id="catName" required placeholder="e.g. Milk, Ghee, Paneer, Curd" class="form-control font-mono">
-                    <small style="font-size:11px; color:var(--thulirva-text-muted); display:block; margin-top:3px;">Exact key used to link products to this category.</small>
+                    <label class="form-label" for="catName">Category Name *</label>
+                    <input type="text" id="catName" required placeholder="e.g. Fresh Paneer or Country Chicken" class="form-control" oninput="onNameInput(this.value)">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Display Title *</label>
-                    <input type="text" id="catDisplayName" required placeholder="e.g. Fresh Milk &amp; Dairy" class="form-control">
+                    <label class="form-label" for="catKey">Category Key / Slug *</label>
+                    <input type="text" id="catKey" required placeholder="e.g. fresh_paneer" class="form-control font-mono" oninput="onKeyInput(this.value)">
+                    <div class="key-preview" id="keyPreviewHint">Auto-generated from name. Must be unique within this service.</div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Category Description</label>
-                    <textarea id="catDescription" rows="3" placeholder="Enter customer-facing category description (leave empty to hide on mobile app)..." class="form-control"></textarea>
-                    <small style="font-size:11px; color:var(--thulirva-text-muted); display:block; margin-top:3px;">
-                        Displayed dynamically in the customer Flutter app under the category title. Leave empty to hide description completely.
-                    </small>
+                    <label class="form-label" for="catDescription">Category Description</label>
+                    <textarea id="catDescription" rows="2" placeholder="Optional customer-facing subtitle..." class="form-control"></textarea>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                     <div class="form-group">
-                        <label class="form-label">Display Order (Priority)</label>
-                        <input type="number" id="catDisplayOrder" min="1" value="1" class="form-control">
+                        <label class="form-label" for="catDisplayOrder">Display Order</label>
+                        <input type="number" id="catDisplayOrder" min="0" value="1" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Status</label>
+                        <label class="form-label" for="catIsActive">Status</label>
                         <select id="catIsActive" class="form-select">
                             <option value="true">Active (Visible)</option>
-                            <option value="false">Hidden / Inactive</option>
+                            <option value="false">Inactive (Hidden)</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- CATEGORY IMAGE UPLOAD COMPONENT -->
-                <div class="form-group" style="margin-top: 14px; margin-bottom: 10px;">
+                <!-- Image Upload -->
+                <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
                         <span>Category Image</span>
-                        <span style="font-size:11px; font-weight:normal; color:var(--thulirva-text-muted);">Max 5 MB (JPG, PNG, WEBP)</span>
+                        <span style="font-size:11px; font-weight:normal; color:#6B7280;">JPG, PNG, WEBP ≤ 5 MB</span>
                     </label>
-
-                    <!-- Hidden storage for the active image URL -->
                     <input type="hidden" id="catImageUrl" value="">
-                    <!-- Hidden file input for file picker -->
                     <input type="file" id="categoryFileInput" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(event)">
 
-                    <!-- Drag-and-Drop Area -->
                     <div id="categoryDropzone" class="upload-dropzone" onclick="triggerFileInput()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-                        <div class="dropzone-icon">📷</div>
-                        <div class="dropzone-content">
-                            <p class="dropzone-title"><strong>Drag &amp; drop image here</strong> or <span class="dropzone-browse">Browse Files</span></p>
-                            <p class="dropzone-sub">Supports JPG, PNG, WEBP up to 5 MB</p>
-                        </div>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); triggerFileInput();" style="margin-top:4px;">
-                            📁 Select Image
-                        </button>
+                        <div style="font-size:26px;">📷</div>
+                        <div style="font-size:12.5px;"><strong>Drag &amp; drop image here</strong> or <span style="text-decoration:underline; font-weight:700; color:var(--svc-primary);">Browse Files</span></div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); triggerFileInput();" style="margin-top:4px;">Select Image</button>
                     </div>
 
-                    <!-- Image Preview Card -->
                     <div id="categoryPreviewCard" class="upload-preview-card" style="display:none;">
-                        <div class="preview-thumbnail-container">
-                            <img id="categoryImagePreview" src="" alt="Category preview" class="preview-thumbnail" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg';">
+                        <div class="preview-thumb-box">
+                            <img id="categoryImagePreview" src="" alt="Preview">
                         </div>
-                        <div class="preview-info">
-                            <div id="categoryImageName" class="preview-filename">category-image.jpg</div>
-                            <div id="categoryImageMeta" class="preview-meta">Ready</div>
-                            <div class="preview-actions">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="triggerFileInput()" id="btnReplaceImage" title="Replace with a new image">
-                                    🔄 Replace Image
-                                </button>
-                                <button type="button" class="btn btn-danger btn-sm" onclick="removeCurrentImage()" id="btnRemoveImage" title="Remove image">
-                                    ✕ Remove
-                                </button>
+                        <div style="flex:1; min-width:0;">
+                            <div id="categoryImageName" style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">image.jpg</div>
+                            <div id="categoryImageMeta" style="font-size:11.5px; color:#6B7280; margin:2px 0 8px;">Ready</div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="triggerFileInput()">Replace</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="removeCurrentImage()">Remove</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Upload Progress Bar -->
-                    <div id="categoryUploadProgress" class="upload-progress-wrapper" style="display:none; margin-top:8px;">
-                        <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px; color:var(--thulirva-forest);">
-                            <span id="uploadStatusText">Uploading image...</span>
-                            <span id="uploadPercentText" style="font-weight:600;">0%</span>
+                    <div id="categoryUploadProgress" style="display:none; margin-top:8px;">
+                        <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
+                            <span id="uploadStatusText">Uploading...</span>
+                            <span id="uploadPercentText" style="font-weight:700;">0%</span>
                         </div>
-                        <div class="progress-bar-bg">
-                            <div id="uploadProgressBar" class="progress-bar-fill" style="width:0%;"></div>
-                        </div>
+                        <div class="progress-bar-bg"><div id="uploadProgressBar" class="progress-bar-fill" style="width:0%;"></div></div>
                     </div>
 
-                    <!-- Validation / Error Alert -->
-                    <div id="categoryImageError" class="upload-error-banner" style="display:none;">
-                        <span>⚠️</span>
-                        <span id="categoryImageErrorMsg" style="flex:1;"></span>
-                    </div>
+                    <div id="categoryImageError" class="inline-err" style="display:none; margin-top:8px; margin-bottom:0;"></div>
 
-                    <!-- Manual URL Fallback (Collapsible) -->
                     <div style="margin-top:8px;">
-                        <a href="javascript:void(0)" onclick="toggleManualUrlInput()" style="font-size:11px; color:var(--thulirva-forest-light); text-decoration:underline;">
-                            ⚙ Advanced: Custom Image URL
-                        </a>
+                        <a href="javascript:void(0)" onclick="toggleManualUrl()" style="font-size:11px; color:#4B5563; text-decoration:underline;">Advanced: Custom Image URL</a>
                         <div id="manualUrlContainer" style="display:none; margin-top:6px;">
-                            <input type="text" id="catImageWeb" placeholder="/assets/images/categories/milk.jpg" class="form-control" style="font-size:12px;" oninput="handleManualUrlChange(this.value)">
-                            <small style="font-size:10.5px; color:var(--thulirva-text-muted); display:block; margin-top:2px;">URL is automatically kept in sync with the uploaded file.</small>
+                            <input type="text" id="catImageWeb" placeholder="/uploads/categories/..." class="form-control" style="font-size:12px;" oninput="handleManualUrlChange(this.value)">
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary" id="modalSubmitBtn">Save Category</button>
+                <button type="submit" class="btn btn-svc" id="modalSubmitBtn">Save Category</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- SAFE DELETE CONFIRMATION MODAL -->
+<div class="modal-overlay" id="deleteModal" onclick="if(event.target===this) closeDeleteModal()">
+    <div class="modal-content" style="max-width:440px; width:92%;">
+        <div class="modal-header">
+            <h3 class="modal-title" style="color:#DC2626;">Delete Category</h3>
+            <button type="button" class="modal-close-btn" onclick="closeDeleteModal()">✕</button>
+        </div>
+        <div class="modal-body" id="deleteModalBody"></div>
+        <div class="modal-footer" id="deleteModalFooter"></div>
     </div>
 </div>
 
@@ -385,186 +731,413 @@ initAdminShell({
 });
 
 const token = localStorage.getItem("thulirva_admin_token");
+let activeTab = sessionStorage.getItem("admin_cat_service") === "meat_seafood" ? "meat_seafood" : "thulirva";
+let viewMode = sessionStorage.getItem("admin_cat_view") === "cards" ? "cards" : "table";
 let categories = [];
-let filteredCategories = [];
+let stats = { total_thulirva: 0, total_kc: 0, active: 0, inactive: 0, thulirva_active: 0, thulirva_inactive: 0, kc_active: 0, kc_inactive: 0 };
+let currentPage = 1;
+let pageSize = 10;
+let keyManuallyEdited = false;
+let isUploadingImage = false;
+let currentUploadXhr = null;
+
+function esc(val) {
+    return String(val ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function apiServiceParam(tab) {
+    return tab === "meat_seafood" ? "meat_seafood" : "daily_essentials";
+}
+
+function isKcTab() {
+    return activeTab === "meat_seafood";
+}
+
+function slugifyKey(raw) {
+    return String(raw || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+function applyServiceTheme() {
+    const root = document.getElementById("catPageRoot");
+    const tabTh = document.getElementById("tabThulirva");
+    const tabKc = document.getElementById("tabKc");
+    const addBtn = document.getElementById("addCatBtn");
+    const sub = document.getElementById("pageSubtitle");
+
+    if (isKcTab()) {
+        root.classList.add("svc-kc");
+        tabTh.classList.remove("active-th");
+        tabTh.setAttribute("aria-selected", "false");
+        tabKc.classList.add("active-kc");
+        tabKc.setAttribute("aria-selected", "true");
+        addBtn.textContent = "＋ Add KC Category";
+        sub.textContent = "Manage Kari & Catch (KC) meat, seafood, poultry & egg categories with strict service isolation.";
+    } else {
+        root.classList.remove("svc-kc");
+        tabKc.classList.remove("active-kc");
+        tabKc.setAttribute("aria-selected", "false");
+        tabTh.classList.add("active-th");
+        tabTh.setAttribute("aria-selected", "true");
+        addBtn.textContent = "＋ Add THULIRVA Category";
+        sub.textContent = "Manage THULIRVA dairy, vegetables, groceries & agro categories separately from Kari & Catch.";
+    }
+    updateMarketFreshControlCard();
+}
+
+function switchServiceTab(tab) {
+    if (tab !== "thulirva" && tab !== "meat_seafood") return;
+    activeTab = tab;
+    sessionStorage.setItem("admin_cat_service", tab);
+    currentPage = 1;
+    applyServiceTheme();
+    loadCategories();
+}
+
+function setViewMode(mode) {
+    viewMode = mode === "cards" ? "cards" : "table";
+    sessionStorage.setItem("admin_cat_view", viewMode);
+    document.getElementById("btnViewTable").classList.toggle("active", viewMode === "table");
+    document.getElementById("btnViewCards").classList.toggle("active", viewMode === "cards");
+    const tableWrap = document.getElementById("tableViewWrap");
+    const cardsWrap = document.getElementById("cardsViewWrap");
+    if (window.innerWidth > 640) {
+        tableWrap.style.display = viewMode === "table" ? "block" : "none";
+        cardsWrap.style.display = viewMode === "cards" ? "grid" : "none";
+    }
+}
 
 async function loadCategories() {
+    const svc = apiServiceParam(activeTab);
+    const status = document.getElementById("statusFilter").value || "all";
+    const sort = document.getElementById("sortSelect").value || "order";
+    const search = (document.getElementById("searchInput").value || "").trim();
+
+    const params = new URLSearchParams({
+        service_type: svc,
+        status,
+        sort,
+        include_inactive: "true",
+        _t: String(Date.now())
+    });
+    if (search) params.set("search", search);
+
     try {
-        const timestamp = Date.now();
-        const res = await fetch(`/api/admin/categories?all=true&t=${timestamp}`, {
+        const res = await fetch(`/api/admin/categories?${params.toString()}`, {
             cache: "no-store",
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
-        if (res.ok) {
-            const data = await res.json();
-            categories = data.categories || [];
+        if (res.status === 401 || res.status === 403) {
+            categories = [];
+            renderList();
+            if (typeof showToast === "function") showToast("Session expired. Please sign in again.", "error");
+            return;
+        }
+        const data = await res.json();
+        if (data && data.success) {
+            categories = (data.categories || []).filter(c => c.service_type === svc);
+            if (data.stats) stats = data.stats;
         } else {
-            const pubRes = await fetch(`/api/categories?all=true&t=${timestamp}`, { cache: "no-store" });
-            if (pubRes.ok) {
-                const pData = await pubRes.json();
-                categories = pData.categories || [];
-            }
+            categories = [];
         }
     } catch (_) {
         categories = [];
     }
 
-    document.getElementById("totalCategoriesCount").textContent = categories.length;
-    document.getElementById("activeCategoriesCount").textContent = categories.filter(c => c.is_active !== false).length;
+    renderStats();
     updateMarketFreshControlCard();
-    filterCategories();
+    renderList();
+}
+
+function renderStats() {
+    document.getElementById("tabThCount").textContent = stats.total_thulirva ?? 0;
+    document.getElementById("tabKcCount").textContent = stats.total_kc ?? 0;
+    document.getElementById("statThulirva").textContent = stats.total_thulirva ?? 0;
+    document.getElementById("statThulirvaMeta").textContent = `${stats.thulirva_active ?? 0} active • ${stats.thulirva_inactive ?? 0} inactive`;
+    document.getElementById("statKc").textContent = stats.total_kc ?? 0;
+    document.getElementById("statKcMeta").textContent = `${stats.kc_active ?? 0} active • ${stats.kc_inactive ?? 0} inactive`;
+
+    if (isKcTab()) {
+        document.getElementById("statActive").textContent = stats.kc_active ?? 0;
+        document.getElementById("statInactive").textContent = stats.kc_inactive ?? 0;
+        document.getElementById("statActiveMeta").textContent = `KC active (${stats.active ?? 0} total ecosystem)`;
+        document.getElementById("statInactiveMeta").textContent = `KC hidden (${stats.inactive ?? 0} total ecosystem)`;
+    } else {
+        document.getElementById("statActive").textContent = stats.thulirva_active ?? 0;
+        document.getElementById("statInactive").textContent = stats.thulirva_inactive ?? 0;
+        document.getElementById("statActiveMeta").textContent = `Thulirva active (${stats.active ?? 0} total ecosystem)`;
+        document.getElementById("statInactiveMeta").textContent = `Thulirva hidden (${stats.inactive ?? 0} total ecosystem)`;
+    }
+}
+
+function onFilterChange() {
+    currentPage = 1;
+    loadCategories();
+}
+
+function onPageSizeChange() {
+    pageSize = Number(document.getElementById("pageSizeSelect").value) || 10;
+    currentPage = 1;
+    renderList();
+}
+
+function changePage(delta) {
+    const totalPages = Math.max(1, Math.ceil(categories.length / pageSize));
+    const next = currentPage + delta;
+    if (next >= 1 && next <= totalPages) {
+        currentPage = next;
+        renderList();
+    }
+}
+
+function categoryImgSrc(c) {
+    const img = (c.category_image || c.image || "").trim();
+    const fallback = c.service_type === "meat_seafood"
+        ? "/assets/images/products/kc_fresh_chicken.jpg"
+        : "/assets/images/products/fresh_cow_milk.jpg";
+    if (!img || /kari_and_catch_logo|meat_seafood_logo|prod_daily_essentials_eggs/i.test(img)) return { src: fallback, fallback };
+    return { src: img, fallback };
+}
+
+function renderList() {
+    const total = categories.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * pageSize;
+    const pageItems = categories.slice(start, start + pageSize);
+
+    document.getElementById("showingMeta").textContent = total
+        ? `Showing ${start + 1}–${Math.min(start + pageSize, total)} of ${total}`
+        : "Showing 0";
+    document.getElementById("pageIndicator").textContent = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById("btnPrevPage").disabled = currentPage <= 1;
+    document.getElementById("btnNextPage").disabled = currentPage >= totalPages;
+
+    const tbody = document.getElementById("categoriesTableBody");
+    const cards = document.getElementById("cardsViewWrap");
+    tbody.innerHTML = "";
+    cards.innerHTML = "";
+
+    if (!pageItems.length) {
+        const label = isKcTab() ? "Kari & Catch" : "THULIRVA";
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:38px; color:#6B7280;">No ${esc(label)} categories match your filters.</td></tr>`;
+        cards.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:38px; color:#6B7280;">No ${esc(label)} categories match your filters.</div>`;
+        return;
+    }
+
+    pageItems.forEach(c => {
+        const isActive = c.is_active !== false;
+        const isKc = c.service_type === "meat_seafood";
+        const svcHtml = isKc
+            ? `<span class="svc-badge kc">KC</span>`
+            : `<span class="svc-badge th">THULIRVA</span>`;
+        const { src, fallback } = categoryImgSrc(c);
+        const prodCount = Number(c.product_count ?? c.itemCount ?? 0);
+        const desc = (c.category_description || c.description || "").trim();
+
+        // Table Row
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><strong class="font-mono">#${Number(c.display_order ?? 1)}</strong></td>
+            <td><img src="${esc(src)}" alt="${esc(c.display_name || c.name)}" class="cat-thumb" onerror="this.onerror=null;this.src='${esc(fallback)}';"></td>
+            <td>
+                <div style="font-weight:800; color:#111827;">${esc(c.display_name || c.name)}</div>
+                ${desc ? `<div style="font-size:11.5px; color:#6B7280; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(desc)}">${esc(desc)}</div>` : ""}
+            </td>
+            <td><span class="badge badge-neutral font-mono">${esc(c.category_key || c.slug)}</span></td>
+            <td>${svcHtml}</td>
+            <td><span class="badge" style="background:#F3F4F6; color:#111827; font-weight:700;">${prodCount} item${prodCount === 1 ? "" : "s"}</span></td>
+            <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="switch-btn ${isActive ? "on" : ""}" aria-label="Toggle visibility" title="${isActive ? "Hide category" : "Activate category"}" onclick="toggleCategoryActive(${c.id}, ${!isActive})"></button>
+                    <span style="font-size:12px; font-weight:700; color:${isActive ? "#15803D" : "#991B1B"};">${isActive ? "Active" : "Inactive"}</span>
+                </div>
+            </td>
+            <td style="text-align:right;">
+                <div style="display:inline-flex; gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openEditModal(${c.id})">✎ Edit</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteModal(${c.id})" title="Delete">🗑</button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+
+        // Card Item
+        const card = document.createElement("article");
+        card.className = "cat-card";
+        card.innerHTML = `
+            <div class="cat-card-media">
+                <img src="${esc(src)}" alt="${esc(c.display_name || c.name)}" onerror="this.onerror=null;this.src='${esc(fallback)}';">
+                <span class="cat-card-order">#${Number(c.display_order ?? 1)}</span>
+                <span class="cat-card-svc">${svcHtml}</span>
+            </div>
+            <div class="cat-card-body">
+                <h3 class="cat-card-title">${esc(c.display_name || c.name)}</h3>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span class="badge badge-neutral font-mono" style="font-size:10.5px;">${esc(c.category_key || c.slug)}</span>
+                    <span style="font-size:11.5px; color:#6B7280; font-weight:600;">${prodCount} product${prodCount === 1 ? "" : "s"}</span>
+                </div>
+                ${desc ? `<p class="cat-card-desc">${esc(desc)}</p>` : ""}
+                <div class="cat-card-foot">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" class="switch-btn ${isActive ? "on" : ""}" onclick="toggleCategoryActive(${c.id}, ${!isActive})"></button>
+                        <span style="font-size:11.5px; font-weight:700; color:${isActive ? "#15803D" : "#991B1B"};">${isActive ? "Active" : "Inactive"}</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openEditModal(${c.id})">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteModal(${c.id})">🗑</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        cards.appendChild(card);
+    });
 }
 
 function updateMarketFreshControlCard() {
-    const mf = categories.find(c => String(c.name || "").toLowerCase() === "market fresh" || c.slug === "market-fresh");
-    const badge = document.getElementById("marketFreshBadge");
-    const note = document.getElementById("marketFreshScheduleNote");
-    const btn = document.getElementById("marketFreshToggleBtn");
-    if (!mf) {
-        if (badge) badge.textContent = "Not Found";
-        if (note) note.textContent = "Add a category named 'Market Fresh' to manage Friday & Sunday vegetable visibility.";
-        if (btn) btn.style.display = "none";
+    const card = document.getElementById("marketFreshControlCard");
+    if (isKcTab()) {
+        card.style.display = "none";
         return;
     }
+    const mf = categories.find(c => String(c.name || "").toLowerCase() === "market fresh" || c.slug === "market-fresh");
+    if (!mf) {
+        card.style.display = "none";
+        return;
+    }
+    card.style.display = "flex";
     const adminOn = mf.is_active !== false;
-    const isMarketDay = mf.is_market_fresh_day === true;
-    const effectiveOn = adminOn && isMarketDay;
-
-    if (badge) {
-        badge.className = "badge " + (effectiveOn ? "badge-active" : "badge-danger");
-        badge.textContent = effectiveOn ? "ON (Visible Now)" : (adminOn && !isMarketDay ? "Auto-Hidden (Not Fri/Sun)" : "OFF (Hidden)");
-    }
-    if (note) {
-        note.textContent = isMarketDay
-            ? (adminOn ? "Today is a Market Day (Friday/Sunday) and Market Fresh is ON for Website & App." : "Today is a Market Day (Friday/Sunday). Turn ON when fresh vegetables are ready.")
-            : "Outside Friday & Sunday: automatically hidden from customers. Admin toggle: " + (adminOn ? "ON" : "OFF") + ".";
-    }
-    if (btn) {
-        btn.style.display = "inline-flex";
-        btn.textContent = adminOn ? "Turn OFF" : "Turn ON";
-        btn.className = adminOn ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
-    }
+    document.getElementById("marketFreshBadge").className = "badge " + (adminOn ? "badge-active" : "badge-danger");
+    document.getElementById("marketFreshBadge").textContent = adminOn ? "Admin: ON" : "Admin: OFF";
+    document.getElementById("marketFreshScheduleNote").textContent = adminOn
+        ? "Market Fresh is enabled and visible to customers on scheduled market days."
+        : "Market Fresh is hidden from customers until turned ON.";
+    const btn = document.getElementById("marketFreshToggleBtn");
+    btn.textContent = adminOn ? "Turn OFF" : "Turn ON";
+    btn.className = adminOn ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
 }
 
 async function toggleMarketFreshCategory() {
     const mf = categories.find(c => String(c.name || "").toLowerCase() === "market fresh" || c.slug === "market-fresh");
-    if (!mf) return;
-    await toggleCategoryActive(mf.id, mf.is_active === false);
+    if (mf) await toggleCategoryActive(mf.id, mf.is_active === false);
 }
 
 async function toggleCategoryActive(id, nextActive) {
     try {
-        const res = await apiFetch(`/api/admin/categories/${id}`, {
+        const res = await fetch(`/api/admin/categories/${id}`, {
             method: "PUT",
-            body: JSON.stringify({ is_active: Boolean(nextActive) })
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ is_active: Boolean(nextActive), service_type: apiServiceParam(activeTab) })
         });
         const data = await res.json();
         if (res.ok && data.success) {
-            if (typeof showToast === "function") showToast(`Category ${nextActive ? "enabled" : "disabled"}!`);
+            if (typeof showToast === "function") showToast(`Category ${nextActive ? "activated" : "hidden"}!`);
             await loadCategories();
         } else {
-            alert(data.message || "Failed to update category visibility");
+            if (typeof showToast === "function") showToast(data.message || "Failed to update visibility", "error");
         }
     } catch (e) {
-        alert(e.message || "Error updating category visibility");
+        if (typeof showToast === "function") showToast("Error: " + e.message, "error");
     }
 }
 
-function filterCategories() {
-    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-    filteredCategories = categories.filter(c => {
-        return !q || (c.name || "").toLowerCase().includes(q) || (c.display_name || "").toLowerCase().includes(q);
-    });
-    renderCategoriesTable();
+/* ==========================================
+   ADD / EDIT MODAL
+========================================== */
+function setModalServiceBanner(svcType) {
+    const isKc = svcType === "meat_seafood";
+    const banner = document.getElementById("modalSvcBanner");
+    banner.classList.toggle("kc", isKc);
+    document.getElementById("modalSvcLogo").src = isKc ? "assets/images/kari_and_catch_logo.png" : "images/thulirva_emblem.png";
+    document.getElementById("modalSvcLabel").textContent = isKc
+        ? "KARI & CATCH (KC) — Meat, Seafood & Eggs"
+        : "THULIRVA — Dairy, Vegetables & Groceries";
+    document.getElementById("catServiceLocked").value = isKc ? "meat_seafood" : "daily_essentials";
 }
 
-function renderCategoriesTable() {
-    const table = document.getElementById("categoriesTable");
-    document.getElementById("visibleCatCount").textContent = filteredCategories.length;
-    table.innerHTML = "";
-
-    if (!filteredCategories.length) {
-        table.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:36px; color:var(--thulirva-text-muted);">No categories found.</td></tr>`;
+function showFormError(msg) {
+    const box = document.getElementById("formErrorBanner");
+    if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
         return;
     }
+    box.textContent = msg;
+    box.style.display = "block";
+}
 
-    filteredCategories.forEach(c => {
-        const row = document.createElement("tr");
-        const img = (c.category_image || c.image_web || c.image || "").trim();
-        const isActive = c.is_active !== false;
-        const descText = (c.category_description || c.description || "").trim();
+function onNameInput(val) {
+    const isEdit = Boolean(document.getElementById("catId").value);
+    if (!isEdit && !keyManuallyEdited) {
+        document.getElementById("catKey").value = slugifyKey(val);
+    }
+    checkDuplicateHint();
+}
 
-        const cacheBuster = c.updated_at ? `?v=${encodeURIComponent(c.updated_at)}` : `?t=${Date.now()}`;
-        const isKcCat = String(c.service_type || "").toLowerCase() === "meat_seafood";
-        const catFallback = isKcCat ? '/assets/images/products/kc_fresh_chicken.jpg' : '/assets/images/products/fresh_cow_milk.jpg';
-        const isBadCatImg = !img || /kari_and_catch_logo|meat_seafood_logo|prod_daily_essentials_eggs/i.test(img);
-        const finalThumbSrc = !isBadCatImg ? (img.includes('?') ? `${img}&_cb=${Date.parse(c.updated_at) || Date.now()}` : `${img}${cacheBuster}`) : catFallback;
+function onKeyInput(val) {
+    keyManuallyEdited = true;
+    checkDuplicateHint();
+}
 
-        row.innerHTML = `
-            <td><strong class="font-mono">#${c.display_order || 1}</strong></td>
-            <td>
-                <img src="${finalThumbSrc}" alt="${c.name}" class="cat-thumb" onerror="this.onerror=null;this.src='${catFallback}';">
-            </td>
-            <td>
-                <span class="badge badge-neutral font-mono">${c.name}</span>
-            </td>
-            <td>
-                <strong style="color:var(--thulirva-forest-deep);">${c.display_name || c.name}</strong>
-            </td>
-            <td>
-                ${descText ? `<span style="font-size:12px; color:var(--thulirva-text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;" title="${descText}">${descText}</span>` : `<span class="badge" style="background:#F3F4F6; color:#9CA3AF; font-style:italic;">No description</span>`}
-            </td>
-            <td>
-                <span class="badge ${isActive ? 'badge-active' : 'badge-danger'}">
-                    ${isActive ? 'Active' : 'Hidden'}
-                </span>
-            </td>
-            <td style="text-align:right;">
-                <div style="display:flex; justify-content:flex-end; gap:6px;">
-                    <button class="btn ${isActive ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleCategoryActive(${c.id}, ${!isActive})">${isActive ? 'Turn OFF' : 'Turn ON'}</button>
-                    <button class="btn btn-secondary btn-sm" onclick="openEditModal(${c.id})">✎ Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id}, '${encodeURIComponent(c.name)}')">✕</button>
-                </div>
-            </td>
-        `;
-        table.appendChild(row);
-    });
+function checkDuplicateHint() {
+    const editId = Number(document.getElementById("catId").value || 0);
+    const key = slugifyKey(document.getElementById("catKey").value);
+    const hint = document.getElementById("keyPreviewHint");
+    if (!key) {
+        hint.textContent = "Auto-generated from name. Must be unique within this service.";
+        hint.style.color = "#6B7280";
+        return;
+    }
+    const dup = categories.find(c => Number(c.id) !== editId && slugifyKey(c.category_key || c.slug || c.name) === key);
+    if (dup) {
+        hint.textContent = `⚠ Duplicate key: "${key}" already exists in this service.`;
+        hint.style.color = "#DC2626";
+    } else {
+        hint.textContent = `✓ Key "${key}" is available.`;
+        hint.style.color = "#15803D";
+    }
 }
 
 function openAddModal() {
-    document.getElementById("modalTitle").textContent = "＋ Add New Category";
-    document.getElementById("modalSubmitBtn").textContent = "Save Category";
-    document.getElementById("catId").value = "";
+    const svc = apiServiceParam(activeTab);
     document.getElementById("categoryForm").reset();
-    document.getElementById("catDescription").value = "";
+    document.getElementById("catId").value = "";
+    document.getElementById("modalTitle").textContent = svc === "meat_seafood" ? "＋ Add KC Category" : "＋ Add THULIRVA Category";
+    document.getElementById("modalSubmitBtn").textContent = "Create Category";
+    document.getElementById("catDisplayOrder").value = String(categories.length + 1);
+    document.getElementById("catIsActive").value = "true";
+    keyManuallyEdited = false;
+    setModalServiceBanner(svc);
+    showFormError("");
+    checkDuplicateHint();
     removeCurrentImage();
     document.getElementById("categoryModal").classList.add("active");
 }
 
 function openEditModal(id) {
-    const c = categories.find(item => item.id === id);
+    const c = categories.find(item => Number(item.id) === Number(id));
     if (!c) return;
-    document.getElementById("modalTitle").textContent = "Edit Category: " + c.name;
-    document.getElementById("modalSubmitBtn").textContent = "Update Category";
+    document.getElementById("categoryForm").reset();
     document.getElementById("catId").value = c.id;
-    document.getElementById("catName").value = c.name || "";
-    document.getElementById("catDisplayName").value = c.display_name || c.displayName || "";
+    document.getElementById("modalTitle").textContent = `Edit Category: ${c.display_name || c.name}`;
+    document.getElementById("modalSubmitBtn").textContent = "Save Changes";
+    document.getElementById("catName").value = c.display_name || c.name || "";
+    document.getElementById("catKey").value = c.category_key || c.slug || "";
     document.getElementById("catDescription").value = c.category_description || c.description || "";
-    document.getElementById("catDisplayOrder").value = c.display_order || 1;
+    document.getElementById("catDisplayOrder").value = c.display_order ?? 1;
     document.getElementById("catIsActive").value = c.is_active === false ? "false" : "true";
-    
-    // Populate Image component
-    const img = (c.category_image || c.image_web || c.image || "").trim();
+    keyManuallyEdited = true;
+    setModalServiceBanner(c.service_type);
+    showFormError("");
+    checkDuplicateHint();
+
+    const img = (c.raw_image || c.category_image || c.image || "").trim();
     if (img) {
         document.getElementById("catImageUrl").value = img;
         document.getElementById("catImageWeb").value = img;
-        const filename = img.split("/").pop() || "Current Category Image";
-        const previewUrl = img.includes('?') ? `${img}&_t=${Date.now()}` : `${img}?_t=${Date.now()}`;
-        setPreviewCard(previewUrl, filename, "Current saved category image");
+        setPreviewCard(img.includes("?") ? img : `${img}?_t=${Date.now()}`, img.split("/").pop().split("?")[0] || "Category Image", "Saved category image");
     } else {
         removeCurrentImage();
     }
-
     document.getElementById("categoryModal").classList.add("active");
 }
 
@@ -576,335 +1149,248 @@ function closeModal() {
     document.getElementById("categoryModal").classList.remove("active");
 }
 
-// ==========================================
-// IMAGE UPLOAD & PREVIEW CONTROLLER
-// ==========================================
-let isUploadingImage = false;
-let currentUploadXhr = null;
+/* ==========================================
+   SAFE DELETE MODAL (NO SILENT PRODUCT DELETE)
+========================================== */
+function openDeleteModal(id) {
+    const c = categories.find(item => Number(item.id) === Number(id));
+    if (!c) return;
+    const prodCount = Number(c.product_count ?? c.itemCount ?? 0);
+    const body = document.getElementById("deleteModalBody");
+    const foot = document.getElementById("deleteModalFooter");
 
-function triggerFileInput() {
-    clearImageError();
-    document.getElementById("categoryFileInput").click();
+    if (prodCount > 0) {
+        body.innerHTML = `
+            <p style="margin:0 0 10px; font-size:14px;"><strong>${esc(c.display_name || c.name)}</strong> currently has <strong>${prodCount} product(s)</strong> assigned to it.</p>
+            <div style="background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; padding:10px 12px; border-radius:10px; font-size:12.5px;">
+                Products will <strong>never</strong> be silently deleted. You can safely hide this category instead, or unlink its products and delete the empty category.
+            </div>
+        `;
+        foot.innerHTML = `
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="deactivateAndClose(${c.id})">Deactivate Instead</button>
+            <button type="button" class="btn btn-danger" onclick="executeDelete(${c.id}, true)">Unlink &amp; Delete</button>
+        `;
+    } else {
+        body.innerHTML = `<p style="margin:0; font-size:14px;">Permanently delete <strong>${esc(c.display_name || c.name)}</strong> (${esc(c.service_label || c.service_type)})? No products are assigned to this category.</p>`;
+        foot.innerHTML = `
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="executeDelete(${c.id}, false)">Delete Category</button>
+        `;
+    }
+    document.getElementById("deleteModal").classList.add("active");
 }
 
-function handleDragOver(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const dropzone = document.getElementById("categoryDropzone");
-    if (dropzone) dropzone.classList.add("dragover");
+function closeDeleteModal() {
+    document.getElementById("deleteModal").classList.remove("active");
 }
 
-function handleDragLeave(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const dropzone = document.getElementById("categoryDropzone");
-    if (dropzone) dropzone.classList.remove("dragover");
+async function deactivateAndClose(id) {
+    closeDeleteModal();
+    await toggleCategoryActive(id, false);
 }
 
+async function executeDelete(id, detach) {
+    try {
+        const svc = apiServiceParam(activeTab);
+        const url = `/api/admin/categories/${id}?service_type=${encodeURIComponent(svc)}${detach ? "&detach=true" : ""}`;
+        const res = await fetch(url, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        closeDeleteModal();
+        if (res.ok && data.success) {
+            if (typeof showToast === "function") showToast(data.message || "Category deleted.");
+            await loadCategories();
+        } else {
+            if (typeof showToast === "function") showToast(data.message || "Delete blocked.", "error");
+        }
+    } catch (e) {
+        closeDeleteModal();
+        if (typeof showToast === "function") showToast("Error: " + e.message, "error");
+    }
+}
+
+/* ==========================================
+   IMAGE UPLOAD CONTROLLER
+========================================== */
+function triggerFileInput() { clearImageError(); document.getElementById("categoryFileInput").click(); }
+function handleDragOver(e) { e.preventDefault(); e.stopPropagation(); document.getElementById("categoryDropzone").classList.add("dragover"); }
+function handleDragLeave(e) { e.preventDefault(); e.stopPropagation(); document.getElementById("categoryDropzone").classList.remove("dragover"); }
 function handleDrop(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const dropzone = document.getElementById("categoryDropzone");
-    if (dropzone) dropzone.classList.remove("dragover");
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        processCategoryFile(e.dataTransfer.files[0]);
-    }
+    e.preventDefault(); e.stopPropagation();
+    document.getElementById("categoryDropzone").classList.remove("dragover");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) processCategoryFile(e.dataTransfer.files[0]);
 }
-
 function handleFileSelect(e) {
-    if (e.target && e.target.files && e.target.files.length > 0) {
-        processCategoryFile(e.target.files[0]);
-    }
+    if (e.target && e.target.files && e.target.files[0]) processCategoryFile(e.target.files[0]);
 }
-
 function showImageError(msg) {
-    const errBox = document.getElementById("categoryImageError");
-    const errMsg = document.getElementById("categoryImageErrorMsg");
-    if (errBox && errMsg) {
-        errMsg.textContent = msg;
-        errBox.style.display = "flex";
-    }
+    const b = document.getElementById("categoryImageError");
+    b.textContent = msg; b.style.display = "block";
 }
-
-function clearImageError() {
-    const errBox = document.getElementById("categoryImageError");
-    if (errBox) errBox.style.display = "none";
+function clearImageError() { document.getElementById("categoryImageError").style.display = "none"; }
+function toggleManualUrl() {
+    const c = document.getElementById("manualUrlContainer");
+    c.style.display = c.style.display === "none" ? "block" : "none";
 }
-
-function formatFileSize(bytes) {
-    if (!bytes || isNaN(bytes)) return "";
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-}
-
-function toggleManualUrlInput() {
-    const container = document.getElementById("manualUrlContainer");
-    if (container) {
-        container.style.display = container.style.display === "none" ? "block" : "none";
-    }
-}
-
 function handleManualUrlChange(val) {
     val = (val || "").trim();
     document.getElementById("catImageUrl").value = val;
-    if (val) {
-        setPreviewCard(val, val.split("/").pop() || "Custom URL", "Direct URL specified");
-    } else {
-        removeCurrentImage(false);
-    }
+    if (val) setPreviewCard(val, val.split("/").pop() || "Custom URL", "Direct URL");
+    else removeCurrentImage(false);
 }
-
-function setPreviewCard(url, filename, metaText) {
-    const dropzone = document.getElementById("categoryDropzone");
-    const previewCard = document.getElementById("categoryPreviewCard");
-    const previewImg = document.getElementById("categoryImagePreview");
-    const filenameEl = document.getElementById("categoryImageName");
-    const metaEl = document.getElementById("categoryImageMeta");
-
-    previewImg.src = url;
-    filenameEl.textContent = filename || "category-image";
-    metaEl.textContent = metaText || "Ready";
-
-    dropzone.style.display = "none";
-    previewCard.style.display = "flex";
+function setPreviewCard(url, filename, meta) {
+    document.getElementById("categoryImagePreview").src = url;
+    document.getElementById("categoryImageName").textContent = filename || "category-image";
+    document.getElementById("categoryImageMeta").textContent = meta || "Ready";
+    document.getElementById("categoryDropzone").style.display = "none";
+    document.getElementById("categoryPreviewCard").style.display = "flex";
     clearImageError();
 }
-
-function removeCurrentImage(clearManualInput = true) {
-    if (currentUploadXhr) {
-        try { currentUploadXhr.abort(); } catch (_) {}
-        currentUploadXhr = null;
-    }
+function removeCurrentImage(clearManual = true) {
+    if (currentUploadXhr) { try { currentUploadXhr.abort(); } catch (_) {} currentUploadXhr = null; }
     isUploadingImage = false;
-
     document.getElementById("catImageUrl").value = "";
-    if (clearManualInput) {
-        document.getElementById("catImageWeb").value = "";
-    }
+    if (clearManual) document.getElementById("catImageWeb").value = "";
     document.getElementById("categoryFileInput").value = "";
-
-    const dropzone = document.getElementById("categoryDropzone");
-    const previewCard = document.getElementById("categoryPreviewCard");
-    const progressWrapper = document.getElementById("categoryUploadProgress");
-
-    if (dropzone) dropzone.style.display = "flex";
-    if (previewCard) previewCard.style.display = "none";
-    if (progressWrapper) progressWrapper.style.display = "none";
-
+    document.getElementById("categoryDropzone").style.display = "flex";
+    document.getElementById("categoryPreviewCard").style.display = "none";
+    document.getElementById("categoryUploadProgress").style.display = "none";
     clearImageError();
-
     const saveBtn = document.getElementById("modalSubmitBtn");
-    if (saveBtn) {
-        saveBtn.disabled = false;
-        saveBtn.style.opacity = "1";
-    }
+    saveBtn.disabled = false;
 }
-
+function formatBytes(b) {
+    if (!b) return "";
+    return b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / (1024 * 1024)).toFixed(2)} MB`;
+}
 function processCategoryFile(file) {
     clearImageError();
-    if (!file) return;
-
-    // Allowed extensions & mime types: JPG, JPEG, PNG, WEBP (Max 5MB)
-    const validExtensions = ["jpg", "jpeg", "png", "webp"];
     const ext = (file.name.split(".").pop() || "").toLowerCase();
-    const mime = (file.type || "").toLowerCase();
-
-    const isExtValid = validExtensions.includes(ext);
-    const isMimeValid = mime === "image/jpeg" || mime === "image/png" || mime === "image/webp" || mime.startsWith("image/");
-
-    if (!isExtValid || !isMimeValid) {
-        showImageError("Invalid file type. Only JPG, JPEG, PNG, and WEBP formats are accepted.");
+    if (!["jpg", "jpeg", "png", "webp"].includes(ext) || !String(file.type || "").startsWith("image/")) {
+        showImageError("Invalid file type. Only JPG, PNG, and WEBP are allowed.");
         return;
     }
-
-    const maxBytes = 5 * 1024 * 1024; // 5 MB
-    if (file.size > maxBytes) {
-        showImageError(`File size (${formatFileSize(file.size)}) exceeds the maximum allowed limit of 5 MB.`);
+    if (file.size > 5 * 1024 * 1024) {
+        showImageError(`File (${formatBytes(file.size)}) exceeds the 5 MB limit.`);
         return;
     }
-
-    // Show preview card immediately with client-side blob
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewCard(objectUrl, file.name, `Selected (${formatFileSize(file.size)}) • Uploading...`);
-
-    // Initiate backend upload
-    uploadFileToServer(file);
-}
-
-function uploadFileToServer(file) {
+    setPreviewCard(URL.createObjectURL(file), file.name, `Uploading (${formatBytes(file.size)})...`);
     isUploadingImage = true;
-    const progressWrapper = document.getElementById("categoryUploadProgress");
-    const progressBar = document.getElementById("uploadProgressBar");
-    const progressStatus = document.getElementById("uploadStatusText");
-    const progressPercent = document.getElementById("uploadPercentText");
+    const prog = document.getElementById("categoryUploadProgress");
+    const bar = document.getElementById("uploadProgressBar");
+    const pctEl = document.getElementById("uploadPercentText");
     const saveBtn = document.getElementById("modalSubmitBtn");
+    prog.style.display = "block"; bar.style.width = "0%"; pctEl.textContent = "0%";
+    saveBtn.disabled = true;
 
-    if (progressWrapper) progressWrapper.style.display = "block";
-    if (progressBar) progressBar.style.width = "0%";
-    if (progressPercent) progressPercent.textContent = "0%";
-    if (progressStatus) progressStatus.textContent = "Uploading image...";
-
-    if (saveBtn) {
-        saveBtn.disabled = true;
-        saveBtn.style.opacity = "0.7";
-        saveBtn.textContent = "Uploading Image...";
-    }
-
-    const formData = new FormData();
-    formData.append("image", file);
-
+    const fd = new FormData();
+    fd.append("image", file);
     const xhr = new XMLHttpRequest();
     currentUploadXhr = xhr;
-
-    xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) {
-            const pct = Math.round((event.loaded / event.total) * 100);
-            if (progressBar) progressBar.style.width = pct + "%";
-            if (progressPercent) progressPercent.textContent = pct + "%";
-            if (progressStatus) progressStatus.textContent = pct < 100 ? `Uploading (${pct}%)...` : "Processing on server...";
+    xhr.upload.onprogress = ev => {
+        if (ev.lengthComputable) {
+            const p = Math.round((ev.loaded / ev.total) * 100);
+            bar.style.width = p + "%"; pctEl.textContent = p + "%";
         }
     };
-
     xhr.onload = () => {
-        isUploadingImage = false;
-        currentUploadXhr = null;
-        const id = document.getElementById("catId").value;
-        if (saveBtn) {
-            saveBtn.disabled = false;
-            saveBtn.style.opacity = "1";
-            saveBtn.textContent = id ? "Update Category" : "Save Category";
-        }
-
+        isUploadingImage = false; currentUploadXhr = null; saveBtn.disabled = false; prog.style.display = "none";
         try {
             const res = JSON.parse(xhr.responseText || "{}");
             if (xhr.status >= 200 && xhr.status < 300 && res.success) {
-                const uploadedUrl = res.image_url || res.url;
-                document.getElementById("catImageUrl").value = uploadedUrl;
-                document.getElementById("catImageWeb").value = uploadedUrl;
-
-                setPreviewCard(uploadedUrl, file.name, `✓ Uploaded (${formatFileSize(file.size)}) • Ready`);
-                if (progressWrapper) progressWrapper.style.display = "none";
-                showToast("Category image uploaded successfully.");
+                const url = res.image_url || res.url;
+                document.getElementById("catImageUrl").value = url;
+                document.getElementById("catImageWeb").value = url;
+                setPreviewCard(url, file.name, `Uploaded (${formatBytes(file.size)}) • Ready`);
             } else {
-                showImageError(res.message || "Failed to upload image. Please try again.");
-                if (progressWrapper) progressWrapper.style.display = "none";
+                showImageError(res.message || "Image upload failed.");
             }
         } catch (err) {
-            showImageError("Server response error: " + err.message);
-            if (progressWrapper) progressWrapper.style.display = "none";
+            showImageError("Invalid server response.");
         }
     };
-
     xhr.onerror = () => {
-        isUploadingImage = false;
-        currentUploadXhr = null;
-        const id = document.getElementById("catId").value;
-        if (saveBtn) {
-            saveBtn.disabled = false;
-            saveBtn.style.opacity = "1";
-            saveBtn.textContent = id ? "Update Category" : "Save Category";
-        }
-        showImageError("Network error occurred while uploading. Please check connection.");
-        if (progressWrapper) progressWrapper.style.display = "none";
+        isUploadingImage = false; currentUploadXhr = null; saveBtn.disabled = false; prog.style.display = "none";
+        showImageError("Network error while uploading image.");
     };
-
     xhr.open("POST", "/api/admin/categories/upload");
-    if (token) {
-        xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-    }
-    xhr.send(formData);
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.send(fd);
 }
 
 async function handleCategorySubmit(e) {
     e.preventDefault();
     if (isUploadingImage) {
-        showToast("Please wait for the category image upload to complete.", "warning");
+        showFormError("Please wait for the image upload to finish.");
         return;
     }
-
     const id = document.getElementById("catId").value;
     const isEdit = Boolean(id);
+    const name = document.getElementById("catName").value.trim();
+    const key = slugifyKey(document.getElementById("catKey").value || name);
     const desc = document.getElementById("catDescription").value.trim();
-    const finalImageUrl = (document.getElementById("catImageUrl").value || document.getElementById("catImageWeb").value || "").trim();
+    const svc = document.getElementById("catServiceLocked").value || apiServiceParam(activeTab);
+    const imgUrl = (document.getElementById("catImageUrl").value || document.getElementById("catImageWeb").value || "").trim();
+
+    if (!name) return showFormError("Category name is required.");
+    if (!key) return showFormError("A valid alphanumeric category key is required.");
 
     const saveBtn = document.getElementById("modalSubmitBtn");
-    const originalBtnText = saveBtn.textContent;
+    const orig = saveBtn.textContent;
     saveBtn.disabled = true;
-    saveBtn.style.opacity = "0.7";
-    saveBtn.textContent = "Saving Category...";
+    saveBtn.textContent = "Saving...";
+    showFormError("");
 
     const payload = {
-        name: document.getElementById("catName").value.trim(),
-        display_name: document.getElementById("catDisplayName").value.trim(),
+        name,
+        display_name: name,
+        category_key: key,
+        slug: key.replace(/_/g, "-"),
         description: desc,
         category_description: desc,
-        display_order: Number(document.getElementById("catDisplayOrder").value) || 1,
+        display_order: Math.max(0, Number(document.getElementById("catDisplayOrder").value) || 1),
         is_active: document.getElementById("catIsActive").value === "true",
-        image_web: finalImageUrl,
-        category_image: finalImageUrl,
-        website_image: finalImageUrl,
-        mobile_image: finalImageUrl,
-        image: finalImageUrl
+        service_type: svc,
+        image: imgUrl || null,
+        category_image: imgUrl || null,
+        website_image: imgUrl || null,
+        mobile_image: imgUrl || null
     };
 
     try {
-        const url = isEdit ? `/api/admin/categories/${id}` : "/api/admin/categories";
-        const method = isEdit ? "PUT" : "POST";
-        const res = await fetch(url, {
-            method,
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
+        const res = await fetch(isEdit ? `/api/admin/categories/${id}` : "/api/admin/categories", {
+            method: isEdit ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
             body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (data.success) {
-            showToast(isEdit ? "Category updated successfully." : "Category created successfully.");
-            // Immediately update category in memory for instant visual feedback
-            if (isEdit && data.category) {
-                const idx = categories.findIndex(item => Number(item.id) === Number(id));
-                if (idx !== -1) {
-                    categories[idx] = data.category;
-                    filterCategories();
-                }
-            }
+        if (res.ok && data.success) {
+            if (typeof showToast === "function") showToast(isEdit ? "Category updated." : "Category created.");
             closeModal();
             await loadCategories();
         } else {
-            showToast(data.message || "Failed to save category", "error");
+            showFormError(data.message || "Failed to save category.");
         }
     } catch (err) {
-        showToast("Error: " + err.message, "error");
+        showFormError("Network error: " + err.message);
     } finally {
         saveBtn.disabled = false;
-        saveBtn.style.opacity = "1";
-        saveBtn.textContent = originalBtnText;
+        saveBtn.textContent = orig;
     }
 }
 
-async function deleteCategory(id, encodedName) {
-    const name = decodeURIComponent(encodedName);
-    if (!confirm(`Are you sure you want to delete category '${name}'?`)) return;
-
-    try {
-        const res = await fetch(`/api/admin/categories/${id}`, {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (data.success) {
-            showToast("Category removed.");
-            loadCategories();
-        } else {
-            showToast(data.message || "Failed to delete category", "error");
-        }
-    } catch (e) {
-        showToast("Error: " + e.message, "error");
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+        closeModal();
+        closeDeleteModal();
     }
-}
+});
 
+applyServiceTheme();
+setViewMode(viewMode);
 loadCategories();
 </script>
 </body>
