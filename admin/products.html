@@ -589,7 +589,11 @@
 
             filteredCatalog.forEach(p => {
                 const row = document.createElement("tr");
-                const img = p.image || "/assets/images/products/fresh_cow_milk.jpg";
+                const isKc = String(p.service_type || "").toLowerCase() === "meat_seafood";
+                const rawImg = String(p.image || "").trim();
+                const isBadImg = !rawImg || /kari_and_catch_logo|meat_seafood_logo|prod_daily_essentials_eggs/i.test(rawImg);
+                const fallbackImg = isKc ? "/assets/images/products/kc_fresh_chicken.jpg" : "/assets/images/products/fresh_cow_milk.jpg";
+                const img = isBadImg ? fallbackImg : rawImg;
                 const qty = Number(p.stock) || 0;
                 const threshold = getProductThreshold(p);
                 const catLabel = (p.category_name || p.category || "").trim();

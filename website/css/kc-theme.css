@@ -267,7 +267,9 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 2px;
+    background: #FFFDF7;
     border: 1px solid var(--kc-accent);
     flex-shrink: 0;
 }
@@ -507,6 +509,12 @@
     backdrop-filter: blur(8px);
 }
 
+.kc-hero {
+    background:
+        linear-gradient(90deg, rgba(8, 8, 8, 0.94) 0%, rgba(12, 12, 12, 0.80) 48%, rgba(12, 12, 12, 0.42) 100%),
+        url('/assets/images/banners/kc_hero_banner.jpg?v=20261228') center right / cover no-repeat,
+        linear-gradient(135deg, #080808 0%, #171717 100%) !important;
+}
 .kc-hero-logo-lg {
     width: 170px;
     height: 170px;
@@ -514,6 +522,7 @@
     object-fit: contain;
     padding: 12px;
     margin: 0 auto 16px;
+    background: #FFFDF7;
     border: 2px solid var(--kc-accent);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     background: #FFFDF7;

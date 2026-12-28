@@ -469,7 +469,7 @@ function buildProductCard(product, isShop = false) {
                     </a>
                 ` : `
                     <div class="sub-card-tag">
-                        <span class="sub-card-tag-icon">🌿</span> Fresh Cow Milk
+                        <span class="sub-card-tag-icon">🌿</span> ${product.category_display_name || product.category || "Farm Fresh"}
                     </div>
                 `) : ""}
             </div>
@@ -871,7 +871,7 @@ async function loadActiveAnnouncements() {
     const heroContainer = document.getElementById("announcementHeroBanner");
 
     try {
-        const res = await fetch(`/api/announcements/active?_t=${Date.now()}`, {
+        const res = await fetch(`/api/announcements/active?service_type=daily_essentials&_t=${Date.now()}`, {
             cache: "no-store",
             headers: { "Cache-Control": "no-cache, no-store, must-revalidate" }
         });
@@ -883,7 +883,11 @@ async function loadActiveAnnouncements() {
         }
 
         const data = await res.json();
-        const list = (data.success && Array.isArray(data.announcements)) ? data.announcements : [];
+        const list = (data.success && Array.isArray(data.announcements) ? data.announcements : [])
+            .filter(a => {
+                const svc = String(a.service_type || "").toLowerCase().trim();
+                return !svc || svc === "all" || svc === "daily_essentials" || svc === "dairy_agro" || svc === "dairy" || svc === "thulirva";
+            });
 
         // When all announcements are disabled or expired, immediately purge all banners
         if (!list.length) {

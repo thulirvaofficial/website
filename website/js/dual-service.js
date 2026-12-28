@@ -364,14 +364,14 @@
             bar.innerHTML = `
                 <div class="th-top-svc-inner">
                     <a href="/index.html" class="th-sw-card active" aria-current="true">
-                        <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261221" alt="Thulirva">
+                        <img src="${rootPrefix}assets/images/thulirva-favicon-512.png?v=20261228" alt="Thulirva">
                         <span class="th-sw-text">
                             <strong>Thulirva</strong>
                             <small>Dairy &amp; Agro</small>
                         </span>
                     </a>
                     <a href="${kcTarget}" class="th-sw-card" id="thSwitchToKcLink">
-                        <img src="${rootPrefix}assets/images/kari_and_catch_logo.png?v=20261223" alt="Kari &amp; Catch">
+                        <img src="${rootPrefix}assets/images/kari_and_catch_logo.png?v=20261228" alt="Kari &amp; Catch">
                         <span class="th-sw-text">
                             <strong>Kari &amp; Catch</strong>
                             <small>Meat &amp; Seafood</small>

@@ -6,8 +6,26 @@
 (function () {
     const KC_SERVICE = "meat_seafood";
     const KC_CART_KEY = "thulirva_cart_meat_seafood";
-    const KC_LOGO = "/assets/images/kari_and_catch_logo.png?v=20261223";
-    const THULIRVA_LOGO = "/assets/images/thulirva-favicon-512.png?v=20261221";
+    const KC_LOGO = "/assets/images/kari_and_catch_logo.png?v=20261228";
+    const THULIRVA_LOGO = "/assets/images/thulirva-favicon-512.png?v=20261228";
+    const KC_PHOTO_VER = "20261228";
+
+    function resolveKcProductImage(raw, name, category) {
+        const src = String(raw || "").trim();
+        const isBadPlaceholder = !src || /kari_and_catch_logo|meat_seafood_logo|prod_daily_essentials_eggs|fresh_cow_milk|thulirva-favicon/i.test(src);
+        if (!isBadPlaceholder) return normalizeImg(src);
+        const hay = `${name || ""} ${category || ""}`.toLowerCase();
+        if (hay.includes("white egg")) return `/assets/images/products/white_eggs.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("country egg") || hay.includes("nattu kozhi mutta") || hay.includes("egg")) return `/assets/images/products/country_eggs.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("malabar") || hay.includes("marinat") || hay.includes("fry pack") || hay.includes("ready-to-cook") || hay.includes("ready to cook")) return `/assets/images/products/kc_malabar_chicken_fry.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("country chicken") || hay.includes("nattu kozhi")) return `/assets/images/products/kc_country_chicken.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("chicken")) return `/assets/images/products/kc_fresh_chicken.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("mutton") || hay.includes("goat") || hay.includes("lamb")) return `/assets/images/products/kc_mutton.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("prawn") || hay.includes("shrimp")) return `/assets/images/products/kc_prawns.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("crab") || hay.includes("nandu") || hay.includes("squid") || hay.includes("seafood")) return `/assets/images/products/kc_blue_crab.jpg?v=${KC_PHOTO_VER}`;
+        if (hay.includes("seer") || hay.includes("vanjaram") || hay.includes("fish")) return `/assets/images/products/kc_seer_fish.jpg?v=${KC_PHOTO_VER}`;
+        return `/assets/images/products/kc_fresh_chicken.jpg?v=${KC_PHOTO_VER}`;
+    }
 
     function esc(str) {
         return String(str ?? "")
@@ -20,8 +38,8 @@
 
     function normalizeImg(raw, ver) {
         let src = String(raw || "").trim();
-        if (!src) return KC_LOGO;
-        if (src.startsWith("/images/meat_seafood_logo.png")) return KC_LOGO;
+        if (!src) return "";
+        if (src.startsWith("/images/meat_seafood_logo.png") || src.startsWith("/assets/images/meat_seafood_logo.png")) return KC_LOGO;
         if (!src.startsWith("http") && !src.startsWith("/") && !src.startsWith("data:")) {
             src = "/" + src.replace(/^\.\//, "");
         }
@@ -251,6 +269,7 @@
         THULIRVA_LOGO,
         esc,
         normalizeImg,
+        resolveKcProductImage,
         getToken,
         getUser,
         clearSession,

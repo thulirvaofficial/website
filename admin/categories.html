@@ -495,12 +495,15 @@ function renderCategoriesTable() {
         const descText = (c.category_description || c.description || "").trim();
 
         const cacheBuster = c.updated_at ? `?v=${encodeURIComponent(c.updated_at)}` : `?t=${Date.now()}`;
-        const finalThumbSrc = img ? (img.includes('?') ? `${img}&_cb=${Date.parse(c.updated_at) || Date.now()}` : `${img}${cacheBuster}`) : '/assets/images/products/fresh_cow_milk.jpg';
+        const isKcCat = String(c.service_type || "").toLowerCase() === "meat_seafood";
+        const catFallback = isKcCat ? '/assets/images/products/kc_fresh_chicken.jpg' : '/assets/images/products/fresh_cow_milk.jpg';
+        const isBadCatImg = !img || /kari_and_catch_logo|meat_seafood_logo|prod_daily_essentials_eggs/i.test(img);
+        const finalThumbSrc = !isBadCatImg ? (img.includes('?') ? `${img}&_cb=${Date.parse(c.updated_at) || Date.now()}` : `${img}${cacheBuster}`) : catFallback;
 
         row.innerHTML = `
             <td><strong class="font-mono">#${c.display_order || 1}</strong></td>
             <td>
-                <img src="${finalThumbSrc}" alt="${c.name}" class="cat-thumb" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg';">
+                <img src="${finalThumbSrc}" alt="${c.name}" class="cat-thumb" onerror="this.onerror=null;this.src='${catFallback}';">
             </td>
             <td>
                 <span class="badge badge-neutral font-mono">${c.name}</span>

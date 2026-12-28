@@ -232,9 +232,12 @@
                 }
                 try {
                     const tok = C.getToken();
-                    const res = await fetch(`/api/notifications/user/${encodeURIComponent(uid)}`, { headers: tok ? { "Authorization": `Bearer ${tok}` } : {}, cache: "no-store" });
+                    const res = await fetch(`/api/notifications/user/${encodeURIComponent(uid)}?service_type=meat_seafood`, { headers: tok ? { "Authorization": `Bearer ${tok}` } : {}, cache: "no-store" });
                     const d = await res.json().catch(() => ({}));
-                    const list = (Array.isArray(d.notifications) ? d.notifications : []).filter(n => !n.service_type || String(n.service_type).toLowerCase() !== "daily_essentials");
+                    const list = (Array.isArray(d.notifications) ? d.notifications : []).filter(n => {
+                        const s = String(n.service_type || "").toLowerCase().trim();
+                        return s === "meat_seafood" || s === "kc";
+                    });
                     if (!list.length) {
                         bodyEl.innerHTML = `<p style="font-size:13px;color:var(--kc-muted);">You're all caught up! Pre-order updates and slot reminders appear here.</p>`;
                         return;
@@ -349,7 +352,7 @@
                             <a href="/index.html">Switch to Thulirva (Dairy &amp; Groceries)</a>
                             <p style="font-size:13px;color:rgba(220,229,229,0.78);margin:10px 0 0;">
                                 Support: +91 93606 71533<br>
-                                support@thulirva.com
+                                support@kariandcatch.com
                             </p>
                         </div>
                     </div>
@@ -455,13 +458,12 @@
                     const key = cat.name || cat.slug;
                     const title = cat.displayName || cat.display_name || cat.name;
                     const active = String(activeCat || "").toLowerCase() === String(key || "").toLowerCase();
-                    const img = C.normalizeImg(cat.image || cat.category_image);
-                    const isLogoOnly = img.includes("meat_seafood_logo");
+                    const img = C.resolveKcProductImage(cat.image || cat.category_image, title, cat.slug || key);
                     const count = Number(cat.itemCount || 0);
                     return `
                         <button type="button" class="kc-cat-card ${active ? "active" : ""}" data-cat-key="${C.esc(key)}">
                             <div class="kc-cat-icon">
-                                ${isLogoOnly ? (cat.emoji || "🥩") : `<img src="${C.esc(img)}" alt="${C.esc(title)}" loading="lazy" onerror="this.parentElement.textContent='${C.esc(cat.emoji || "🥩")}'">`}
+                                <img src="${C.esc(img)}" alt="${C.esc(title)}" loading="lazy" onerror="this.parentElement.textContent='${C.esc(cat.emoji || "🥩")}'">
                             </div>
                             <span class="kc-cat-name">${C.esc(title)}</span>
                             <span class="kc-cat-count">${count} item${count !== 1 ? "s" : ""}</span>
@@ -481,7 +483,8 @@
     function buildProductCard(product) {
         const card = document.createElement("article");
         card.className = "kc-card";
-        const img = C.normalizeImg(product.image || product.image_url);
+        const img = C.resolveKcProductImage(product.image || product.image_url, product.name, product.category || product.category_name);
+        const fallbackImg = C.resolveKcProductImage("", product.name, product.category || product.category_name);
         const mrp = Number(product.mrp || product.compare_price || 0);
         const price = Number(product.price || 0);
         const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
@@ -490,12 +493,11 @@
         const qty = existing ? Number(existing.quantity || 1) : 0;
         const itemKey = existing ? (existing._key || `${existing.id}__${existing.cut_type || ""}__${existing.cleaning_option || ""}`) : `${product.id}____`;
 
-        const isLogoPlaceholder = /kari_and_catch_logo|meat_seafood_logo/i.test(img);
         card.innerHTML = `
             <span class="kc-card-badge">${C.esc(product.badge || "Pre-Order Fresh")}</span>
             <button type="button" class="kc-card-wish" aria-label="Save item" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button>
             <a href="/kc/product.html?id=${encodeURIComponent(product.id)}" class="kc-card-media">
-                <img src="${C.esc(img)}" alt="${C.esc(product.name)}" class="${isLogoPlaceholder ? "kc-img-contain" : ""}" loading="lazy" onerror="this.classList.add('kc-img-contain');this.src='${C.KC_LOGO}'">
+                <img src="${C.esc(img)}" alt="${C.esc(product.name)}" loading="lazy" onerror="this.onerror=null;this.src='${C.esc(fallbackImg)}'">
             </a>
             <div class="kc-card-body">
                 <a href="/kc/product.html?id=${encodeURIComponent(product.id)}">
@@ -589,7 +591,7 @@
             mount.innerHTML = `
                 <div class="kc-detail-grid">
                     <div class="kc-detail-img">
-                        <img src="${C.esc(C.normalizeImg(p.image || p.image_url))}" alt="${C.esc(p.name)}" onerror="this.src='${C.KC_LOGO}'">
+                        <img src="${C.esc(C.resolveKcProductImage(p.image || p.image_url, p.name, p.category || p.category_name))}" alt="${C.esc(p.name)}" onerror="this.onerror=null;this.src='${C.esc(C.resolveKcProductImage("", p.name, p.category || p.category_name))}'">
                     </div>
                     <div>
                         <span class="kc-fresh-tag">${C.esc(p.category || "Kari & Catch")} &bull; Pre-Order Fresh</span>
@@ -667,7 +669,7 @@
                             const key = item._key || `${item.id}__${item.cut_type || ""}__${item.cleaning_option || ""}`;
                             return `
                                 <div class="kc-cart-item">
-                                    <img src="${C.esc(C.normalizeImg(item.image))}" alt="${C.esc(item.name)}" class="kc-cart-thumb" onerror="this.src='${C.KC_LOGO}'">
+                                    <img src="${C.esc(C.resolveKcProductImage(item.image, item.name, item.category))}" alt="${C.esc(item.name)}" class="kc-cart-thumb" onerror="this.onerror=null;this.src='${C.esc(C.resolveKcProductImage("", item.name, item.category))}'">
                                     <div style="min-width:0;">
                                         <div style="font-weight:700;font-size:14.5px;">${C.esc(item.name)}</div>
                                         <div style="font-size:12px;color:var(--kc-muted);">${C.esc(item.weight || "500 g")}${item.cut_type ? ` &bull; ${C.esc(item.cut_type)}` : ""}${item.cleaning_option ? ` &bull; ${C.esc(item.cleaning_option)}` : ""}</div>
@@ -826,7 +828,7 @@
                 navigator.clipboard?.writeText(upiId).then(() => C.toast("UPI ID copied")).catch(() => C.toast(upiId));
             });
         }
-        fetch("/api/payment-qr").then(r => r.json()).then(d => {
+        fetch("/api/config/payment-qr?service_type=meat_seafood").then(r => r.json()).then(d => {
             const qr = d?.qr || d?.data || d;
             if (qr?.qr_image_url) { const img = document.getElementById("kcUpiQrImg"); if (img) img.src = qr.qr_image_url; }
             if (qr?.upi_id) { const txt = document.getElementById("kcUpiIdText"); if (txt) txt.textContent = qr.upi_id; }
@@ -1012,7 +1014,7 @@
                 name: it.product_name || it.name || "KC Cut",
                 price: Number(it.price || 0),
                 weight: it.weight || "500 g",
-                image: it.image || it.image_url || C.KC_LOGO,
+                image: C.resolveKcProductImage(it.image || it.image_url, it.product_name || it.name, it.category),
                 category: it.category || "Meat & Seafood"
             }, {
                 quantity: Math.max(1, Number(it.quantity || 1)),

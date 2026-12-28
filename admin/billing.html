@@ -112,9 +112,10 @@ async function loadCatalog() {
         grid.innerHTML = !catalog.length
             ? `<div style="color:#59655B;">No active products in ${service === "meat_seafood" ? "Kari & Catch" : "Thulirva"}.</div>`
             : catalog.map(p => {
-                const img = p.image ? (p.image.startsWith("/") || p.image.startsWith("http") ? p.image : `/${p.image}`) : "../assets/images/thulirva-favicon-192.png";
+                const fallback = service === "meat_seafood" ? "/assets/images/products/kc_fresh_chicken.jpg" : "../assets/images/thulirva-favicon-192.png";
+                const img = p.image ? (p.image.startsWith("/") || p.image.startsWith("http") ? p.image : `/${p.image}`) : fallback;
                 return `<div class="pos-item" onclick="addToCart(${p.id})">
-                    <img src="${esc(img)}" onerror="this.src='../assets/images/thulirva-favicon-192.png'" alt="">
+                    <img src="${esc(img)}" onerror="this.onerror=null;this.src='${fallback}'" alt="">
                     <strong>${esc(p.name)}</strong>
                     <small>₹${Number(p.price || 0).toFixed(2)} • Stock: ${p.stock ?? 0}${p.tax_rate ? ` • Tax ${p.tax_rate}%` : ""}</small>
                 </div>`;

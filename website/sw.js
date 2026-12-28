@@ -1,4 +1,4 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-31g";
+const CACHE_VERSION = "thulirva-kc-v2026-12-31h";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -28,7 +28,18 @@ const SHELL_ASSETS = [
   "/manifest.json",
   "/thulirva-favicon-192.png",
   "/thulirva-meat-favicon-192.png",
-  "/assets/images/kari_and_catch_logo.png"
+  "/assets/images/thulirva-favicon-512.png",
+  "/assets/images/kari_and_catch_logo.png",
+  "/assets/images/banners/kc_hero_banner.jpg",
+  "/assets/images/products/kc_fresh_chicken.jpg",
+  "/assets/images/products/kc_country_chicken.jpg",
+  "/assets/images/products/kc_mutton.jpg",
+  "/assets/images/products/kc_seer_fish.jpg",
+  "/assets/images/products/kc_prawns.jpg",
+  "/assets/images/products/kc_blue_crab.jpg",
+  "/assets/images/products/kc_malabar_chicken_fry.jpg",
+  "/assets/images/products/country_eggs.jpg",
+  "/assets/images/products/white_eggs.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -72,13 +83,16 @@ self.addEventListener("push", (event) => {
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch (_) {}
+  const isKcPush = (data.data && data.data.service_type === "meat_seafood") || /kari\s*&\s*catch/i.test(data.title || "");
+  const fallbackIcon = isKcPush ? "/thulirva-meat-favicon-192.png" : "/thulirva-favicon-192.png";
+  const fallbackUrl = isKcPush ? "/kc/account.html" : "/pages/account.html";
 
   event.waitUntil(
-    self.registration.showNotification(data.title || "THULIRVA", {
+    self.registration.showNotification(data.title || (isKcPush ? "Kari & Catch" : "THULIRVA"), {
       body: data.body || "",
-      icon: data.icon || "/thulirva-favicon-192.png",
-      badge: "/thulirva-favicon-192.png",
-      data: data.data || { url: data.url || "/pages/account.html" }
+      icon: data.icon || fallbackIcon,
+      badge: data.badge || fallbackIcon,
+      data: data.data || { url: data.url || fallbackUrl }
     })
   );
 });
