@@ -878,6 +878,19 @@
     object-position: center;
 }
 
+.kc-card-badge.kc-badge-oos {
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    border-color: #DC2626 !important;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+.kc-card-media.kc-media-oos img {
+    opacity: 0.55;
+    filter: grayscale(25%);
+}
+
 .kc-card-media img.kc-img-contain {
     object-fit: contain;
     padding: 12px;

@@ -1065,6 +1065,9 @@ section { padding: 84px 0; }
 
 .product-badge.fresh { background: var(--medium-green); }
 .product-badge.sale  { background: #e05a2b; }
+.product-badge.oos   { background: #dc2626 !important; color: #ffffff !important; font-weight: 800; letter-spacing: 0.4px; }
+.product-image.oos img { opacity: 0.55; filter: grayscale(25%); }
+.add-to-cart.btn-oos:disabled { background: #dc2626 !important; color: #ffffff !important; opacity: 0.85; cursor: not-allowed; }
 
 .product-wishlist {
     position: absolute;

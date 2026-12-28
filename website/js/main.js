@@ -423,15 +423,15 @@ function buildProductCard(product, isShop = false) {
     const isKcMeat = product.service_type === "meat_seafood" || activeSvc === "meat_seafood";
     const isMilkSub = !isKcMeat && (product.category === 'Milk' || (product.name && product.name.toLowerCase().includes('milk')));
     const subHref = isPagesDir ? 'subscriptions.html' : 'pages/subscriptions.html';
-    const inStock = product.in_stock !== false && (product.stock === undefined || Number(product.stock) > 0);
+    const inStock = product.in_stock !== false && product.manual_out_of_stock !== true && (product.stock === undefined || Number(product.stock) > 0);
     const currentCart = (typeof getCart === "function") ? getCart() : [];
     const existingItem = currentCart.find(i => String(i.id) === String(product.id));
     const currentQty = existingItem ? Number(existingItem.quantity || 1) : 0;
 
     card.innerHTML = `
-        ${product.badge ? `<div class="product-badge fresh">${product.badge}</div>` : (isKcMeat ? `<div class="product-badge fresh">Pre-Order Fresh</div>` : "")}
+        ${!inStock ? `<div class="product-badge oos">OUT OF STOCK</div>` : (product.badge ? `<div class="product-badge fresh">${product.badge}</div>` : (isKcMeat ? `<div class="product-badge fresh">Pre-Order Fresh</div>` : ""))}
         <button class="product-wishlist" title="Add to Wishlist" onclick="toggleWishlist(this)" type="button">♡</button>
-        <a href="${productHref}" class="product-image">
+        <a href="${productHref}" class="product-image${inStock ? "" : " oos"}">
             ${imgSrc
                 ? `<img src="${imgSrc}" alt="${product.name}" loading="lazy" onerror="this.onerror=null;var d=document.createElement('div');d.className='product-emoji';d.textContent='${emoji}';this.replaceWith(d);">`
                 : `<div class="product-emoji">${emoji}</div>`}
@@ -454,14 +454,14 @@ function buildProductCard(product, isShop = false) {
                     : (product.mrp ? `<span class="product-old-price">₹${product.mrp}</span>` : "")}
             </div>
             <div class="product-actions">
-                ${isKcMeat && currentQty > 0 ? `
+                ${isKcMeat && currentQty > 0 && inStock ? `
                     <div class="kc-qty-stepper" data-pid="${product.id}">
                         <button type="button" class="kc-qty-dec" aria-label="Decrease">−</button>
                         <span class="kc-qty-val">${currentQty}</span>
                         <button type="button" class="kc-qty-inc" aria-label="Increase">+</button>
                     </div>
                 ` : `
-                    <button class="add-to-cart btn-add-cart" id="btn-${product.id}" type="button" ${!inStock ? "disabled" : ""}>${inStock ? (isKcMeat ? "+ ADD" : "Add to Cart") : "Unavailable"}</button>
+                    <button class="add-to-cart btn-add-cart${inStock ? "" : " btn-oos"}" id="btn-${product.id}" type="button" ${!inStock ? "disabled" : ""}>${inStock ? (isKcMeat ? "+ ADD" : "Add to Cart") : "OUT OF STOCK"}</button>
                 `}
                 ${!isKcMeat ? (isMilkSub ? `
                     <a href="${subHref}" class="sub-card-btn" title="Subscribe daily morning">

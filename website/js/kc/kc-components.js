@@ -487,15 +487,15 @@
         const mrp = Number(product.mrp || product.compare_price || 0);
         const price = Number(product.price || 0);
         const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
-        const inStock = product.in_stock !== false && (product.stock === undefined || Number(product.stock) > 0);
+        const inStock = product.in_stock !== false && product.manual_out_of_stock !== true && (product.stock === undefined || Number(product.stock) > 0);
         const existing = C.getCart().find(i => Number(i.id) === Number(product.id));
         const qty = existing ? Number(existing.quantity || 1) : 0;
         const itemKey = existing ? (existing._key || `${existing.id}__${existing.cut_type || ""}__${existing.cleaning_option || ""}`) : `${product.id}____`;
 
         card.innerHTML = `
-            <span class="kc-card-badge">${C.esc(product.badge || "Pre-Order Fresh")}</span>
+            <span class="kc-card-badge ${inStock ? "" : "kc-badge-oos"}">${inStock ? C.esc(product.badge || "Pre-Order Fresh") : "OUT OF STOCK"}</span>
             <button type="button" class="kc-card-wish" aria-label="Save item" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button>
-            <a href="/kc/product.html?id=${encodeURIComponent(product.id)}" class="kc-card-media">
+            <a href="/kc/product.html?id=${encodeURIComponent(product.id)}" class="kc-card-media ${inStock ? "" : "kc-media-oos"}">
                 ${img ? `<img src="${C.esc(img)}" alt="${C.esc(product.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:32px;opacity:.55;&quot;>🥩</span>'">` : `<span style="font-size:32px;opacity:.55;">🥩</span>`}
             </a>
             <div class="kc-card-body">
@@ -521,7 +521,7 @@
             const curQty = found ? Number(found.quantity || 1) : 0;
             const curKey = found ? (found._key || `${found.id}__${found.cut_type || ""}__${found.cleaning_option || ""}`) : itemKey;
             if (!inStock) {
-                actionSlot.innerHTML = `<button type="button" class="kc-add-btn" disabled>Unavailable</button>`;
+                actionSlot.innerHTML = `<button type="button" class="kc-add-btn" disabled>OUT OF STOCK</button>`;
                 return;
             }
             if (curQty > 0) {
@@ -586,11 +586,13 @@
             const cleans = Array.isArray(p.cleaning_options) ? p.cleaning_options : [];
             const mrp = Number(p.mrp || p.compare_price || 0);
             const price = Number(p.price || 0);
+            const inStock = p.in_stock !== false && p.manual_out_of_stock !== true && (p.stock === undefined || Number(p.stock) > 0);
 
             mount.innerHTML = `
                 <div class="kc-detail-grid">
-                    <div class="kc-detail-img">
-                        ${(() => { const dImg = C.resolveKcProductImage(p.image || p.image_url); return dImg ? `<img src="${C.esc(dImg)}" alt="${C.esc(p.name)}" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:48px;opacity:.55;&quot;>🥩</span>'">` : `<span style="font-size:48px;opacity:.55;">🥩</span>`; })()}
+                    <div class="kc-detail-img ${inStock ? "" : "kc-media-oos"}" style="position:relative;">
+                        ${!inStock ? `<span class="kc-card-badge kc-badge-oos" style="z-index:2;">OUT OF STOCK</span>` : ""}
+                        ${(() => { const dImg = C.resolveKcProductImage(p.image || p.image_url); return dImg ? `<img src="${C.esc(dImg)}" alt="${C.esc(p.name)}" style="${inStock ? "" : "opacity:.55;filter:grayscale(25%);"}" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:48px;opacity:.55;&quot;>🥩</span>'">` : `<span style="font-size:48px;opacity:.55;">🥩</span>`; })()}
                     </div>
                     <div>
                         <span class="kc-fresh-tag">${C.esc(p.category || "Kari & Catch")} &bull; Pre-Order Fresh</span>
@@ -601,6 +603,7 @@
                             ${mrp > price ? `<span class="kc-mrp" style="font-size:15px;">₹${mrp}</span>` : ""}
                             <span class="kc-cat-count" style="margin-left:auto;">Net Weight: ${C.esc(p.weight || "500 g")}</span>
                         </div>
+                        ${!inStock ? `<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#3A1A1A;border:1px solid #DC2626;color:#FCA5A5;font-size:13px;font-weight:700;">Currently Out of Stock — this item is temporarily unavailable for ordering.</div>` : ""}
                         ${(cuts.length || cleans.length) ? `
                         <div class="kc-cut-box">
                             <h3 class="kc-h3" style="margin-bottom:10px;color:var(--kc-primary);">Customize Cut &amp; Cleaning</h3>
@@ -608,12 +611,14 @@
                             ${cleans.length ? `<div class="kc-field" style="margin-bottom:0;"><label for="kcCleanSel">Cleaning Option</label><select id="kcCleanSel" class="kc-select">${cleans.map(c => `<option value="${C.esc(c)}">${C.esc(c)}</option>`).join("")}</select></div>` : ""}
                         </div>` : ""}
                         <div style="display:flex;gap:12px;align-items:center;margin-top:16px;">
+                            ${inStock ? `
                             <div class="kc-stepper" style="width:120px;height:44px;">
                                 <button type="button" id="kcDetDec">−</button>
                                 <span id="kcDetQty">1</span>
                                 <button type="button" id="kcDetInc">+</button>
                             </div>
-                            <button type="button" class="kc-btn kc-btn-primary" id="kcDetAdd" style="flex:1;">Add to Cart</button>
+                            <button type="button" class="kc-btn kc-btn-primary" id="kcDetAdd" style="flex:1;">Add to Cart</button>` : `
+                            <button type="button" class="kc-btn kc-btn-primary" id="kcDetAdd" disabled style="flex:1;background:#3A1A1A;color:#FCA5A5;border:1px solid #DC2626;cursor:not-allowed;opacity:0.9;">OUT OF STOCK</button>`}
                         </div>
                         <div style="margin-top:14px;font-size:12.5px;color:var(--kc-muted);">
                             Prepared fresh before dispatch &bull; Select your delivery date &amp; time slot at checkout.
@@ -623,13 +628,18 @@
             `;
             let qty = 1;
             const qEl = document.getElementById("kcDetQty");
-            document.getElementById("kcDetDec").addEventListener("click", () => { if (qty > 1) qEl.textContent = --qty; });
-            document.getElementById("kcDetInc").addEventListener("click", () => { qEl.textContent = ++qty; });
-            document.getElementById("kcDetAdd").addEventListener("click", () => {
-                const cut = (document.getElementById("kcCutSel") || {}).value || "";
-                const clean = (document.getElementById("kcCleanSel") || {}).value || "";
-                C.addToCart(p, { quantity: qty, cut_type: cut, cleaning_option: clean });
-            });
+            const decBtn = document.getElementById("kcDetDec");
+            const incBtn = document.getElementById("kcDetInc");
+            if (decBtn && qEl) decBtn.addEventListener("click", () => { if (qty > 1) qEl.textContent = --qty; });
+            if (incBtn && qEl) incBtn.addEventListener("click", () => { qEl.textContent = ++qty; });
+            const addBtn = document.getElementById("kcDetAdd");
+            if (addBtn && inStock) {
+                addBtn.addEventListener("click", () => {
+                    const cut = (document.getElementById("kcCutSel") || {}).value || "";
+                    const clean = (document.getElementById("kcCleanSel") || {}).value || "";
+                    C.addToCart(p, { quantity: qty, cut_type: cut, cleaning_option: clean });
+                });
+            }
         } catch (_) {
             mount.innerHTML = renderKCEmptyState({
                 icon: "⚠️",
