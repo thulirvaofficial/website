@@ -1,18 +1,24 @@
-const CACHE_VERSION = "thulirva-kc-v2026-12-31i";
+const CACHE_VERSION = "thulirva-kc-v2026-12-31j";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
+  "/offline.html",
   "/pages/shop.html",
   "/pages/cart.html",
   "/pages/checkout.html",
   "/pages/orders.html",
   "/pages/account.html",
+  "/pages/download-app.html",
   "/css/style.css",
   "/css/festive-engine.css",
   "/js/dual-service.js",
   "/js/festive-engine.js",
+  "/js/smart-install.js",
+  "/js/membership-benefits.js",
   "/js/main.js",
   "/kc/index.html",
+  "/kc/download.html",
+  "/kc/manifest.json",
   "/kc/shop.html",
   "/kc/product.html",
   "/kc/cart.html",
@@ -74,7 +80,11 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match(url.pathname)))
+      .catch(() => caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        if (event.request.mode === "navigate") return caches.match("/offline.html");
+        return caches.match(url.pathname);
+      }))
   );
 });
 

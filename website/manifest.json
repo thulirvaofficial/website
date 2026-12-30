@@ -1,12 +1,12 @@
 {
-  "name": "THULIRVA – Daily Essentials & Meat & Seafood",
+  "name": "THULIRVA - Dairy, Vegetables & Farm Essentials",
   "short_name": "THULIRVA",
-  "description": "Shop fresh cow milk, pure cow ghee, eggs, groceries, and custom-cut Meat & Seafood pre-orders from THULIRVA across Chennai and Kanchipuram.",
+  "description": "Shop fresh cow milk, pure cow ghee, eggs, vegetables, and farm groceries from THULIRVA across Chennai and Kanchipuram.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FDFBF7",
-  "theme_color": "#1E3D2F",
+  "background_color": "#F7F6EB",
+  "theme_color": "#174F38",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -20,6 +20,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

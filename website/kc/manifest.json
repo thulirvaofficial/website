@@ -1,0 +1,25 @@
+{
+  "name": "Kari & Catch - Fresh Meat & Seafood",
+  "short_name": "Kari & Catch",
+  "description": "Order freshly cut chicken, country chicken, mutton, fish, prawns, crabs, and eggs from Kari & Catch.",
+  "start_url": "/kc/index.html",
+  "scope": "/kc/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/thulirva-meat-favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/kari_and_catch_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

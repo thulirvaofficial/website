@@ -295,6 +295,15 @@
                     <div id="uploadProgressText" style="font-size:12px; color:#123F2B; font-weight:700; margin-top:4px; display:none;">Uploading: 0%</div>
                 </div>
 
+                <div style="margin-bottom: 12px;">
+                    <label class="form-label">Target App <span style="color:#C62828;">*</span></label>
+                    <select id="inputAppKey" class="form-control">
+                        <option value="thulirva">THULIRVA Customer App (com.thulirva.thulirva_app)</option>
+                        <option value="kc">Kari &amp; Catch (KC) Release Channel</option>
+                        <option value="delivery">Thulirva Delivery Partner App (com.thulirva.thulirva_delivery_app)</option>
+                        <option value="admin">Thulirva Admin App (com.thulirva.thulirva_admin)</option>
+                    </select>
+                </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                     <div>
                         <label class="form-label">Version Number <span style="color:#C62828;">*</span></label>
@@ -678,6 +687,7 @@ async function handleUploadSubmit(e) {
 
     const formData = new FormData();
     formData.append("apk_file", selectedFile);
+    formData.append("app_key", (document.getElementById("inputAppKey") || {}).value || "thulirva");
     formData.append("version", version);
     formData.append("version_code", versionCode);
     formData.append("release_title", title);

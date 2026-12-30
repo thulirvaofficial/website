@@ -348,12 +348,19 @@
                             <span class="spec-label">Package Name:</span>
                             <span class="spec-value" style="font-family: monospace; font-size: 12px;">com.thulirva.thulirva_app</span>
                         </div>
+                        <div class="spec-item">
+                            <span class="spec-label">SHA-256:</span>
+                            <span class="spec-value" id="specChecksum" style="font-family: monospace; font-size: 10.5px; word-break: break-all; max-width: 190px; text-align: right;">—</span>
+                        </div>
                     </div>
 
                     <a id="btnDownload" href="/api/app/releases/download" class="btn-download-apk">
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Download Android APK
                     </a>
+                    <button type="button" onclick="if(window.openSmartInstallGuide) window.openSmartInstallGuide(false);" style="margin-top:10px;width:100%;padding:11px 16px;border-radius:10px;border:1px solid rgba(230,185,67,0.65);background:rgba(255,255,255,0.08);color:#F7D97B;font-weight:700;cursor:pointer;font-size:13.5px;">
+                        iPhone / iPad? View Add to Home Screen Guide
+                    </button>
 
                     <!-- Scan to Download QR Code -->
                     <div class="qr-section">
@@ -514,6 +521,7 @@
 <script src="../js/connectivity.js?v=20261222dl"></script>
 <script src="../js/main.js?v=20261222dl"></script>
 <script src="../js/ai-assistant.js?v=20261222dl"></script>
+<script src="/js/smart-install.js"></script>
 
 <script>
 // Toggle FAQ
@@ -535,15 +543,17 @@ async function fetchLatestRelease() {
             document.getElementById("specVersion").innerText = `v${rel.version}`;
             document.getElementById("specSize").innerText = rel.file_size || "40 MB";
             document.getElementById("specDate").innerText = new Date(rel.release_date).toLocaleDateString("en-US", { year: 'numeric', month: 'short', day: 'numeric' });
+            const csEl = document.getElementById("specChecksum");
+            if (csEl && rel.checksum_sha256) csEl.innerText = rel.checksum_sha256;
 
             if (rel.release_notes && rel.release_notes.trim()) {
                 document.getElementById("whatsNewBox").style.display = "block";
                 document.getElementById("whatsNewText").innerText = rel.release_notes;
             }
 
-            // Update QR code to direct download URL
-            const fullDownloadUrl = window.location.origin + "/api/app/releases/download";
-            document.getElementById("qrCodeImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(fullDownloadUrl)}`;
+            // Update QR code to the device-aware HTTPS installation page
+            const fullInstallPageUrl = window.location.origin + "/pages/download-app.html";
+            document.getElementById("qrCodeImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(fullInstallPageUrl)}`;
         }
     } catch (e) {
         console.warn("Could not fetch release info, using default fallback:", e);
