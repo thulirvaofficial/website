@@ -58,50 +58,136 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css?v=20261230">
     <style>
+        .sub-plans-carousel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+            gap: 20px;
+        }
+        @media (max-width: 767px) {
+            .sub-plans-carousel {
+                display: flex;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                gap: 12px;
+                padding: 4px 16px 14px;
+                margin: 0 -16px;
+                scrollbar-width: none;
+            }
+            .sub-plans-carousel::-webkit-scrollbar { display: none; }
+            .sub-plans-carousel .sub-plan-card {
+                flex: 0 0 min(80vw, 296px);
+                scroll-snap-align: start;
+            }
+        }
+        .sub-tab-bar {
+            display: flex;
+            background: #F4F8F3;
+            border: 1px solid #E1ECE0;
+            border-radius: 14px;
+            padding: 4px;
+            gap: 4px;
+            max-width: 420px;
+            margin: 0 auto 14px;
+            scroll-margin-top: 88px;
+        }
+        .sub-tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #285139;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background .18s, color .18s;
+        }
+        .sub-tab-btn.active {
+            background: #174B36;
+            color: #FFFFFF;
+        }
+        .sub-filter-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 2px 10px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+            justify-content: center;
+        }
+        @media (max-width: 640px) {
+            .sub-filter-strip { justify-content: flex-start; }
+        }
+        .sub-filter-strip::-webkit-scrollbar { display: none; }
+        .sub-filter-chip {
+            flex: 0 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #DCE6DC;
+            color: #285139;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .sub-filter-chip.active {
+            background: #174B36;
+            border-color: #174B36;
+            color: #FFFFFF;
+        }
         .sub-plan-card {
             background: white;
-            border-radius: var(--radius-lg);
-            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            border: 1px solid #E4ECE3;
             overflow: hidden;
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
             transition: transform .2s, box-shadow .2s;
             display: flex;
             flex-direction: column;
             position: relative;
         }
         .sub-plan-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--forest-green);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(23, 75, 54, 0.08);
+            border-color: #B7D3B5;
         }
         .sub-plan-badge {
             position: absolute;
-            top: 14px;
-            right: 14px;
-            background: var(--gold);
-            color: var(--forest-green);
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 20px;
+            top: 10px;
+            right: 10px;
+            background: #F3E2AC;
+            color: #174B36;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
             text-transform: uppercase;
-            letter-spacing: .5px;
+            letter-spacing: .4px;
             z-index: 2;
         }
-        .sub-plan-img {
+        .sub-plan-img-wrap {
             width: 100%;
-            aspect-ratio: 4 / 3;
-            height: auto;
-            max-height: 240px;
-            object-fit: contain;
-            object-position: center;
-            background: #FFFFFF;
-            padding: 10px;
-            border-bottom: 1px solid var(--border);
+            height: 176px;
+            background: #F4F8F3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
             box-sizing: border-box;
+            border-bottom: 1px solid #EBF1EA;
+        }
+        .sub-plan-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+            display: block;
         }
         .sub-plan-body {
-            padding: 22px;
+            padding: 14px;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -262,10 +348,25 @@
 </section>
 
 <!-- SUBSCRIPTION PLANS SECTION (FIRST SCREEN — IMMEDIATELY BELOW HEADING) -->
-<section id="plansSection" style="background:var(--light-cream); padding:28px 0 52px;">
+<section id="plansSection" style="background:#FCFCFA; padding:22px 0 44px; scroll-margin-top:80px;">
     <div class="container">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(275px, 1fr)); gap:20px;" id="subscriptionPlansGrid">
-            <div class="loading" style="grid-column:1/-1;"></div>
+        <div class="sub-tab-bar" role="tablist">
+            <button type="button" class="sub-tab-btn active" id="tabBtnPlans" onclick="switchSubTab('plans')">Subscriptions</button>
+            <button type="button" class="sub-tab-btn" id="tabBtnMine" onclick="switchSubTab('mine')">My Subscriptions</button>
+        </div>
+        <div id="subPlansViewWrap">
+            <div class="sub-filter-strip" id="subFilterStrip">
+                <button type="button" class="sub-filter-chip active" onclick="filterSubPlans('All', this)">All Plans</button>
+                <button type="button" class="sub-filter-chip" onclick="filterSubPlans('Milk', this)">Fresh Cow Milk</button>
+                <button type="button" class="sub-filter-chip" onclick="filterSubPlans('Paneer', this)">Paneer &amp; Ghee</button>
+                <button type="button" class="sub-filter-chip" onclick="filterSubPlans('Curd', this)">Thick Curd</button>
+            </div>
+            <div class="sub-plans-carousel" id="subscriptionPlansGrid">
+                <div class="loading" style="grid-column:1/-1;"></div>
+            </div>
+        </div>
+        <div id="subMineViewWrap" style="display:none; max-width:860px; margin:0 auto;">
+            <div id="mySubscriptionsList"></div>
         </div>
     </div>
 </section>
@@ -682,38 +783,37 @@ function renderPlansGrid(plans) {
         const isOutOfStock = p.stock === 0 || p.in_stock === false || String(p.availability_status || "").toLowerCase() === "out_of_stock" || String(p.status || "").toLowerCase() === "out_of_stock";
         card.innerHTML = `
             ${isOutOfStock
-                ? `<span class="sub-plan-badge" style="left:14px; right:auto; background:#C62828; color:#FFFFFF;">OUT OF STOCK</span>`
+                ? `<span class="sub-plan-badge" style="left:10px; right:auto; background:#C62828; color:#FFFFFF;">OUT OF STOCK</span>`
                 : (p.badge ? `<span class="sub-plan-badge">${p.badge}</span>` : "")}
-            <img src="${img}" alt="${p.product_name}" class="sub-plan-img" style="width:100%; height:195px; object-fit:contain; background:#FAF7EE; padding:12px; box-sizing:border-box; display:block; ${isOutOfStock ? 'opacity:0.55;' : ''}" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg'">
-            <div class="sub-plan-body" style="padding:16px; display:flex; flex-direction:column; flex:1;">
+            <div class="sub-plan-img-wrap">
+                <img src="${img}" alt="${p.product_name}" class="sub-plan-img" style="${isOutOfStock ? 'opacity:0.55;' : ''}" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg'">
+            </div>
+            <div class="sub-plan-body">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                    <span style="font-size:11px; font-weight:800; color:#A88228; text-transform:uppercase; letter-spacing:0.06em;">${p.frequency || 'Daily Morning'}</span>
-                    ${savings > 0 && !isOutOfStock ? `<span style="font-size:10.5px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px;">Save ₹${savings}</span>` : ""}
+                    <span style="font-size:10.5px; font-weight:800; color:#8A6D22; text-transform:uppercase; letter-spacing:0.05em;">${p.frequency || 'Daily Morning'}</span>
+                    ${savings > 0 && !isOutOfStock ? `<span style="font-size:10px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 7px; border-radius:999px;">Save ₹${savings}</span>` : ""}
                 </div>
-                <h3 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:17.5px; font-weight:800; color:var(--forest-green); margin:0 0 6px; line-height:1.25;">
+                <h3 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:16.5px; font-weight:800; color:var(--forest-green); margin:0 0 4px; line-height:1.25;">
                     ${p.product_name}
                 </h3>
-                <div style="font-size:12.5px; color:#4F6454; font-weight:600; margin-bottom:8px;">
+                <div style="font-size:12px; color:#4F6454; font-weight:600; margin-bottom:6px;">
                     ${dailyQty ? `<strong>${dailyQty}</strong> &bull; ` : ""}<strong>${days} Days</strong> (${p.time_period || `${days} Days`})
                 </div>
-                <p style="font-size:12.5px; color:var(--text-mid); line-height:1.45; margin:0 0 12px; flex:1;">
-                    ${p.description || 'Fresh farm-sourced goodness delivered before 7:00 AM.'}
-                </p>
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid var(--border-light); padding-top:12px; margin-bottom:12px; gap:8px;">
-                    <div>
-                        <span style="font-size:22px; font-weight:800; color:var(--forest-green);">₹${Number(p.price || 0).toLocaleString()}</span>
-                        ${savings > 0 ? `<del style="font-size:12.5px; color:var(--text-muted); margin-left:5px;">₹${Number(p.original_price || 0).toLocaleString()}</del>` : ""}
-                        ${dailyPrice !== null ? `<div style="font-size:11.5px; color:#546458; font-weight:700;">≈ ₹${dailyPrice}/day equivalent</div>` : ""}
+                <div style="display:inline-flex; align-self:flex-start; align-items:center; font-size:10.5px; color:#1E5631; font-weight:700; background:#EEF6EC; padding:3px 8px; border-radius:8px; margin-bottom:10px;">
+                    ✓ Free Morning Delivery
+                </div>
+                <div style="margin-top:auto; border-top:1px solid #EEF2EC; padding-top:10px; margin-bottom:10px;">
+                    <div style="display:flex; align-items:baseline; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:20px; font-weight:800; color:var(--forest-green);">₹${Number(p.price || 0).toLocaleString()}</span>
+                        ${savings > 0 ? `<del style="font-size:12px; color:var(--text-muted);">₹${Number(p.original_price || 0).toLocaleString()}</del>` : ""}
+                        ${dailyPrice !== null ? `<span style="font-size:11px; color:#546458; font-weight:700;">≈ ₹${dailyPrice}/day</span>` : ""}
                     </div>
-                    <span style="font-size:11px; color:#166534; font-weight:700; background:#e8f5e9; padding:3px 8px; border-radius:12px; white-space:nowrap;">
-                        ✓ Free Delivery
-                    </span>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-outline" style="flex:1; padding:10px 8px; font-size:12.5px; font-weight:700;" ${isOutOfStock ? 'disabled' : ''} onclick="addSubPlanToCart(${p.id})">
+                    <button type="button" class="btn btn-outline" style="flex:1; padding:9px 6px; font-size:12px; font-weight:700; border-radius:10px;" ${isOutOfStock ? 'disabled' : ''} onclick="addSubPlanToCart(${p.id})">
                         ${isOutOfStock ? 'Unavailable' : '+ Cart'}
                     </button>
-                    <button type="button" class="btn btn-primary" style="flex:1.7; text-align:center; padding:10px 12px; font-size:13px; font-weight:800;" ${isOutOfStock ? 'disabled' : ''} onclick="openBuySubModal(${p.id})">
+                    <button type="button" class="btn btn-primary" style="flex:1.7; text-align:center; padding:9px 10px; font-size:12.5px; font-weight:800; border-radius:10px;" ${isOutOfStock ? 'disabled' : ''} onclick="openBuySubModal(${p.id})">
                         ${isOutOfStock ? 'Out of Stock' : 'Subscribe →'}
                     </button>
                 </div>
@@ -721,6 +821,86 @@ function renderPlansGrid(plans) {
         `;
         grid.appendChild(card);
     });
+}
+
+let activeSubFilter = "All";
+function filterSubPlans(cat, btn) {
+    activeSubFilter = cat;
+    document.querySelectorAll(".sub-filter-chip").forEach(el => el.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const activePlans = (availablePlans || []).filter(p => (p.status === 'active' || p.is_active === true) && p.status !== 'inactive' && !p.is_archived);
+    const filtered = activePlans.filter(p => {
+        if (cat === "All") return true;
+        const nm = String(p.product_name || "").toLowerCase();
+        if (cat === "Milk") return nm.includes("milk");
+        if (cat === "Paneer") return nm.includes("paneer") || nm.includes("ghee");
+        if (cat === "Curd") return nm.includes("curd");
+        return true;
+    });
+    renderPlansGrid(filtered);
+}
+
+function switchSubTab(tab) {
+    const plansWrap = document.getElementById("subPlansViewWrap");
+    const mineWrap = document.getElementById("subMineViewWrap");
+    document.getElementById("tabBtnPlans")?.classList.toggle("active", tab === "plans");
+    document.getElementById("tabBtnMine")?.classList.toggle("active", tab === "mine");
+    if (plansWrap) plansWrap.style.display = tab === "plans" ? "block" : "none";
+    if (mineWrap) mineWrap.style.display = tab === "mine" ? "block" : "none";
+    if (tab === "mine") loadMySubscriptionsWeb();
+}
+
+async function loadMySubscriptionsWeb() {
+    const box = document.getElementById("mySubscriptionsList");
+    if (!box) return;
+    const token = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
+    if (!token) {
+        box.innerHTML = `<div style="text-align:center; padding:32px; background:#fff; border:1px solid #E4ECE3; border-radius:14px;"><p style="margin:0 0 12px; color:#546458;">Please sign in to view and manage your subscriptions.</p><a href="account.html" class="btn btn-primary">Sign In / My Account →</a></div>`;
+        return;
+    }
+    box.innerHTML = `<div class="loading" style="margin:24px auto;"></div>`;
+    try {
+        const res = await fetch(`/api/subscriptions/my?_t=${Date.now()}`, { headers: { "Authorization": `Bearer ${token}` }, cache: "no-store" });
+        const data = await res.json();
+        const subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+        if (!subs.length) {
+            box.innerHTML = `<div style="text-align:center; padding:32px; background:#fff; border:1px solid #E4ECE3; border-radius:14px;"><h3 style="margin:0 0 6px; color:#174B36;">No Active Subscriptions Yet</h3><p style="margin:0; color:#637668; font-size:13.5px;">Choose a daily dairy plan from the Subscriptions tab to get started.</p></div>`;
+            return;
+        }
+        box.innerHTML = subs.map(s => {
+            const st = String(s.status || "active").toLowerCase();
+            return `<div style="background:#fff; border:1px solid #E4ECE3; border-radius:14px; padding:16px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <strong style="color:#174B36; font-size:15px;">${s.product_name || 'Subscription'}</strong>
+                    <span style="font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; background:#EEF6EC; color:#1E5631; text-transform:uppercase;">${s.status || 'active'}</span>
+                </div>
+                <div style="font-size:12.5px; color:#546458; margin:6px 0 10px;">${s.time_period || ''} &bull; ${s.delivery_slot || ''} &bull; ₹${Number(s.total_price || 0).toLocaleString()}</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    ${st === 'active' ? `<button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:12px;" onclick="updateMySubStatus('${s.id}','pause')">Pause</button>` : ''}
+                    ${st === 'paused' ? `<button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="updateMySubStatus('${s.id}','resume')">Resume</button>` : ''}
+                    ${(st === 'active' || st === 'paused') ? `<button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:12px; color:#C62828; border-color:#F5C2C2;" onclick="updateMySubStatus('${s.id}','cancel')">Cancel</button>` : ''}
+                </div>
+            </div>`;
+        }).join("");
+    } catch {
+        box.innerHTML = `<div style="text-align:center; padding:24px; background:#fff; border:1px solid #F5C2C2; border-radius:14px; color:#C62828;">Unable to load subscriptions right now. Please try again.</div>`;
+    }
+}
+
+async function updateMySubStatus(subId, action) {
+    const token = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
+    if (!token) return;
+    try {
+        const res = await fetch(`/api/subscriptions/${encodeURIComponent(subId)}/${action}`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }
+        });
+        const data = await res.json();
+        showToast(data.message || `Subscription ${action} updated.`);
+        loadMySubscriptionsWeb();
+    } catch {
+        showToast(`Failed to ${action} subscription.`, "error");
+    }
 }
 
 function addSubPlanToCart(planId) {
