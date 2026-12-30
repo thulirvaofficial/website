@@ -46,6 +46,7 @@ const NAV_GROUPS = [
             { key: "inventory", label: "Inventory Management", url: "inventory.html", icon: "package" },
             { key: "meat-preorders", label: "Kari & Catch Pre-Orders", url: "meat-preorders.html", icon: "calendar-clock" },
             { key: "subscriptions", label: "Subscriptions", url: "subscriptions.html", icon: "calendar-clock" },
+            { key: "subscription-benefits", label: "Subscription Benefits & Offers", url: "subscription-benefits.html", icon: "gift" },
             { key: "payments", label: "Payment Verification", url: "payment-verification.html", icon: "credit-card", badgeId: "badge-payments" },
             { key: "payment-qr", label: "QR Code Management", url: "qr-management.html", icon: "qr-code" },
             { key: "delivery-charges", label: "Delivery Charge Management", url: "delivery-charges.html", icon: "truck" },

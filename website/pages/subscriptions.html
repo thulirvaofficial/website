@@ -1303,6 +1303,9 @@ function closeInvoiceModal() {
 function initSubscriptionPage() {
     loadPlans();
     loadSubLocations();
+    if (typeof window.renderMembershipBenefits === "function") {
+        window.renderMembershipBenefits("thMembershipBenefitsMount", "daily_essentials");
+    }
 }
 
 if (document.readyState === "loading") {
@@ -1311,5 +1314,8 @@ if (document.readyState === "loading") {
     initSubscriptionPage();
 }
 </script>
+<div id="thMembershipBenefitsMount" style="max-width:1180px;margin:0 auto;padding:0 16px;"></div>
+<script src="/js/membership-benefits.js"></script>
+<script>if (typeof window.renderMembershipBenefits === "function") window.renderMembershipBenefits("thMembershipBenefitsMount", "daily_essentials");</script>
 </body>
 </html>

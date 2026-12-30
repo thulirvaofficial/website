@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THULIRVA Admin — Subscription Benefits, Rewards &amp; Offers</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .sb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .sb-tab { border: 1.5px solid #E5E0D5; background: #FFF; color: #1F2937; padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; }
+        .sb-tab.active { background: #174F38; color: #F4DE93; border-color: #D6B45C; }
+        .sb-panel { display: none; }
+        .sb-panel.active { display: block; }
+        .sb-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .sb-kpi { background: #FFF; border: 1px solid #E5E0D5; border-left: 4px solid #174F38; border-radius: 14px; padding: 14px 16px; }
+        .sb-kpi.gold { border-left-color: #D6AD45; }
+        .sb-kpi.blue { border-left-color: #2563EB; }
+        .sb-kpi.red { border-left-color: #DC2626; }
+        .sb-kpi-lbl { font-size: 11.5px; color: #6B7280; font-weight: 700; }
+        .sb-kpi-val { font-size: 24px; font-weight: 800; color: #111827; margin-top: 4px; }
+        .svc-pill { display: inline-flex; padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800; }
+        .svc-pill.th { background: #EBF3EE; color: #174F38; border: 1px solid #BFD7C8; }
+        .svc-pill.kc { background: #141414; color: #D6AD45; border: 1px solid #65512C; }
+        .svc-pill.both { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+        .sb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+        .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .inline-err { background: #FEE2E2; border: 1px solid #F87171; color: #991B1B; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
+        @media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="admin-container">
+        <header class="topbar" id="adminTopbar"></header>
+        <main class="admin-main">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Subscription Benefits &amp; Offers</h1>
+                    <p class="page-subtitle">Manage subscriber free deliveries, wallet points, freebies, exclusive discounts, gifts, announcements, and analytics.</p>
+                </div>
+                <div class="header-actions">
+                    <a href="subscriptions.html" class="btn btn-secondary">📅 Plans &amp; Orders</a>
+                    <button type="button" class="btn btn-primary" onclick="openOfferModal()">＋ Create New Offer</button>
+                    <button type="button" class="btn btn-secondary" onclick="openAnnouncementModal()">📢 New Announcement</button>
+                </div>
+            </div>
+
+            <div class="sb-tabs" role="tablist">
+                <button type="button" class="sb-tab active" data-tab="analytics" onclick="switchTab('analytics')">📊 Rewards Analytics</button>
+                <button type="button" class="sb-tab" data-tab="offers" onclick="switchTab('offers')">🎁 Offers &amp; Benefits</button>
+                <button type="button" class="sb-tab" data-tab="freebies" onclick="switchTab('freebies')">🥛 Freebies</button>
+                <button type="button" class="sb-tab" data-tab="announcements" onclick="switchTab('announcements')">📢 Announcements</button>
+                <button type="button" class="sb-tab" data-tab="subscribers" onclick="switchTab('subscribers')">👥 Active Subscribers</button>
+                <button type="button" class="sb-tab" data-tab="redemptions" onclick="switchTab('redemptions')">📜 Redemption History</button>
+            </div>
+
+            <!-- ANALYTICS -->
+            <section class="sb-panel active" id="panel-analytics">
+                <div class="sb-filters">
+                    <select id="anSvc" class="form-select" style="width:170px;" onchange="loadAnalytics()">
+                        <option value="all">All Services</option>
+                        <option value="daily_essentials">THULIRVA Only</option>
+                        <option value="meat_seafood">Kari &amp; Catch (KC)</option>
+                        <option value="both">Cross-Service (Both)</option>
+                    </select>
+                    <select id="anType" class="form-select" style="width:180px;" onchange="loadAnalytics()">
+                        <option value="">All Offer Types</option>
+                        <option value="free_delivery">Free Delivery</option>
+                        <option value="wallet_points">Wallet Points</option>
+                        <option value="freebie">Freebies</option>
+                        <option value="exclusive_discount">Exclusive Discount</option>
+                        <option value="membership_gift">Membership Gift</option>
+                    </select>
+                    <input type="date" id="anFrom" class="form-control" style="width:155px;" onchange="loadAnalytics()">
+                    <input type="date" id="anTo" class="form-control" style="width:155px;" onchange="loadAnalytics()">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadAnalytics()">Refresh</button>
+                </div>
+                <div class="sb-kpis" id="analyticsKpis"></div>
+            </section>
+
+            <!-- OFFERS -->
+            <section class="sb-panel" id="panel-offers">
+                <div class="panel-card">
+                    <div class="sb-filters">
+                        <select id="ofSvc" class="form-select" style="width:170px;" onchange="loadOffers()">
+                            <option value="all">All Services</option>
+                            <option value="daily_essentials">THULIRVA</option>
+                            <option value="meat_seafood">Kari &amp; Catch (KC)</option>
+                            <option value="both">Both</option>
+                        </select>
+                        <select id="ofType" class="form-select" style="width:175px;" onchange="loadOffers()">
+                            <option value="all">All Types</option>
+                            <option value="free_delivery">Free Delivery</option>
+                            <option value="wallet_points">Wallet Points</option>
+                            <option value="freebie">Freebies</option>
+                            <option value="exclusive_discount">Discounts</option>
+                            <option value="membership_gift">Gifts</option>
+                        </select>
+                        <select id="ofStatus" class="form-select" style="width:140px;" onchange="loadOffers()">
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                            <option value="scheduled">Scheduled</option>
+                            <option value="expired">Expired</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead><tr><th>Offer</th><th>Type</th><th>Service</th><th>Target</th><th>Used / Targeted</th><th>Expiry</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+                            <tbody id="offersTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FREEBIES -->
+            <section class="sb-panel" id="panel-freebies">
+                <div class="panel-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0;">Complimentary Freebie Campaigns</h3>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openOfferModal('freebie')">＋ Add Freebie Offer</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead><tr><th>Campaign</th><th>Product</th><th>Qty</th><th>Service</th><th>Min Order</th><th>Claimed</th><th>Status</th></tr></thead>
+                            <tbody id="freebiesTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS -->
+            <section class="sb-panel" id="panel-announcements">
+                <div class="panel-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0;">Offer Announcements &amp; Delivery Status</h3>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openAnnouncementModal()">＋ Create Announcement</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead><tr><th>Title</th><th>Service</th><th>Target</th><th>Sent / Failed</th><th>Expiry</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+                            <tbody id="annTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SUBSCRIBERS -->
+            <section class="sb-panel" id="panel-subscribers">
+                <div class="panel-card">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead><tr><th>Sub ID</th><th>Customer</th><th>Plan</th><th>Validity</th><th>Status</th><th>Active Benefits</th></tr></thead>
+                            <tbody id="subsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REDEMPTIONS -->
+            <section class="sb-panel" id="panel-redemptions">
+                <div class="panel-card">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead><tr><th>Date</th><th>Customer</th><th>Offer / Benefit</th><th>Type</th><th>Service</th><th>Order</th><th>Value / Points</th><th>Status</th></tr></thead>
+                            <tbody id="redTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- CREATE OFFER MODAL -->
+<div class="modal-overlay" id="offerModal" onclick="if(event.target===this) closeModal('offerModal')">
+    <div class="modal-content" style="max-width:600px; width:95%;">
+        <div class="modal-header">
+            <h3 class="modal-title">Create New Benefit / Offer</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('offerModal')">✕</button>
+        </div>
+        <form onsubmit="submitOffer(event)">
+            <div class="modal-body">
+                <div id="offerErr" class="inline-err" style="display:none;"></div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Offer Type *</label>
+                        <select id="oType" class="form-select" onchange="toggleOfferFields()">
+                            <option value="free_delivery">Free Delivery</option>
+                            <option value="wallet_points">Wallet Points</option>
+                            <option value="freebie">Freebie / Complimentary Product</option>
+                            <option value="exclusive_discount">Exclusive Discount</option>
+                            <option value="membership_gift">Special Membership Gift</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service Scope *</label>
+                        <select id="oSvc" class="form-select" onchange="loadFreebieProducts()">
+                            <option value="daily_essentials">THULIRVA Only</option>
+                            <option value="meat_seafood">Kari &amp; Catch (KC) Only</option>
+                            <option value="both">Both Services (Explicit)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Offer Title *</label>
+                    <input id="oTitle" required class="form-control" placeholder="e.g. Free Delivery This Month">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="oDesc" rows="2" class="form-control" placeholder="Customer-facing details..."></textarea>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Target Audience</label>
+                        <select id="oTarget" class="form-select" onchange="toggleTargetFields()">
+                            <option value="all_active_subscribers">All Active Subscribers</option>
+                            <option value="new_subscribers">New Subscribers (≤30d)</option>
+                            <option value="existing_subscribers">Existing Subscribers (&gt;30d)</option>
+                            <option value="approaching_renewal">Approaching Renewal (≤7d)</option>
+                            <option value="specific_plans">Specific Plans</option>
+                            <option value="individual">Individual Customers (IDs)</option>
+                            <option value="customer_group">Customer Group</option>
+                            <option value="all_customers">All Customers</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Trigger Event</label>
+                        <select id="oTrigger" class="form-select">
+                            <option value="manual">Manual / Assign Now</option>
+                            <option value="on_subscribe">On Subscription Created</option>
+                            <option value="on_renew">On Subscription Renewed</option>
+                            <option value="on_order_delivered">On Qualifying Order Delivered</option>
+                            <option value="on_anniversary">Anniversary</option>
+                            <option value="festival">Festival Offer</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" id="targetExtraWrap" style="display:none;">
+                    <label class="form-label" id="targetExtraLbl">IDs (comma-separated)</label>
+                    <input id="oTargetExtra" class="form-control" placeholder="e.g. 1,2,3">
+                </div>
+
+                <!-- Dynamic Type Fields -->
+                <div id="grp-free_delivery" class="form-grid-2">
+                    <div class="form-group"><label class="form-label">Free Delivery Limit (0 = Unlimited)</label><input id="oDelivLimit" type="number" min="0" value="0" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">Min Order Value (₹)</label><input id="oMinOrder" type="number" min="0" value="0" class="form-control"></div>
+                </div>
+                <div id="grp-wallet_points" class="form-grid-2" style="display:none;">
+                    <div class="form-group"><label class="form-label">Bonus Points *</label><input id="oPts" type="number" min="1" value="100" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">Expiry Days</label><input id="oPtsExp" type="number" min="1" value="90" class="form-control"></div>
+                </div>
+                <div id="grp-freebie" class="form-grid-2" style="display:none;">
+                    <div class="form-group"><label class="form-label">Complimentary Product *</label><select id="oFreebieProd" class="form-select"></select></div>
+                    <div class="form-group"><label class="form-label">Free Quantity</label><input id="oFreebieQty" type="number" min="1" value="1" class="form-control"></div>
+                </div>
+                <div id="grp-exclusive_discount" class="form-grid-2" style="display:none;">
+                    <div class="form-group"><label class="form-label">Discount Type</label><select id="oDiscType" class="form-select"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed (₹)</option></select></div>
+                    <div class="form-group"><label class="form-label">Discount Value *</label><input id="oDiscVal" type="number" min="1" value="10" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">Max Discount (₹)</label><input id="oMaxDisc" type="number" min="0" value="100" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">Coupon Code</label><input id="oCoupon" class="form-control" placeholder="Optional"></div>
+                </div>
+                <div id="grp-membership_gift" class="form-group" style="display:none;">
+                    <label class="form-label">Gift Name / Label</label>
+                    <input id="oGift" class="form-control" placeholder="e.g. Monthly Farm Honey Mini Jar">
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">Expires At</label><input id="oExpiry" type="datetime-local" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">Per-Customer Limit</label><input id="oLimit" type="number" min="1" value="1" class="form-control"></div>
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+                    <input type="checkbox" id="oNotify" checked> Send alert notification to eligible customers
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('offerModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="oSubmitBtn">Create &amp; Publish Offer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CREATE ANNOUNCEMENT MODAL -->
+<div class="modal-overlay" id="annModal" onclick="if(event.target===this) closeModal('annModal')">
+    <div class="modal-content" style="max-width:520px; width:95%;">
+        <div class="modal-header">
+            <h3 class="modal-title">Create Benefit Announcement</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('annModal')">✕</button>
+        </div>
+        <form onsubmit="submitAnnouncement(event)">
+            <div class="modal-body">
+                <div id="annErr" class="inline-err" style="display:none;"></div>
+                <div class="form-group"><label class="form-label">Title *</label><input id="aTitle" required class="form-control" placeholder="EXCLUSIVE SUBSCRIBER BENEFIT — Enjoy FREE delivery!"></div>
+                <div class="form-group"><label class="form-label">Description</label><textarea id="aDesc" rows="2" class="form-control"></textarea></div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Service Scope</label>
+                        <select id="aSvc" class="form-select">
+                            <option value="daily_essentials">THULIRVA Only</option>
+                            <option value="meat_seafood">Kari &amp; Catch (KC) Only</option>
+                            <option value="both">Both Services</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target Audience</label>
+                        <select id="aTarget" class="form-select">
+                            <option value="all_active_subscribers">All Active Subscribers</option>
+                            <option value="all_customers">All Customers</option>
+                            <option value="approaching_renewal">Approaching Renewal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">Schedule At (optional)</label><input id="aSched" type="datetime-local" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">Expires At</label><input id="aExp" type="datetime-local" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Promotional Banner (optional)</label>
+                    <input type="file" id="aBannerFile" accept="image/jpeg,image/png,image/webp" class="form-control">
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+                    <input type="checkbox" id="aPubNow" checked> Publish immediately &amp; send alerts
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('annModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="aSubmitBtn">Save Announcement</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/api-client.js"></script>
+<script src="js/admin-shell.js?v=20261117d"></script>
+<script>
+initAdminShell({ activePage: "subscription-benefits", breadcrumbs: [{ label: "Subscription Benefits" }] });
+const token = localStorage.getItem("thulirva_admin_token");
+const hdrs = () => ({ "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) });
+const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const svcPill = s => s === "meat_seafood" ? `<span class="svc-pill kc">KC</span>` : (s === "both" ? `<span class="svc-pill both">BOTH</span>` : `<span class="svc-pill th">THULIRVA</span>`);
+
+function switchTab(t) {
+    document.querySelectorAll(".sb-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    document.querySelectorAll(".sb-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${t}`));
+    if (t === "analytics") loadAnalytics();
+    if (t === "offers" || t === "freebies") loadOffers();
+    if (t === "announcements") loadAnnouncements();
+    if (t === "subscribers") loadSubscribers();
+    if (t === "redemptions") loadRedemptions();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+async function loadAnalytics() {
+    const p = new URLSearchParams();
+    const s = document.getElementById("anSvc").value;
+    const t = document.getElementById("anType").value;
+    const f = document.getElementById("anFrom").value;
+    const to = document.getElementById("anTo").value;
+    if (s && s !== "all") p.set("service_type", s);
+    if (t) p.set("offer_type", t);
+    if (f) p.set("from", f);
+    if (to) p.set("to", to);
+    const r = await fetch(`/api/admin/benefits/analytics?${p}`, { headers: hdrs(), cache: "no-store" });
+    const d = await r.json();
+    const a = d.analytics || {};
+    const cards = [
+        ["Active Subscribers", a.total_active_subscribers ?? 0, ""],
+        ["Offers Published", a.total_offers_published ?? 0, ""],
+        ["Customers Targeted", a.total_customers_targeted ?? 0, "blue"],
+        ["Wallet Points Distributed", a.wallet_points_distributed ?? 0, "gold"],
+        ["Free Deliveries Redeemed", a.free_deliveries_redeemed ?? 0, ""],
+        ["Free Products Distributed", a.free_products_distributed ?? 0, "gold"],
+        ["Total Rewards Claimed", a.total_rewards_claimed ?? 0, "blue"],
+        ["Redemption Rate", `${a.redemption_rate_percent ?? 0}%`, ""],
+        ["Expired / Unused", a.expired_unused_rewards ?? 0, "red"]
+    ];
+    document.getElementById("analyticsKpis").innerHTML = cards.map(([l, v, c]) =>
+        `<div class="sb-kpi ${c}"><div class="sb-kpi-lbl">${esc(l)}</div><div class="sb-kpi-val">${esc(v)}</div></div>`
+    ).join("");
+}
+
+async function loadOffers() {
+    const p = new URLSearchParams({
+        service_scope: document.getElementById("ofSvc").value,
+        offer_type: document.getElementById("ofType").value,
+        status: document.getElementById("ofStatus").value
+    });
+    const r = await fetch(`/api/admin/benefits/offers?${p}`, { headers: hdrs(), cache: "no-store" });
+    const d = await r.json();
+    const offers = d.offers || [];
+    document.getElementById("offersTbody").innerHTML = offers.length ? offers.map(o => `
+        <tr>
+            <td><strong>${esc(o.title)}</strong><br><small style="color:#6B7280">${esc(o.description || "")}</small></td>
+            <td><span class="badge badge-neutral">${esc(o.offer_type)}</span></td>
+            <td>${svcPill(o.service_scope)}</td>
+            <td>${esc(o.target_type)}</td>
+            <td>${Number(o.total_used || 0)} / ${Number(o.targeted_count || 0)}</td>
+            <td>${o.expires_at ? new Date(o.expires_at).toLocaleDateString() : "No expiry"}</td>
+            <td><span class="badge ${o.status === "active" ? "badge-active" : "badge-neutral"}">${esc(o.status)}</span></td>
+            <td style="text-align:right; white-space:nowrap;">
+                <button class="btn btn-secondary btn-sm" onclick="assignOffer(${o.id})">Assign</button>
+                <button class="btn btn-outline btn-sm" onclick="setOfferStatus(${o.id}, '${o.status === "active" ? "paused" : "active"}')">${o.status === "active" ? "Pause" : "Activate"}</button>
+                <button class="btn btn-danger btn-sm" onclick="setOfferStatus(${o.id}, 'expired')">Expire</button>
+            </td>
+        </tr>`).join("") : `<tr><td colspan="8" style="text-align:center; padding:28px; color:#6B7280;">No offers created yet.</td></tr>`;
+
+    const freebies = offers.filter(o => o.offer_type === "freebie");
+    document.getElementById("freebiesTbody").innerHTML = freebies.length ? freebies.map(o => `
+        <tr><td>${esc(o.title)}</td><td>${esc(o.freebie_product_name || ("#" + o.freebie_product_id))}</td><td>${o.freebie_qty}</td><td>${svcPill(o.service_scope)}</td><td>₹${o.min_order_value}</td><td>${o.total_used}</td><td>${esc(o.status)}</td></tr>`
+    ).join("") : `<tr><td colspan="7" style="text-align:center; padding:24px; color:#6B7280;">No freebie campaigns yet.</td></tr>`;
+}
+
+async function setOfferStatus(id, status) {
+    const r = await fetch(`/api/admin/benefits/offers/${id}`, { method: "PUT", headers: hdrs(), body: JSON.stringify({ status }) });
+    const d = await r.json();
+    if (typeof showToast === "function") showToast(d.success ? `Offer marked ${status}.` : (d.message || "Error"), d.success ? "success" : "error");
+    loadOffers(); loadAnalytics();
+}
+
+async function assignOffer(id) {
+    const r = await fetch(`/api/admin/benefits/offers/${id}/assign`, { method: "POST", headers: hdrs(), body: JSON.stringify({ send_notification: true }) });
+    const d = await r.json();
+    if (typeof showToast === "function") showToast(d.success ? `Assigned to ${d.granted} user(s) (${d.duplicates} duplicates skipped).` : (d.message || "Error"), d.success ? "success" : "error");
+    loadOffers();
+}
+
+function toggleOfferFields() {
+    const t = document.getElementById("oType").value;
+    ["free_delivery", "wallet_points", "freebie", "exclusive_discount", "membership_gift"].forEach(k => {
+        document.getElementById(`grp-${k}`).style.display = (k === t) ? (k === "membership_gift" ? "block" : "grid") : "none";
+    });
+    if (t === "freebie") loadFreebieProducts();
+}
+function toggleTargetFields() {
+    const t = document.getElementById("oTarget").value;
+    const w = document.getElementById("targetExtraWrap");
+    const l = document.getElementById("targetExtraLbl");
+    if (["individual", "specific_plans", "customer_group"].includes(t)) {
+        w.style.display = "block";
+        l.textContent = t === "individual" ? "Customer User IDs (comma-separated)" : (t === "specific_plans" ? "Plan IDs (comma-separated)" : "Group Key (high_value / kc_buyers / inactive_30d)");
+    } else w.style.display = "none";
+}
+
+async function loadFreebieProducts() {
+    const svc = document.getElementById("oSvc").value;
+    const qs = svc === "both" ? "all" : svc;
+    const r = await fetch(`/api/products?service_type=${encodeURIComponent(qs)}`, { cache: "no-store" });
+    const d = await r.json();
+    document.getElementById("oFreebieProd").innerHTML = (d.products || []).map(p =>
+        `<option value="${p.id}">${esc(p.name)} (${p.service_type === "meat_seafood" ? "KC" : "TH"})</option>`
+    ).join("");
+}
+
+function openOfferModal(presetType) {
+    document.getElementById("offerErr").style.display = "none";
+    if (presetType) document.getElementById("oType").value = presetType;
+    toggleOfferFields(); toggleTargetFields();
+    document.getElementById("offerModal").classList.add("active");
+}
+
+async function submitOffer(e) {
+    e.preventDefault();
+    const errEl = document.getElementById("offerErr");
+    errEl.style.display = "none";
+    const t = document.getElementById("oTarget").value;
+    const extra = document.getElementById("oTargetExtra").value.trim();
+    const payload = {
+        offer_type: document.getElementById("oType").value,
+        service_scope: document.getElementById("oSvc").value,
+        title: document.getElementById("oTitle").value.trim(),
+        description: document.getElementById("oDesc").value.trim(),
+        target_type: t,
+        trigger_event: document.getElementById("oTrigger").value,
+        target_user_ids: t === "individual" ? extra.split(",").map(x => Number(x.trim())).filter(Boolean) : [],
+        target_plan_ids: t === "specific_plans" ? extra.split(",").map(x => Number(x.trim())).filter(Boolean) : [],
+        target_group_key: t === "customer_group" ? extra : null,
+        free_delivery_limit: Number(document.getElementById("oDelivLimit").value || 0),
+        min_order_value: Number(document.getElementById("oMinOrder").value || 0),
+        bonus_points: Number(document.getElementById("oPts").value || 0),
+        points_expiry_days: Number(document.getElementById("oPtsExp").value || 90),
+        freebie_product_id: Number(document.getElementById("oFreebieProd").value || 0) || null,
+        freebie_qty: Number(document.getElementById("oFreebieQty").value || 1),
+        discount_type: document.getElementById("oDiscType").value,
+        discount_value: Number(document.getElementById("oDiscVal").value || 0),
+        max_discount: Number(document.getElementById("oMaxDisc").value || 0),
+        coupon_code: document.getElementById("oCoupon").value.trim() || null,
+        gift_label: document.getElementById("oGift").value.trim() || null,
+        expires_at: document.getElementById("oExpiry").value || null,
+        per_customer_limit: Number(document.getElementById("oLimit").value || 1),
+        send_notification: document.getElementById("oNotify").checked,
+        assign_immediately: true
+    };
+    const r = await fetch("/api/admin/benefits/offers", { method: "POST", headers: hdrs(), body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!r.ok || !d.success) { errEl.textContent = d.message || "Failed to create offer."; errEl.style.display = "block"; return; }
+    closeModal("offerModal");
+    if (typeof showToast === "function") showToast(`Offer created! Assigned to ${d.assignment?.granted ?? 0} customer(s).`);
+    loadOffers(); loadAnalytics();
+}
+
+function openAnnouncementModal() {
+    document.getElementById("annErr").style.display = "none";
+    document.getElementById("annModal").classList.add("active");
+}
+
+async function submitAnnouncement(e) {
+    e.preventDefault();
+    const errEl = document.getElementById("annErr");
+    errEl.style.display = "none";
+    let bannerUrl = null;
+    const f = document.getElementById("aBannerFile").files[0];
+    if (f) {
+        const fd = new FormData(); fd.append("banner", f);
+        const up = await fetch("/api/admin/benefits/upload-banner", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: fd });
+        const upd = await up.json();
+        if (up.ok && upd.success) bannerUrl = upd.image_url;
+    }
+    const r = await fetch("/api/admin/benefits/announcements", {
+        method: "POST",
+        headers: hdrs(),
+        body: JSON.stringify({
+            title: document.getElementById("aTitle").value.trim(),
+            description: document.getElementById("aDesc").value.trim(),
+            service_scope: document.getElementById("aSvc").value,
+            target_type: document.getElementById("aTarget").value,
+            scheduled_at: document.getElementById("aSched").value || null,
+            expires_at: document.getElementById("aExp").value || null,
+            banner_image: bannerUrl,
+            publish_now: document.getElementById("aPubNow").checked
+        })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.success) { errEl.textContent = d.message || "Failed."; errEl.style.display = "block"; return; }
+    closeModal("annModal");
+    if (typeof showToast === "function") showToast("Announcement saved.");
+    loadAnnouncements();
+}
+
+async function loadAnnouncements() {
+    const r = await fetch("/api/admin/benefits/announcements", { headers: hdrs(), cache: "no-store" });
+    const d = await r.json();
+    document.getElementById("annTbody").innerHTML = (d.announcements || []).length ? d.announcements.map(a => `
+        <tr>
+            <td><strong>${esc(a.title)}</strong><br><small style="color:#6B7280">${esc(a.description || "")}</small></td>
+            <td>${svcPill(a.service_scope)}</td>
+            <td>${esc(a.target_type)}</td>
+            <td>${a.notification_sent_count} sent / ${a.notification_failed_count} failed</td>
+            <td>${a.expires_at ? new Date(a.expires_at).toLocaleDateString() : "No expiry"}</td>
+            <td><span class="badge ${a.status === "published" ? "badge-active" : "badge-neutral"}">${esc(a.status)}</span></td>
+            <td style="text-align:right; white-space:nowrap;">
+                ${a.status !== "published" ? `<button class="btn btn-primary btn-sm" onclick="annStatus(${a.id}, 'published')">Publish</button>` : `<button class="btn btn-outline btn-sm" onclick="annStatus(${a.id}, 'paused')">Pause</button>`}
+                <button class="btn btn-danger btn-sm" onclick="annStatus(${a.id}, 'cancelled')">Cancel</button>
+            </td>
+        </tr>`).join("") : `<tr><td colspan="7" style="text-align:center; padding:24px; color:#6B7280;">No announcements yet.</td></tr>`;
+}
+
+async function annStatus(id, status) {
+    const r = await fetch(`/api/admin/benefits/announcements/${id}/status`, { method: "PUT", headers: hdrs(), body: JSON.stringify({ status }) });
+    const d = await r.json();
+    if (typeof showToast === "function") showToast(d.success ? `Announcement ${status}.` : (d.message || "Error"), d.success ? "success" : "error");
+    loadAnnouncements();
+}
+
+async function loadSubscribers() {
+    const r = await fetch("/api/admin/benefits/subscribers", { headers: hdrs(), cache: "no-store" });
+    const d = await r.json();
+    document.getElementById("subsTbody").innerHTML = (d.subscribers || []).length ? d.subscribers.map(s => `
+        <tr><td>#${esc(s.id)}</td><td>${esc(s.customer_name || s.user_id)}<br><small>${esc(s.customer_phone || "")}</small></td><td>${esc(s.plan_name || ("Plan #" + s.plan_id))}</td><td>${esc(s.start_date || "")} → ${esc(s.expiry_date || "")}</td><td><span class="badge badge-neutral">${esc(s.status)}</span></td><td>${s.active_benefits_count}</td></tr>`
+    ).join("") : `<tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">No subscribers found.</td></tr>`;
+}
+
+async function loadRedemptions() {
+    const r = await fetch("/api/admin/benefits/redemptions", { headers: hdrs(), cache: "no-store" });
+    const d = await r.json();
+    document.getElementById("redTbody").innerHTML = (d.redemptions || []).length ? d.redemptions.map(x => `
+        <tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.customer_name || ("#" + x.user_id))}</td><td>${esc(x.offer_title || x.notes || "")}</td><td>${esc(x.redemption_type)}</td><td>${svcPill(x.service_type)}</td><td>${esc(x.order_id || "—")}</td><td>${x.points_amount ? `${x.points_amount} pts` : (x.freebie_qty ? `${x.freebie_qty}x ${esc(x.freebie_product_name || "Gift")}` : `₹${x.value_amount}`)}</td><td><span class="badge ${x.status === "applied" ? "badge-active" : "badge-danger"}">${esc(x.status)}</span></td></tr>`
+    ).join("") : `<tr><td colspan="8" style="text-align:center; padding:24px; color:#6B7280;">No redemptions yet.</td></tr>`;
+}
+
+loadAnalytics();
+</script>
+</body>
+</html>

@@ -24,6 +24,7 @@
                 </div>
             </div>
             <div id="kcAccountMount"></div>
+            <div id="kcMembershipBenefitsMount"></div>
         </div>
     </main>
 
@@ -31,10 +32,14 @@
 
     <script src="/js/kc/kc-core.js?v=20261228"></script>
     <script src="/js/kc/kc-components.js?v=20261228"></script>
+    <script src="/js/membership-benefits.js"></script>
     <script>
         KCUI.KCHeader("account");
         KCUI.KCFooter();
         KCUI.KCAccountDashboard("kcAccountMount");
+        if (typeof window.renderMembershipBenefits === "function") {
+            window.renderMembershipBenefits("kcMembershipBenefitsMount", "meat_seafood");
+        }
     </script>
 </body>
 </html>
