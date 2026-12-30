@@ -663,7 +663,6 @@ function getSampleProducts() {
         { id: 81, name: "Ponni Rice (1 kg)", category: "Groceries", price: 65, weight: "1 kg", badge: "Purity Assured", emoji: "🌾", image: "/assets/images/products/prod_groceries_ponni_rice.png" },
         { id: 83, name: "Toor Dal (1 kg)", category: "Groceries", price: 150, weight: "1 kg", badge: "Purity Assured", emoji: "🌾", image: "/assets/images/products/prod_groceries_toor_dal.png" },
         { id: 105, name: "Bread (1 pack)", category: "Daily Essentials", price: 40, weight: "1 pack", badge: "Morning Delivery", emoji: "🍞", image: "/assets/images/products/prod_daily_essentials_bread.png" },
-        { id: 106, name: "Eggs (6 pieces)", category: "Daily Essentials", price: 50, weight: "6 pieces", badge: "High Protein", emoji: "🥚", image: "/assets/images/products/prod_daily_essentials_eggs.png" },
         { id: 108, name: "Curd (500 g)", category: "Daily Essentials", price: 40, weight: "500 g", badge: "Daily Fresh", emoji: "🥣", image: "/assets/images/products/prod_daily_essentials_curd.png" }
     ];
 }
@@ -982,10 +981,14 @@ async function loadActiveAnnouncements() {
                 heroContainer.innerHTML = "";
             } else if (heroList.length === 1) {
                 const heroAnn = heroList[0];
+                const rawImg = String(heroAnn.image_url || heroAnn.image || "").trim();
+                const mediaHtml = rawImg
+                    ? `<div style="flex:0 0 auto; width:min(220px, 100%); aspect-ratio:1/1; background:#FAF8F1; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:6px; box-sizing:border-box; border:1px solid rgba(229,201,122,0.5);"><img src="${rawImg}" alt="${(heroAnn.title || 'Thulirva Banner').replace(/"/g, '&quot;')}" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/images/thulirva_official_banner.png';"></div>`
+                    : "";
                 heroContainer.innerHTML = `
                     <div class="container" style="margin-top:16px; margin-bottom:16px;">
-                        <div style="background:${heroAnn.bg_color || '#1B4332'}; color:${heroAnn.text_color || '#fff'}; border-radius:16px; padding:22px 28px; box-shadow:0 8px 24px rgba(27,67,50,0.2); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; border:1.5px solid rgba(229,201,122,0.4); position:relative; overflow:hidden;">
-                            <div style="flex:1; min-width:280px; z-index:2;">
+                        <div style="background:${heroAnn.bg_color || '#1B4332'}; color:${heroAnn.text_color || '#fff'}; border-radius:16px; padding:20px 24px; box-shadow:0 8px 24px rgba(27,67,50,0.2); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; border:1.5px solid rgba(229,201,122,0.4); position:relative; overflow:hidden;">
+                            <div style="flex:1; min-width:240px; z-index:2;">
                                 ${heroAnn.badge_text ? `<span style="background:rgba(229,201,122,0.25); color:${heroAnn.accent_color || '#E5C97A'}; border:1px solid rgba(229,201,122,0.6); padding:4px 12px; border-radius:20px; font-size:11px; font-weight:800; letter-spacing:0.5px; display:inline-block; margin-bottom:10px;">${heroAnn.badge_text}</span>` : ''}
                                 <h2 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:24px; font-weight:800; color:${heroAnn.text_color || '#fff'}; margin-bottom:6px; line-height:1.2;">
                                     ${heroAnn.title}
@@ -993,14 +996,15 @@ async function loadActiveAnnouncements() {
                                 <p style="font-size:14px; opacity:0.92; line-height:1.5; max-width:620px; color:${heroAnn.text_color || '#fff'};">
                                     ${heroAnn.description}
                                 </p>
+                                ${heroAnn.cta_text ? `
+                                    <div style="margin-top:14px;">
+                                        <a href="${heroAnn.cta_url || 'pages/shop.html'}" style="background:${heroAnn.accent_color || '#E5C97A'}; color:${heroAnn.bg_color || '#1B4332'}; font-weight:800; font-size:14px; padding:11px 22px; border-radius:10px; text-decoration:none; display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,0.15); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='none'">
+                                            ${heroAnn.cta_text} &rarr;
+                                        </a>
+                                    </div>
+                                ` : ''}
                             </div>
-                            ${heroAnn.cta_text ? `
-                                <div style="z-index:2;">
-                                    <a href="${heroAnn.cta_url || 'pages/shop.html'}" style="background:${heroAnn.accent_color || '#E5C97A'}; color:${heroAnn.bg_color || '#1B4332'}; font-weight:800; font-size:14px; padding:12px 24px; border-radius:10px; text-decoration:none; display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,0.15); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='none'">
-                                        ${heroAnn.cta_text} &rarr;
-                                    </a>
-                                </div>
-                            ` : ''}
+                            ${mediaHtml}
                         </div>
                     </div>
                 `;
@@ -1014,10 +1018,14 @@ async function loadActiveAnnouncements() {
                     <span style="display:inline-block; width:${i === window._activeHeroIndex ? '20px' : '6px'}; height:6px; border-radius:3px; background:${i === window._activeHeroIndex ? (heroAnn.accent_color || '#E5C97A') : 'rgba(255,255,255,0.4)'}; margin:0 3px; transition:all 0.3s ease; cursor:pointer;" onclick="window._activeHeroIndex=${i}; loadActiveAnnouncements();"></span>
                 `).join("");
 
+                const rawImgMulti = String(heroAnn.image_url || heroAnn.image || "").trim();
+                const mediaHtmlMulti = rawImgMulti
+                    ? `<div style="flex:0 0 auto; width:min(220px, 100%); aspect-ratio:1/1; background:#FAF8F1; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:6px; box-sizing:border-box; border:1px solid rgba(229,201,122,0.5);"><img src="${rawImgMulti}" alt="${(heroAnn.title || 'Thulirva Banner').replace(/"/g, '&quot;')}" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/images/thulirva_official_banner.png';"></div>`
+                    : "";
                 heroContainer.innerHTML = `
                     <div class="container" style="margin-top:16px; margin-bottom:16px;">
-                        <div style="background:${heroAnn.bg_color || '#1B4332'}; color:${heroAnn.text_color || '#fff'}; border-radius:16px; padding:22px 28px; box-shadow:0 8px 24px rgba(27,67,50,0.2); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; border:1.5px solid rgba(229,201,122,0.4); position:relative; overflow:hidden; transition:background 0.4s ease;">
-                            <div style="flex:1; min-width:280px; z-index:2;">
+                        <div style="background:${heroAnn.bg_color || '#1B4332'}; color:${heroAnn.text_color || '#fff'}; border-radius:16px; padding:20px 24px; box-shadow:0 8px 24px rgba(27,67,50,0.2); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; border:1.5px solid rgba(229,201,122,0.4); position:relative; overflow:hidden; transition:background 0.4s ease;">
+                            <div style="flex:1; min-width:240px; z-index:2;">
                                 ${heroAnn.badge_text ? `<span style="background:rgba(229,201,122,0.25); color:${heroAnn.accent_color || '#E5C97A'}; border:1px solid rgba(229,201,122,0.6); padding:4px 12px; border-radius:20px; font-size:11px; font-weight:800; letter-spacing:0.5px; display:inline-block; margin-bottom:10px;">${heroAnn.badge_text}</span>` : ''}
                                 <h2 style="font-family:'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif; font-size:24px; font-weight:800; color:${heroAnn.text_color || '#fff'}; margin-bottom:6px; line-height:1.2;">
                                     ${heroAnn.title}
@@ -1025,17 +1033,18 @@ async function loadActiveAnnouncements() {
                                 <p style="font-size:14px; opacity:0.92; line-height:1.5; max-width:620px; color:${heroAnn.text_color || '#fff'};">
                                     ${heroAnn.description}
                                 </p>
+                                ${heroAnn.cta_text ? `
+                                    <div style="margin-top:12px;">
+                                        <a href="${heroAnn.cta_url || 'pages/shop.html'}" style="background:${heroAnn.accent_color || '#E5C97A'}; color:${heroAnn.bg_color || '#1B4332'}; font-weight:800; font-size:14px; padding:11px 22px; border-radius:10px; text-decoration:none; display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,0.15); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='none'">
+                                            ${heroAnn.cta_text} &rarr;
+                                        </a>
+                                    </div>
+                                ` : ''}
                                 <div style="display:flex; align-items:center; margin-top:12px;">
                                     ${dotsHtml}
                                 </div>
                             </div>
-                            ${heroAnn.cta_text ? `
-                                <div style="z-index:2;">
-                                    <a href="${heroAnn.cta_url || 'pages/shop.html'}" style="background:${heroAnn.accent_color || '#E5C97A'}; color:${heroAnn.bg_color || '#1B4332'}; font-weight:800; font-size:14px; padding:12px 24px; border-radius:10px; text-decoration:none; display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,0.15); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='none'">
-                                        ${heroAnn.cta_text} &rarr;
-                                    </a>
-                                </div>
-                            ` : ''}
+                            ${mediaHtmlMulti}
                         </div>
                     </div>
                 `;

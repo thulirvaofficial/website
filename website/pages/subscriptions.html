@@ -341,7 +341,7 @@
     <div class="modal-box" style="max-width:680px; max-height:92vh; overflow-y:auto; padding:28px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:14px; margin-bottom:20px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <img id="modalPlanImg" src="../assets/images/products/fresh_cow_milk.jpg" alt="Plan" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+                <img id="modalPlanImg" src="../assets/images/products/fresh_cow_milk.jpg" alt="Plan" style="width:56px; height:56px; object-fit:contain; background:#FAF7EE; padding:4px; border-radius:8px; border:1px solid var(--border); box-sizing:border-box;">
                 <div>
                     <h3 id="modalPlanTitle" style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:20px; color:var(--forest-green); margin:0;">Subscribe Plan</h3>
                     <div id="modalPlanSubtitle" style="font-size:12.5px; color:var(--text-muted);">Daily Morning Doorstep Delivery</div>
@@ -662,7 +662,11 @@ function renderPlansGrid(plans) {
     plans.forEach(p => {
         const card = document.createElement("div");
         card.className = "sub-plan-card";
-        let img = p.product_image || "/assets/images/products/fresh_cow_milk.jpg";
+        let rawImg = String(p.product_image || "").trim();
+        if (!rawImg || /brand_logo|thulirva_emblem/i.test(rawImg)) {
+            rawImg = "/assets/images/products/fresh_cow_milk.jpg";
+        }
+        let img = rawImg;
         if (img && !img.startsWith('data:')) {
             const v = p.updated_at ? new Date(p.updated_at).getTime() : '';
             if (v && !img.includes('?')) {
@@ -670,43 +674,85 @@ function renderPlansGrid(plans) {
             }
         }
         const daysMatch = String(p.time_period || "").match(/(\d+)\s*day/i);
-        const days = daysMatch ? parseInt(daysMatch[1], 10) : (String(p.time_period || "").toLowerCase().includes("month") ? 30 : (String(p.time_period || "").toLowerCase().includes("week") ? 7 : 0));
-        const dailyPrice = days > 0 ? (Number(p.price || 0) / days).toFixed(0) : null;
+        const days = Number(p.duration_days || 0) || (daysMatch ? parseInt(daysMatch[1], 10) : (String(p.time_period || "").toLowerCase().includes("month") ? 30 : (String(p.time_period || "").toLowerCase().includes("week") ? 7 : 30)));
+        const dailyPrice = days > 0 ? Math.round(Number(p.price || 0) / days) : null;
         const savings = p.original_price && Number(p.original_price) > Number(p.price) ? Math.round(Number(p.original_price) - Number(p.price)) : 0;
+        const qCfg = p.quantity_config || {};
+        const dailyQty = p.quantity || (qCfg.default ? `${qCfg.default} ${qCfg.unit || 'Pack'}/day` : "");
+        const isOutOfStock = p.stock === 0 || p.in_stock === false || String(p.availability_status || "").toLowerCase() === "out_of_stock" || String(p.status || "").toLowerCase() === "out_of_stock";
         card.innerHTML = `
-            ${p.badge ? `<span class="sub-plan-badge">${p.badge}</span>` : ""}
-            <img src="${img}" alt="${p.product_name}" class="sub-plan-img" style="width:100%; height:190px; object-fit:contain; background:#FFFFFF; padding:8px; box-sizing:border-box; display:block;" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg'">
+            ${isOutOfStock
+                ? `<span class="sub-plan-badge" style="left:14px; right:auto; background:#C62828; color:#FFFFFF;">OUT OF STOCK</span>`
+                : (p.badge ? `<span class="sub-plan-badge">${p.badge}</span>` : "")}
+            <img src="${img}" alt="${p.product_name}" class="sub-plan-img" style="width:100%; height:195px; object-fit:contain; background:#FAF7EE; padding:12px; box-sizing:border-box; display:block; ${isOutOfStock ? 'opacity:0.55;' : ''}" onerror="this.onerror=null;this.src='/assets/images/products/fresh_cow_milk.jpg'">
             <div class="sub-plan-body" style="padding:16px; display:flex; flex-direction:column; flex:1;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
                     <span style="font-size:11px; font-weight:800; color:#A88228; text-transform:uppercase; letter-spacing:0.06em;">${p.frequency || 'Daily Morning'}</span>
-                    ${savings > 0 ? `<span style="font-size:10.5px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px;">Save ₹${savings}</span>` : ""}
+                    ${savings > 0 && !isOutOfStock ? `<span style="font-size:10.5px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px;">Save ₹${savings}</span>` : ""}
                 </div>
-                <h3 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:18px; font-weight:700; color:var(--forest-green); margin:0 0 6px;">
+                <h3 style="font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif; font-size:17.5px; font-weight:800; color:var(--forest-green); margin:0 0 6px; line-height:1.25;">
                     ${p.product_name}
                 </h3>
-                <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
-                    ${p.quantity ? `<strong>${p.quantity}</strong> &bull; ` : ""}<strong>${p.time_period || '30 Days'}</strong>
+                <div style="font-size:12.5px; color:#4F6454; font-weight:600; margin-bottom:8px;">
+                    ${dailyQty ? `<strong>${dailyQty}</strong> &bull; ` : ""}<strong>${days} Days</strong> (${p.time_period || `${days} Days`})
                 </div>
                 <p style="font-size:12.5px; color:var(--text-mid); line-height:1.45; margin:0 0 12px; flex:1;">
                     ${p.description || 'Fresh farm-sourced goodness delivered before 7:00 AM.'}
                 </p>
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid var(--border-light); padding-top:12px; margin-bottom:12px; gap:8px;">
                     <div>
-                        <span style="font-size:22px; font-weight:800; color:var(--forest-green);">₹${p.price}</span>
-                        ${savings > 0 ? `<del style="font-size:12.5px; color:var(--text-muted); margin-left:5px;">₹${p.original_price}</del>` : ""}
-                        ${dailyPrice ? `<div style="font-size:11.5px; color:#546458; font-weight:600;">₹${dailyPrice}/day equivalent</div>` : ""}
+                        <span style="font-size:22px; font-weight:800; color:var(--forest-green);">₹${Number(p.price || 0).toLocaleString()}</span>
+                        ${savings > 0 ? `<del style="font-size:12.5px; color:var(--text-muted); margin-left:5px;">₹${Number(p.original_price || 0).toLocaleString()}</del>` : ""}
+                        ${dailyPrice !== null ? `<div style="font-size:11.5px; color:#546458; font-weight:700;">≈ ₹${dailyPrice}/day equivalent</div>` : ""}
                     </div>
                     <span style="font-size:11px; color:#166534; font-weight:700; background:#e8f5e9; padding:3px 8px; border-radius:12px; white-space:nowrap;">
-                        Free Delivery
+                        ✓ Free Delivery
                     </span>
                 </div>
-                <button class="btn btn-primary" style="width:100%; text-align:center;" onclick="openBuySubModal(${p.id})">
-                    Subscribe Now
-                </button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-outline" style="flex:1; padding:10px 8px; font-size:12.5px; font-weight:700;" ${isOutOfStock ? 'disabled' : ''} onclick="addSubPlanToCart(${p.id})">
+                        ${isOutOfStock ? 'Unavailable' : '+ Cart'}
+                    </button>
+                    <button type="button" class="btn btn-primary" style="flex:1.7; text-align:center; padding:10px 12px; font-size:13px; font-weight:800;" ${isOutOfStock ? 'disabled' : ''} onclick="openBuySubModal(${p.id})">
+                        ${isOutOfStock ? 'Out of Stock' : 'Subscribe →'}
+                    </button>
+                </div>
             </div>
         `;
         grid.appendChild(card);
     });
+}
+
+function addSubPlanToCart(planId) {
+    const plan = availablePlans.find(p => p.id === planId);
+    if (!plan) return;
+    if (plan.stock === 0 || plan.in_stock === false || String(plan.status || "").toLowerCase() === "out_of_stock") {
+        showToast("This plan is currently out of stock.", "error");
+        return;
+    }
+    const cartKey = `SUB_${plan.id}`;
+    const existingCart = (typeof getCart === "function") ? getCart() : JSON.parse(localStorage.getItem("thulirva_cart") || "[]");
+    if (existingCart.some(item => String(item.id) === cartKey)) {
+        showToast(`${plan.product_name} plan is already in your cart.`);
+        return;
+    }
+    const days = Number(plan.duration_days || 30);
+    existingCart.push({
+        id: cartKey,
+        name: `${plan.product_name} (${days} Days Plan)`,
+        price: Number(plan.price || 0),
+        quantity: 1,
+        weight: plan.frequency || "Daily",
+        category: "Subscription",
+        image: plan.product_image || "/assets/images/products/fresh_cow_milk.jpg",
+        service_type: "daily_essentials"
+    });
+    if (typeof saveCart === "function") {
+        saveCart(existingCart);
+    } else {
+        localStorage.setItem("thulirva_cart", JSON.stringify(existingCart));
+    }
+    showToast(`✓ Added ${plan.product_name} plan to cart!`);
 }
 
 function openBuySubModal(planId) {
@@ -1006,9 +1052,11 @@ function onSubLocationChange(locName) {
     }
 }
 
+let _isSubmittingSub = false;
+
 async function handleSubPurchase(e) {
     e.preventDefault();
-    if (!selectedPlan) return;
+    if (_isSubmittingSub || !selectedPlan) return;
 
     const custName = document.getElementById("subCustName").value.trim();
     const custPhone = document.getElementById("subCustPhone").value.trim();
@@ -1027,6 +1075,7 @@ async function handleSubPurchase(e) {
     if (!currentProofBase64) { showToast("Please upload payment screenshot proof", "error"); return; }
 
     const submitBtn = document.getElementById("subSubmitBtn");
+    _isSubmittingSub = true;
     submitBtn.disabled = true;
     submitBtn.innerHTML = "Activating Subscription... 🥛";
 
@@ -1071,6 +1120,7 @@ async function handleSubPurchase(e) {
         });
         const data = await res.json();
         if (data.success === false) {
+            _isSubmittingSub = false;
             submitBtn.disabled = false;
             submitBtn.innerHTML = "Confirm &amp; Place Subscription Order 🥛";
             showToast(data.message || "Failed to place subscription", "error");
@@ -1179,6 +1229,7 @@ async function handleSubPurchase(e) {
     localStorage.setItem("thulirva_subscriptions", JSON.stringify(existingSubs));
 
     closeBuySubModal();
+    _isSubmittingSub = false;
     submitBtn.disabled = false;
     submitBtn.innerHTML = "🥛 Confirm &amp; Activate Subscription &rarr;";
 
