@@ -331,8 +331,27 @@ function saveCart(cart, svc) {
 }
 
 function updateCartCount() {
-    const count = getCart().reduce((s, i) => s + Number(i.quantity), 0);
-    document.querySelectorAll("#cartCount, #drawerCartCount, #mobileNavCartCount, #mobileFloatingCartCount").forEach(el => el.textContent = count);
+    const cart = getCart();
+    const count = cart.reduce((s, i) => s + Number(i.quantity || 1), 0);
+    const subtotal = cart.reduce((s, i) => s + (Number(i.price || 0) * Number(i.quantity || 1)), 0);
+    document.querySelectorAll("#cartCount, #drawerCartCount, #mobileNavCartCount, #mobileFloatingCartCount, #thFloatCartBadge").forEach(el => el.textContent = count);
+
+    const wrap = document.getElementById("thFloatingCartWrap");
+    const summaryCount = document.getElementById("thFloatSummaryCount");
+    const subtotalEl = document.getElementById("thFloatSubtotal");
+    const isCartOrCheckout = /\/(cart|checkout)\.html$/i.test(window.location.pathname) ||
+        document.body.classList.contains("is-cart-page") ||
+        document.body.classList.contains("is-checkout-page");
+
+    if (summaryCount) summaryCount.textContent = `${count} item${count !== 1 ? "s" : ""}`;
+    if (subtotalEl) subtotalEl.textContent = `₹${Math.round(subtotal)}`;
+
+    if (wrap && count > 0 && !isCartOrCheckout) {
+        wrap.classList.add("is-visible");
+    } else if (wrap) {
+        wrap.classList.remove("is-visible");
+        if (typeof window.__thCollapseFloatingCart === "function") window.__thCollapseFloatingCart();
+    }
 }
 
 function addToCart(product, qty = 1) {
@@ -694,16 +713,59 @@ async function initOffersDrawer() {
     btn.innerHTML = `🎟️ Offers <span class="offers-badge-pulse">NEW</span>`;
     document.body.appendChild(btn);
 
-    if (!document.getElementById("mobileFloatingCartBtn")) {
+    if (!document.getElementById("thFloatingCartWrap")) {
         const isPages = window.location.pathname.includes("/pages/");
         const cartHref = isPages ? "cart.html" : "pages/cart.html";
-        const mCart = document.createElement("a");
-        mCart.href = cartHref;
-        mCart.className = "mobile-floating-cart-btn";
-        mCart.id = "mobileFloatingCartBtn";
-        mCart.setAttribute("aria-label", "Go to Cart");
-        mCart.innerHTML = `${TH_LUCIDE.cart} <span>Cart</span> <span class="mobile-floating-cart-count" id="mobileFloatingCartCount">0</span>`;
-        document.body.appendChild(mCart);
+        const wrap = document.createElement("div");
+        wrap.className = "th-floating-cart";
+        wrap.id = "thFloatingCartWrap";
+        wrap.setAttribute("aria-live", "polite");
+        wrap.innerHTML = `
+            <div class="th-cart-summary" id="thCartSummary" role="dialog" aria-label="Thulirva Cart Summary" hidden>
+                <div class="th-cart-summary-head">
+                    <span class="th-cart-summary-title">Thulirva Cart</span>
+                    <button type="button" class="th-cart-summary-close" id="thCartSummaryClose" aria-label="Collapse cart summary">✕</button>
+                </div>
+                <div class="th-cart-summary-row">
+                    <span id="thFloatSummaryCount">0 items</span>
+                    <strong id="thFloatSubtotal">₹0</strong>
+                </div>
+                <a href="${cartHref}" class="th-cart-summary-cta" id="thCartSummaryViewBtn">View Cart →</a>
+            </div>
+            <button type="button" class="th-float-cart-btn" id="mobileFloatingCartBtn" aria-label="Open Cart Summary" aria-expanded="false" aria-controls="thCartSummary">
+                ${TH_LUCIDE.cart}
+                <span class="mobile-floating-cart-count" id="thFloatCartBadge">0</span>
+            </button>
+        `;
+        document.body.appendChild(wrap);
+
+        const toggleBtn = document.getElementById("mobileFloatingCartBtn");
+        const closeBtn = document.getElementById("thCartSummaryClose");
+        const summary = document.getElementById("thCartSummary");
+        const setExpanded = (open) => {
+            wrap.classList.toggle("is-expanded", open);
+            if (summary) summary.hidden = !open;
+            if (toggleBtn) toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        window.__thCollapseFloatingCart = () => setExpanded(false);
+        toggleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setExpanded(!wrap.classList.contains("is-expanded"));
+        });
+        closeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setExpanded(false);
+        });
+        document.getElementById("thCartSummaryViewBtn").addEventListener("click", () => setExpanded(false));
+        document.addEventListener("click", (e) => {
+            if (!wrap.contains(e.target)) setExpanded(false);
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") setExpanded(false);
+        });
+        ["pagehide", "popstate", "hashchange"].forEach(evt => {
+            window.addEventListener(evt, () => setExpanded(false));
+        });
         updateCartCount();
     }
 

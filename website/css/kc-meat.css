@@ -739,32 +739,14 @@ body[data-service="meat_seafood"] .btn-primary:hover {
 /* =========================================================
    MOBILE FIXED BOTTOM CART SUMMARY BAR (NO CONTENT OVERLAP)
    ========================================================= */
-.kc-bottom-cart-bar {
-    display: none;
+.kc-bottom-cart-bar,
+body[data-service="meat_seafood"].kc-has-cart .kc-bottom-cart-bar {
+    display: none !important;
 }
 
 @media (max-width: 900px) {
     body[data-service="meat_seafood"].kc-has-cart {
-        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
-    }
-
-    body[data-service="meat_seafood"].kc-has-cart .kc-bottom-cart-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        position: fixed;
-        left: 12px;
-        right: 12px;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        background: #123F46;
-        color: #FFFFFF;
-        padding: 12px 16px;
-        border-radius: 14px;
-        border: 1.5px solid #D6A85F;
-        box-shadow: 0 10px 28px rgba(18, 63, 70, 0.28);
-        z-index: 990;
-        text-decoration: none;
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 

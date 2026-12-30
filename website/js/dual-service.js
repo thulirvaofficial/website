@@ -268,10 +268,8 @@
                 body {
                     padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
                 }
-                .mobile-floating-cart-btn {
-                    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
-                    padding: 7px 12px !important;
-                    font-size: 12px !important;
+                .th-floating-cart {
+                    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
                 }
                 .sw-mob-bottom-nav {
                     display: grid;

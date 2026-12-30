@@ -178,17 +178,23 @@
                 el.style.display = count > 0 ? "inline-flex" : "none";
             }
         });
-        const bar = document.getElementById("kcBottomBar");
-        const barCount = document.getElementById("kcBottomCount");
-        const barTotal = document.getElementById("kcBottomTotal");
+        const wrap = document.getElementById("kcFloatingCartWrap");
+        const badge = document.getElementById("kcFloatCartBadge");
+        const summaryCount = document.getElementById("kcFloatSummaryCount");
+        const subtotalEl = document.getElementById("kcFloatSubtotal");
         const isCartOrCheckout = /\/(cart|checkout)\.html$/i.test(window.location.pathname);
-        if (bar && count > 0 && !isCartOrCheckout) {
-            document.body.classList.add("kc-has-cart");
-            if (barCount) barCount.textContent = `${count} item${count !== 1 ? "s" : ""} in Cart`;
-            if (barTotal) barTotal.textContent = `₹${Math.round(subtotal)}`;
-        } else {
-            document.body.classList.remove("kc-has-cart");
+
+        if (badge) badge.textContent = String(count);
+        if (summaryCount) summaryCount.textContent = `${count} item${count !== 1 ? "s" : ""}`;
+        if (subtotalEl) subtotalEl.textContent = `₹${Math.round(subtotal)}`;
+
+        if (wrap && count > 0 && !isCartOrCheckout) {
+            wrap.classList.add("is-visible");
+        } else if (wrap) {
+            wrap.classList.remove("is-visible");
+            if (typeof window.__kcCollapseFloatingCart === "function") window.__kcCollapseFloatingCart();
         }
+        document.body.classList.remove("kc-has-cart");
     }
 
     function toast(msg) {

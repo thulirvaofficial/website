@@ -269,19 +269,57 @@
             renderKCSearch("kcMobSearchMount", { compact: true });
         }
 
-        if (!document.getElementById("kcBottomBar")) {
-            const bar = document.createElement("a");
-            bar.id = "kcBottomBar";
-            bar.href = "/kc/cart.html";
-            bar.className = "kc-bottom-bar";
-            bar.innerHTML = `
-                <div class="kc-bottom-meta">
-                    <small id="kcBottomCount">0 items</small>
-                    <strong id="kcBottomTotal">₹0</strong>
+        if (!document.getElementById("kcFloatingCartWrap")) {
+            const wrap = document.createElement("div");
+            wrap.id = "kcFloatingCartWrap";
+            wrap.className = "kc-floating-cart";
+            wrap.setAttribute("aria-live", "polite");
+            wrap.innerHTML = `
+                <div class="kc-cart-summary" id="kcCartSummary" role="dialog" aria-label="Kari &amp; Catch Cart Summary" hidden>
+                    <div class="kc-cart-summary-head">
+                        <span class="kc-cart-summary-title">Kari &amp; Catch Cart</span>
+                        <button type="button" class="kc-cart-summary-close" id="kcCartSummaryClose" aria-label="Collapse cart summary">✕</button>
+                    </div>
+                    <div class="kc-cart-summary-row">
+                        <span id="kcFloatSummaryCount">0 items</span>
+                        <strong id="kcFloatSubtotal">₹0</strong>
+                    </div>
+                    <a href="/kc/cart.html" class="kc-cart-summary-cta" id="kcCartSummaryViewBtn">View Cart →</a>
                 </div>
-                <span class="kc-bottom-cta">View Cart →</span>
+                <button type="button" class="kc-float-cart-btn" id="kcFloatCartBtn" aria-label="Open Cart Summary" aria-expanded="false" aria-controls="kcCartSummary">
+                    ${KC_ICONS.cart}
+                    <span class="kc-float-cart-badge" id="kcFloatCartBadge">0</span>
+                </button>
             `;
-            document.body.appendChild(bar);
+            document.body.appendChild(wrap);
+
+            const toggleBtn = document.getElementById("kcFloatCartBtn");
+            const closeBtn = document.getElementById("kcCartSummaryClose");
+            const summary = document.getElementById("kcCartSummary");
+            const setExpanded = (open) => {
+                wrap.classList.toggle("is-expanded", open);
+                if (summary) summary.hidden = !open;
+                if (toggleBtn) toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            };
+            window.__kcCollapseFloatingCart = () => setExpanded(false);
+            toggleBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setExpanded(!wrap.classList.contains("is-expanded"));
+            });
+            closeBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setExpanded(false);
+            });
+            document.getElementById("kcCartSummaryViewBtn").addEventListener("click", () => setExpanded(false));
+            document.addEventListener("click", (e) => {
+                if (!wrap.contains(e.target)) setExpanded(false);
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") setExpanded(false);
+            });
+            ["pagehide", "popstate", "hashchange"].forEach(evt => {
+                window.addEventListener(evt, () => setExpanded(false));
+            });
         }
 
         if (!document.getElementById("kcMobBottomNav")) {
