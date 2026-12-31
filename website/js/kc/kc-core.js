@@ -6,7 +6,7 @@
 (function () {
     const KC_SERVICE = "meat_seafood";
     const KC_CART_KEY = "thulirva_cart_meat_seafood";
-    const KC_LOGO = "/assets/images/kari_and_catch_logo.png?v=20261228";
+    const KC_LOGO = "/assets/images/kari_and_catch_logo.png?v=20261231b";
     const THULIRVA_LOGO = "/assets/images/thulirva-favicon-512.png?v=20261228";
 
     function resolveKcProductImage(raw) {

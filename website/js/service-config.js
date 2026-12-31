@@ -40,7 +40,7 @@ window.PLATFORM_SERVICES = {
         shortName: "Kari & Catch",
         tagline: "QUALITY IN EVERY CUT",
         fullTitle: "Kari & Catch – QUALITY IN EVERY CUT",
-        logo: "/assets/images/kari_and_catch_logo.png?v=20261228",
+        logo: "/assets/images/kari_and_catch_logo.png?v=20261231b",
         heroBanner: "/assets/images/banners/kc_hero_banner.jpg?v=20261228",
         supportEmail: "support@kariandcatch.com",
         homeUrl: "/kc/index.html",
