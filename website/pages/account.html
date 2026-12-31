@@ -808,7 +808,11 @@
             window.location.href = "login.html";
         }
 
-        let savedAddresses = JSON.parse(localStorage.getItem('thulirva_addresses') || '[]');
+        // Strict per-customer address cache isolation (never share a global localStorage key across accounts!)
+        const _addrUid = String(currentUser?.id || "").trim().replace(/^USR-/i, "");
+        const ADDR_CACHE_KEY = _addrUid ? `thulirva_addresses_${_addrUid}` : null;
+        try { localStorage.removeItem('thulirva_addresses'); } catch (_) {}
+        let savedAddresses = ADDR_CACHE_KEY ? JSON.parse(localStorage.getItem(ADDR_CACHE_KEY) || '[]') : [];
         let savedSubscriptions = [];
         let currentOrdersList = [];
 
@@ -860,13 +864,14 @@
                     }
                 }
             } catch (_) { }
-            // Sync server-saved addresses
+            // Sync server-saved addresses (ALWAYS overwrite local cache, including empty list []!)
             try {
                 if (currentUser.id && tok) {
-                    const aRes = await fetch(`/api/addresses/user/${encodeURIComponent(currentUser.id)}`, { headers: authHeaders });
+                    const cleanUid = String(currentUser.id).trim().replace(/^USR-/i, "");
+                    const aRes = await fetch(`/api/addresses/user/${encodeURIComponent(cleanUid)}`, { headers: authHeaders, cache: "no-store" });
                     if (aRes.ok) {
                         const aData = await aRes.json();
-                        if (aData.success && Array.isArray(aData.addresses) && aData.addresses.length) {
+                        if (aData.success && Array.isArray(aData.addresses)) {
                             savedAddresses = aData.addresses.map(a => ({
                                 id: a.id,
                                 label: a.label || a.name || "Home",
@@ -875,8 +880,11 @@
                                 pincode: a.pincode || "631601",
                                 isDefault: Boolean(a.is_default)
                             }));
-                            localStorage.setItem('thulirva_addresses', JSON.stringify(savedAddresses));
+                            if (ADDR_CACHE_KEY) localStorage.setItem(ADDR_CACHE_KEY, JSON.stringify(savedAddresses));
                         }
+                    } else if (aRes.status === 401 || aRes.status === 403) {
+                        savedAddresses = [];
+                        if (ADDR_CACHE_KEY) localStorage.removeItem(ADDR_CACHE_KEY);
                     }
                 }
             } catch (_) { }
@@ -1254,7 +1262,7 @@
                 isDefault: Boolean(savedRow?.is_default ?? isDef)
             };
             savedAddresses.push(newAddr);
-            localStorage.setItem('thulirva_addresses', JSON.stringify(savedAddresses));
+            if (ADDR_CACHE_KEY) localStorage.setItem(ADDR_CACHE_KEY, JSON.stringify(savedAddresses));
             currentUser.address = `${street}, ${city} - ${pincode}`;
             localStorage.setItem('thulirva_user', JSON.stringify(currentUser));
             closeAddressModal();
@@ -1278,7 +1286,7 @@
                 return;
             }
             savedAddresses = savedAddresses.filter(a => String(a.id) !== String(id));
-            localStorage.setItem('thulirva_addresses', JSON.stringify(savedAddresses));
+            if (ADDR_CACHE_KEY) localStorage.setItem(ADDR_CACHE_KEY, JSON.stringify(savedAddresses));
             renderUserAddresses();
             showToast("Address deleted", "info");
         }
@@ -1300,7 +1308,7 @@
                 return;
             }
             savedAddresses.forEach(a => a.isDefault = (String(a.id) === String(id)));
-            localStorage.setItem('thulirva_addresses', JSON.stringify(savedAddresses));
+            if (ADDR_CACHE_KEY) localStorage.setItem(ADDR_CACHE_KEY, JSON.stringify(savedAddresses));
             renderUserAddresses();
             showToast("Default delivery address updated", "success");
         }
@@ -2196,6 +2204,14 @@
             }
 
             function userLogout() {
+                try {
+                    const keysToRemove = [];
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && (k === "thulirva_addresses" || k.startsWith("thulirva_addresses_"))) keysToRemove.push(k);
+                    }
+                    keysToRemove.forEach(k => localStorage.removeItem(k));
+                } catch { }
                 localStorage.removeItem("thulirva_user");
                 localStorage.removeItem("thulirva_token");
                 localStorage.removeItem("token");

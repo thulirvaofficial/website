@@ -1103,10 +1103,15 @@ async function handleAuthSubmit(e, type) {
             const data = await res.json();
 
             if (res.ok && data.success) {
-                // Ensure customer login completely purges any admin tokens
+                // Ensure customer login completely purges admin tokens & previous customer address caches
                 localStorage.removeItem('thulirva_admin_token');
                 localStorage.removeItem('thulirva_admin_user');
                 localStorage.removeItem('admin');
+                localStorage.removeItem('thulirva_addresses');
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith('thulirva_addresses_')) localStorage.removeItem(k);
+                }
 
                 if (data.token) {
                     localStorage.setItem('thulirva_token', data.token);
@@ -1187,10 +1192,15 @@ async function handleAuthSubmit(e, type) {
             const data = await res.json();
 
             if (res.ok && data.success) {
-                // Ensure customer login completely purges any admin tokens
+                // Ensure customer login completely purges admin tokens & previous customer address caches
                 localStorage.removeItem('thulirva_admin_token');
                 localStorage.removeItem('thulirva_admin_user');
                 localStorage.removeItem('admin');
+                localStorage.removeItem('thulirva_addresses');
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith('thulirva_addresses_')) localStorage.removeItem(k);
+                }
 
                 if (data.token) {
                     localStorage.setItem('thulirva_token', data.token);
@@ -1204,7 +1214,8 @@ async function handleAuthSubmit(e, type) {
                 };
                 localStorage.setItem('thulirva_user', JSON.stringify(userObj));
                 localStorage.setItem('user', JSON.stringify(userObj));
-                registeredUsers.push({ ...userObj, password: password });
+                // Security: never persist plaintext passwords in localStorage
+                registeredUsers.push({ ...userObj });
                 localStorage.setItem('thulirva_registered_users', JSON.stringify(registeredUsers));
 
                 if (toast) {

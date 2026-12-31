@@ -692,9 +692,14 @@
     function renderKCCart(mountId) {
         const mount = document.getElementById(mountId);
         if (!mount) return;
+        let subBenefit = { eligible: false, label: "" };
+        let benefitChecked = false;
         const paint = () => {
             const cart = C.getCart();
             const totals = C.getCartTotals();
+            const isSubFree = Boolean(subBenefit && subBenefit.eligible);
+            const effDelivery = isSubFree ? 0 : totals.deliveryFee;
+            const effTotal = Math.max(0, Number(totals.subtotal) + Number(effDelivery));
             const subEl = document.getElementById("kcCartSubtitle");
             if (subEl) subEl.textContent = cart.length ? `${totals.count} item${totals.count !== 1 ? "s" : ""} ready for pre-order` : "Your Kari & Catch cart is empty";
 
@@ -708,6 +713,12 @@
                 });
                 return;
             }
+            const needed = Math.max(0, 500 - Number(totals.subtotal));
+            const deliveryNoteHtml = isSubFree
+                ? `<div style="background:#EEF7F0;border:1px solid #9EC9A7;color:#174B36;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;margin:8px 0 14px;">&#10003; FREE DELIVERY &mdash; Thulirva Milk Subscription Benefit</div>`
+                : (effDelivery === 0
+                    ? `<p style="font-size:12px;color:#166534;font-weight:700;margin:8px 0 14px;">&#10003; Free chilled delivery unlocked on this order!</p>`
+                    : `<p style="font-size:12px;color:var(--kc-muted);margin:8px 0 14px;">Add ₹${Math.round(needed)} more for FREE Delivery, or activate a Thulirva Milk Subscription for free KC delivery.</p>`);
             mount.innerHTML = `
                 <div class="kc-two-col">
                     <div class="kc-panel">
@@ -737,9 +748,9 @@
                     <aside class="kc-panel">
                         <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">Kari &amp; Catch Order Summary</h3>
                         <div class="kc-summary-row"><span>Subtotal</span><strong>₹${Math.round(totals.subtotal)}</strong></div>
-                        <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${totals.deliveryFee === 0 ? "FREE" : `₹${totals.deliveryFee}`}</strong></div>
-                        <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(totals.total)}</span></div>
-                        <p style="font-size:12px;color:var(--kc-muted);margin:8px 0 14px;">Free chilled delivery on KC orders of ₹500+ or with an active Thulirva Milk Subscription.</p>
+                        <div class="kc-summary-row"><span>Chilled Delivery</span><strong style="${effDelivery === 0 ? "color:#166534;" : ""}">${effDelivery === 0 ? "FREE (₹0)" : `₹${effDelivery}`}</strong></div>
+                        <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(effTotal)}</span></div>
+                        ${deliveryNoteHtml}
                         <a href="/kc/checkout.html" class="kc-btn kc-btn-primary kc-btn-full">Proceed to Pre-Order Checkout →</a>
                         <a href="/kc/shop.html" class="kc-btn kc-btn-outline kc-btn-full" style="margin-top:10px;">Continue Shopping</a>
                     </aside>
@@ -749,8 +760,28 @@
             mount.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => C.updateQty(b.dataset.inc, 1)));
             mount.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => C.removeItem(b.dataset.rm)));
         };
+        const checkSubBenefit = async () => {
+            const tok = C.getToken();
+            if (!tok) { subBenefit = { eligible: false, label: "" }; paint(); return; }
+            const totals = C.getCartTotals();
+            try {
+                const res = await fetch(`/api/config/cross-service-benefits/eligibility?subtotal=${encodeURIComponent(totals.subtotal)}`, {
+                    headers: { "Authorization": `Bearer ${tok}` },
+                    cache: "no-store"
+                });
+                if (res.ok) {
+                    const d = await res.json();
+                    subBenefit = { eligible: Boolean(d && d.eligible), label: d?.label || "Thulirva Milk Subscription Benefit" };
+                } else {
+                    subBenefit = { eligible: false, label: "" };
+                }
+            } catch (_) {}
+            benefitChecked = true;
+            paint();
+        };
         paint();
-        window.addEventListener("kc:cartChanged", paint);
+        checkSubBenefit();
+        window.addEventListener("kc:cartChanged", () => { paint(); if (benefitChecked || C.getToken()) checkSubBenefit(); });
     }
 
     async function renderKCCheckout(mountId) {
@@ -865,9 +896,9 @@
                 </div>
                 <aside class="kc-panel">
                     <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">Kari &amp; Catch Pre-Order Summary</h3>
-                    ${subscriberBenefitLabel ? `<div style="background:#EEF7F0;border:1px solid #9EC9A7;color:#174B36;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;margin-bottom:10px;">&#10003; ${C.esc(subscriberBenefitLabel)}</div>` : ""}
+                    ${subscriberBenefitLabel ? `<div style="background:#EEF7F0;border:1px solid #9EC9A7;color:#174B36;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;margin-bottom:10px;">&#10003; FREE DELIVERY &mdash; Thulirva Milk Subscription Benefit</div>` : ""}
                     ${cart.map(i => `<div class="kc-summary-row"><span>${C.esc(i.name)} &times; ${i.quantity}</span><strong>₹${Number(i.price) * Number(i.quantity)}</strong></div>`).join("")}
-                    <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${effectiveDeliveryFee === 0 ? "FREE" : `₹${effectiveDeliveryFee}`}</strong></div>
+                    <div class="kc-summary-row"><span>Chilled Delivery</span><strong style="${effectiveDeliveryFee === 0 ? "color:#166534;" : ""}">${effectiveDeliveryFee === 0 ? "FREE (₹0)" : `₹${effectiveDeliveryFee}`}</strong></div>
                     <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(effectiveTotal)}</span></div>
                     <button type="submit" id="kcPlaceOrderBtn" class="kc-btn kc-btn-primary kc-btn-full" style="margin-top:14px;">Place Pre-Order</button>
                     <p id="kcCheckoutErr" style="color:var(--kc-danger);font-size:12.5px;margin:10px 0 0;"></p>
@@ -1669,7 +1700,13 @@
             <p style="font-size:13px;color:var(--kc-muted);">Questions about an order? Reach us at +91 93606 71533.</p>
         `);
         document.getElementById("kcLogoutBtn").onclick = () => {
-            ["thulirva_token", "token", "thulirva_user", "user"].forEach(k => localStorage.removeItem(k));
+            ["thulirva_token", "token", "thulirva_user", "user", "thulirva_addresses"].forEach(k => localStorage.removeItem(k));
+            try {
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith("thulirva_addresses_")) localStorage.removeItem(k);
+                }
+            } catch (_) {}
             window.location.href = "/kc/index.html";
         };
     }

@@ -72,7 +72,13 @@
     }
 
     function clearSession() {
-        ["thulirva_token", "token", "thulirva_user", "user"].forEach(k => localStorage.removeItem(k));
+        ["thulirva_token", "token", "thulirva_user", "user", "thulirva_addresses"].forEach(k => localStorage.removeItem(k));
+        try {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith("thulirva_addresses_")) localStorage.removeItem(k);
+            }
+        } catch (_) {}
     }
 
     async function ensureSession() {
