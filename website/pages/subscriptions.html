@@ -867,7 +867,15 @@ async function loadMySubscriptionsWeb() {
             box.innerHTML = `<div style="text-align:center; padding:32px; background:#fff; border:1px solid #E4ECE3; border-radius:14px;"><h3 style="margin:0 0 6px; color:#174B36;">No Active Subscriptions Yet</h3><p style="margin:0; color:#637668; font-size:13.5px;">Choose a daily dairy plan from the Subscriptions tab to get started.</p></div>`;
             return;
         }
-        box.innerHTML = subs.map(s => {
+        let benefitBannerHtml = "";
+        try {
+            const bRes = await fetch("/api/config/cross-service-benefits/eligibility", { headers: { "Authorization": `Bearer ${token}` }, cache: "no-store" });
+            const bData = await bRes.json();
+            if (bData && bData.eligible) {
+                benefitBannerHtml = `<div style="background:#EEF6EC; border:1px solid #B7D3B5; color:#166534; padding:12px 14px; border-radius:12px; margin-bottom:12px; font-size:13px; font-weight:700;">✓ ${bData.label || "Thulirva Subscriber Benefit – Free KC Delivery"} — Active on your Kari &amp; Catch orders!</div>`;
+            }
+        } catch {}
+        box.innerHTML = benefitBannerHtml + subs.map(s => {
             const st = String(s.status || "active").toLowerCase();
             return `<div style="background:#fff; border:1px solid #E4ECE3; border-radius:14px; padding:16px; margin-bottom:12px;">
                 <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">

@@ -58,9 +58,12 @@ async function fetchAuthoritativeDeliveryCharge() {
     }
     try {
         const selectedArea = (document.getElementById("deliveryLocation")?.value || "").trim();
+        const tok = localStorage.getItem("thulirva_token") || localStorage.getItem("token") || "";
+        const reqHeaders = { "Content-Type": "application/json" };
+        if (tok) reqHeaders["Authorization"] = `Bearer ${tok}`;
         const res = await fetch("/api/config/delivery/calculate-charge", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: reqHeaders,
             body: JSON.stringify({
                 subtotal: subtotal,
                 order_type: "delivery",

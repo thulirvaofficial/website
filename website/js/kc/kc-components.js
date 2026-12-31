@@ -117,7 +117,7 @@
             </a>
             <a href="${activePage === "account" ? "/kc/account.html" : activePage === "orders" ? "/kc/orders.html" : "/kc/index.html"}" class="kc-sw-card active" aria-current="true">
                 <img src="${C.KC_LOGO}" alt="Kari &amp; Catch">
-                <span class="kc-sw-card-text"><strong>Kari &amp; Catch</strong><small>Meat &amp; Seafood</small></span>
+                <span class="kc-sw-card-text"><strong>Kari &amp; Catch</strong><small>QUALITY IN EVERY CUT</small></span>
             </a>
         `;
     }
@@ -163,7 +163,7 @@
                         <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-brand-logo">
                         <div class="kc-brand-text">
                             <span class="kc-brand-name">Kari &amp; Catch</span>
-                            <span class="kc-brand-tag">Meat &amp; Seafood</span>
+                            <span class="kc-brand-tag">QUALITY IN EVERY CUT</span>
                         </div>
                     </a>
                     <nav class="kc-nav" aria-label="Kari &amp; Catch Navigation">
@@ -190,7 +190,7 @@
                         <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-mob-logo">
                         <div class="kc-mob-meta">
                             <div class="kc-mob-title">Kari &amp; Catch</div>
-                            <div class="kc-mob-sub">Meat &amp; Seafood</div>
+                            <div class="kc-mob-sub">QUALITY IN EVERY CUT</div>
                         </div>
                     </a>
                     <div class="kc-mob-actions">
@@ -360,7 +360,7 @@
                                 <img src="${C.KC_LOGO}" alt="Kari &amp; Catch" class="kc-brand-logo">
                                 <div class="kc-brand-text">
                                     <span class="kc-brand-name">Kari &amp; Catch</span>
-                                    <span class="kc-brand-tag">Meat &amp; Seafood</span>
+                                    <span class="kc-brand-tag">QUALITY IN EVERY CUT</span>
                                 </div>
                             </div>
                             <p style="font-size:13.5px;color:rgba(220,229,229,0.78);margin:0;max-width:300px;">
@@ -395,7 +395,7 @@
                         </div>
                     </div>
                     <div class="kc-footer-bottom">
-                        <span>&copy; 2026 Kari &amp; Catch Meat &amp; Seafood. All rights reserved.</span>
+                        <span>&copy; 2026 Kari &amp; Catch &mdash; QUALITY IN EVERY CUT. All rights reserved.</span>
                         <span>Chilled Pre-Order Delivery &bull; Chennai &amp; Kanchipuram</span>
                     </div>
                 </div>
@@ -739,7 +739,7 @@
                         <div class="kc-summary-row"><span>Subtotal</span><strong>₹${Math.round(totals.subtotal)}</strong></div>
                         <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${totals.deliveryFee === 0 ? "FREE" : `₹${totals.deliveryFee}`}</strong></div>
                         <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(totals.total)}</span></div>
-                        <p style="font-size:12px;color:var(--kc-muted);margin:8px 0 14px;">Free chilled delivery on KC orders of ₹500 or above.</p>
+                        <p style="font-size:12px;color:var(--kc-muted);margin:8px 0 14px;">Free chilled delivery on KC orders of ₹500+ or with an active Thulirva Milk Subscription.</p>
                         <a href="/kc/checkout.html" class="kc-btn kc-btn-primary kc-btn-full">Proceed to Pre-Order Checkout →</a>
                         <a href="/kc/shop.html" class="kc-btn kc-btn-outline kc-btn-full" style="margin-top:10px;">Continue Shopping</a>
                     </aside>
@@ -769,6 +769,25 @@
         }
         const user = C.getUser() || {};
         const totals = C.getCartTotals();
+        let effectiveDeliveryFee = totals.deliveryFee;
+        let subscriberBenefitLabel = "";
+        try {
+            const tok = C.getToken();
+            if (tok) {
+                const benRes = await fetch(`/api/config/cross-service-benefits/eligibility?subtotal=${encodeURIComponent(totals.subtotal)}`, {
+                    headers: { "Authorization": `Bearer ${tok}` },
+                    cache: "no-store"
+                });
+                if (benRes.ok) {
+                    const benData = await benRes.json();
+                    if (benData && benData.eligible) {
+                        effectiveDeliveryFee = 0;
+                        subscriberBenefitLabel = benData.label || "Thulirva Subscriber Benefit – Free KC Delivery";
+                    }
+                }
+            }
+        } catch (_) {}
+        const effectiveTotal = Math.max(0, Number(totals.subtotal) + Number(effectiveDeliveryFee));
         let availDates = [];
         let slots = [];
         try {
@@ -846,9 +865,10 @@
                 </div>
                 <aside class="kc-panel">
                     <h3 class="kc-h3" style="margin-bottom:12px;color:var(--kc-primary);">Kari &amp; Catch Pre-Order Summary</h3>
+                    ${subscriberBenefitLabel ? `<div style="background:#EEF7F0;border:1px solid #9EC9A7;color:#174B36;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;margin-bottom:10px;">&#10003; ${C.esc(subscriberBenefitLabel)}</div>` : ""}
                     ${cart.map(i => `<div class="kc-summary-row"><span>${C.esc(i.name)} &times; ${i.quantity}</span><strong>₹${Number(i.price) * Number(i.quantity)}</strong></div>`).join("")}
-                    <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${totals.deliveryFee === 0 ? "FREE" : `₹${totals.deliveryFee}`}</strong></div>
-                    <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(totals.total)}</span></div>
+                    <div class="kc-summary-row"><span>Chilled Delivery</span><strong>${effectiveDeliveryFee === 0 ? "FREE" : `₹${effectiveDeliveryFee}`}</strong></div>
+                    <div class="kc-summary-row total"><span>Total Payable</span><span>₹${Math.round(effectiveTotal)}</span></div>
                     <button type="submit" id="kcPlaceOrderBtn" class="kc-btn kc-btn-primary kc-btn-full" style="margin-top:14px;">Place Pre-Order</button>
                     <p id="kcCheckoutErr" style="color:var(--kc-danger);font-size:12.5px;margin:10px 0 0;"></p>
                 </aside>
@@ -1681,5 +1701,23 @@
         festScript.async = true;
         document.head.appendChild(festScript);
     }
+    // Sync dynamic KC logo & tagline from centralized backend config (zero APK/code rebuild needed!)
+    fetch(`/api/config/branding?_t=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.json())
+        .then(data => {
+            const kc = data && data.kc;
+            if (!kc) return;
+            if (kc.tagline) {
+                document.querySelectorAll(".kc-brand-tag, .kc-mob-sub").forEach(el => { el.textContent = kc.tagline; });
+            }
+            const deskLogo = kc.desktop_logo_url;
+            const mobLogo = kc.mobile_logo_url || deskLogo;
+            if (deskLogo) {
+                document.querySelectorAll(".kc-brand-logo").forEach(img => { img.src = deskLogo; });
+            }
+            if (mobLogo) {
+                document.querySelectorAll(".kc-mob-logo").forEach(img => { img.src = mobLogo; });
+            }
+        }).catch(() => {});
 })();
 

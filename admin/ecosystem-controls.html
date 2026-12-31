@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecosystem Controls — KC Branding, Benefits &amp; Dynamic Scheduling | THULIRVA Admin</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .eco-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 60px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .eco-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+        .eco-top h1 { margin: 0; font-size: 24px; color: #174B36; }
+        .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+        .eco-card { background: #fff; border: 1px solid #DDE7DC; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .eco-card h2 { margin: 0 0 6px; font-size: 17px; color: #174B36; }
+        .eco-card p.sub { margin: 0 0 14px; font-size: 12.5px; color: #637668; }
+        .eco-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .eco-field { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+        .eco-field label { font-size: 12px; font-weight: 700; color: #285139; }
+        .eco-field input, .eco-field select, .eco-field textarea { padding: 9px 10px; border: 1px solid #CEDACC; border-radius: 10px; font-size: 13px; }
+        .eco-btn { border: none; border-radius: 10px; padding: 9px 15px; font-weight: 700; font-size: 13px; cursor: pointer; background: #174B36; color: #fff; }
+        .eco-btn.gold { background: #D4A63D; color: #111; }
+        .eco-btn.outline { background: #fff; color: #174B36; border: 1px solid #B7CEB5; }
+        .eco-btn.danger { background: #C62828; color: #fff; }
+        .eco-logo-prev { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: #141414; padding: 6px; border: 1px solid #D4A63D; }
+        .eco-slot-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid #E4ECE3; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #FAFDF9; }
+        .eco-msg { margin-top: 10px; font-size: 12.5px; font-weight: 700; }
+        .eco-msg.ok { color: #166534; }
+        .eco-msg.err { color: #C62828; }
+        .eco-wide { grid-column: 1 / -1; }
+    </style>
+</head>
+<body style="background:#F7FAF6;margin:0;">
+<div class="eco-wrap">
+    <div class="eco-top">
+        <div>
+            <h1>Ecosystem Controls</h1>
+            <div style="font-size:13px;color:#546458;">KC Dynamic Branding &bull; Cross-Service Free KC Delivery &bull; Dynamic Scheduling (Asia/Kolkata)</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="eco-btn outline" style="text-decoration:none;" href="dashboard.html">&larr; Dashboard</a>
+            <a class="eco-btn outline" style="text-decoration:none;" href="categories.html">Categories</a>
+            <a class="eco-btn outline" style="text-decoration:none;" href="coupons.html">Coupons</a>
+            <a class="eco-btn outline" style="text-decoration:none;" href="meat-preorders.html">KC Pre-Orders</a>
+        </div>
+    </div>
+
+    <div class="eco-grid">
+        <!-- 1. Cross-Service Subscription Benefit -->
+        <div class="eco-card">
+            <h2>Cross-Service Subscription Benefit</h2>
+            <p class="sub">Automatically grants FREE delivery on KC orders to customers with an active Thulirva Milk Subscription.</p>
+            <div class="eco-row">
+                <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;">
+                    <input type="checkbox" id="benEnabled"> Enable Cross-Service Benefit
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;">
+                    <input type="checkbox" id="benFreeKc"> Free KC Delivery for Active Subscribers
+                </label>
+            </div>
+            <div class="eco-field">
+                <label>Customer-Facing Benefit Label</label>
+                <input id="benLabel" type="text" placeholder="Thulirva Subscriber Benefit – Free KC Delivery">
+            </div>
+            <div class="eco-field">
+                <label>Minimum KC Order Value (₹, 0 = no minimum)</label>
+                <input id="benMinOrder" type="number" min="0" value="0">
+            </div>
+            <button class="eco-btn" onclick="saveCrossServiceBenefit()">Save Benefit Settings</button>
+            <div class="eco-msg" id="benMsg"></div>
+        </div>
+
+        <!-- 2. Dynamic KC Branding & Logo Management -->
+        <div class="eco-card">
+            <h2>KC Branding &amp; Dynamic Logos</h2>
+            <p class="sub">Changes sync across Website, Customer App, and Admin without rebuilding APKs.</p>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+                <img id="kcLogoPreview" class="eco-logo-prev" src="/assets/images/kari_and_catch_logo.png" alt="KC Logo">
+                <div>
+                    <div style="font-size:13px;font-weight:800;">Kari &amp; Catch</div>
+                    <div id="kcTaglinePrev" style="font-size:11.5px;color:#9A7722;font-weight:700;">QUALITY IN EVERY CUT</div>
+                    <div id="kcVerPrev" style="font-size:11px;color:#637668;">Version: 1</div>
+                </div>
+            </div>
+            <div class="eco-field">
+                <label>Official KC Tagline</label>
+                <input id="kcTagline" type="text" value="QUALITY IN EVERY CUT">
+            </div>
+            <div class="eco-row">
+                <label style="font-size:12px;font-weight:700;"><input type="checkbox" id="kcDeskEn" checked> Desktop</label>
+                <label style="font-size:12px;font-weight:700;"><input type="checkbox" id="kcMobEn" checked> Mobile</label>
+                <label style="font-size:12px;font-weight:700;"><input type="checkbox" id="kcAppEn" checked> App</label>
+            </div>
+            <div class="eco-row">
+                <select id="kcLogoVariant" style="padding:8px;border:1px solid #CEDACC;border-radius:10px;font-size:12.5px;">
+                    <option value="all">All Variations</option>
+                    <option value="desktop">Desktop Logo</option>
+                    <option value="mobile">Mobile Logo</option>
+                    <option value="app">App Logo</option>
+                </select>
+                <input id="kcLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:12px;">
+            </div>
+            <div class="eco-row">
+                <button class="eco-btn gold" onclick="uploadKcLogo()">Upload Logo</button>
+                <button class="eco-btn" onclick="saveKcBranding()">Save Branding</button>
+                <button class="eco-btn outline" onclick="restoreDefaultKcLogo()">Restore Default</button>
+            </div>
+            <div class="eco-msg" id="brandMsg"></div>
+        </div>
+
+        <!-- 3. Dynamic KC Pre-Order Scheduling -->
+        <div class="eco-card eco-wide">
+            <h2>KC Pre-Order Scheduling (Asia/Kolkata)</h2>
+            <p class="sub">Control cut-offs, advance days, holidays, weekend closures, location/category slots, and instant slot close.</p>
+            <div class="eco-row">
+                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;"><input type="checkbox" id="kcPreEn" checked> Pre-Orders Enabled</label>
+                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;"><input type="checkbox" id="kcSameDay"> Same-Day Allowed</label>
+                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;"><input type="checkbox" id="kcSatClosed"> Close Saturday</label>
+                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;"><input type="checkbox" id="kcSunClosed"> Close Sunday</label>
+            </div>
+            <div class="eco-row">
+                <div class="eco-field"><label>Cutoff Hour (0-23 IST)</label><input id="kcCutH" type="number" min="0" max="23" value="21"></div>
+                <div class="eco-field"><label>Cutoff Min (0-59)</label><input id="kcCutM" type="number" min="0" max="59" value="0"></div>
+                <div class="eco-field"><label>Min Advance Days</label><input id="kcMinD" type="number" min="0" max="30" value="1"></div>
+                <div class="eco-field"><label>Max Advance Days</label><input id="kcMaxD" type="number" min="1" max="30" value="7"></div>
+            </div>
+            <div class="eco-field">
+                <label>Blocked Dates / Holidays (comma-separated YYYY-MM-DD)</label>
+                <input id="kcBlocked" type="text" placeholder="e.g. 2027-01-14, 2027-01-15">
+            </div>
+            <button class="eco-btn" onclick="saveKcScheduleConfig()">Save KC Schedule Rules</button>
+            <hr style="border:none;border-top:1px solid #E4ECE3;margin:16px 0;">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">KC Time Slots</div>
+            <div id="kcSlotsList"></div>
+            <div class="eco-row" style="margin-top:10px;">
+                <input id="newKcLabel" placeholder="Slot label (e.g. Morning 7-9 AM)" style="flex:2;min-width:160px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <input id="newKcStart" placeholder="07:00" style="width:82px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <input id="newKcEnd" placeholder="09:00" style="width:82px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <select id="newKcCat" style="padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                    <option value="all">All KC</option><option value="meat">Meat</option><option value="seafood">Seafood</option><option value="eggs">Eggs</option>
+                </select>
+                <input id="newKcLoc" placeholder="Location (all)" value="all" style="width:110px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <input id="newKcCap" type="number" value="40" min="1" style="width:72px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <button class="eco-btn gold" onclick="addKcSlot()">+ Add Slot</button>
+            </div>
+            <div class="eco-msg" id="kcSchedMsg"></div>
+        </div>
+
+        <!-- 4. Dynamic Thulirva Subscription Scheduling -->
+        <div class="eco-card eco-wide">
+            <h2>Thulirva Milk Subscription Scheduling (Asia/Kolkata)</h2>
+            <p class="sub">Customer website &amp; app pull these delivery slots automatically without APK rebuilds.</p>
+            <div class="eco-row">
+                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;"><input type="checkbox" id="subAllowChange" checked> Allow Customer Slot Changes</label>
+                <div class="eco-field"><label>Min Start Notice (Hours)</label><input id="subNoticeHrs" type="number" min="0" value="12"></div>
+                <div class="eco-field"><label>Max Advance Start (Days)</label><input id="subMaxStart" type="number" min="1" value="30"></div>
+                <div class="eco-field"><label>Blocked Holidays (YYYY-MM-DD, comma-sep)</label><input id="subBlocked" type="text" placeholder="2027-01-14"></div>
+            </div>
+            <div id="subSlotsList"></div>
+            <div class="eco-row" style="margin-top:10px;">
+                <input id="newSubName" placeholder="Slot name (e.g. Early Morning)" style="flex:2;min-width:150px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <select id="newSubType" style="padding:8px;border:1px solid #CEDACC;border-radius:10px;"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select>
+                <input id="newSubStart" placeholder="05:30" style="width:82px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <input id="newSubEnd" placeholder="06:30" style="width:82px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <input id="newSubCap" type="number" value="150" min="1" style="width:78px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <input id="newSubLoc" value="all" placeholder="Location" style="width:100px;padding:8px;border:1px solid #CEDACC;border-radius:10px;">
+                <button class="eco-btn outline" onclick="addSubSlotLocal()">+ Add Slot</button>
+            </div>
+            <button class="eco-btn" style="margin-top:10px;" onclick="saveSubSchedule()">Save Thulirva Schedule</button>
+            <div class="eco-msg" id="subSchedMsg"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const token = localStorage.getItem("thulirva_admin_token") || localStorage.getItem("admin_token") || localStorage.getItem("thulirva_token") || "";
+const authHeaders = () => ({ "Content-Type": "application/json", ...(token ? { "Authorization": `Bearer ${token}` } : {}) });
+let subSlotsState = [];
+
+function setMsg(id, txt, ok = true) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = "eco-msg " + (ok ? "ok" : "err");
+    el.textContent = txt;
+}
+
+async function loadAll() {
+    try {
+        const ben = await (await fetch("/api/config/cross-service-benefits")).json();
+        if (ben.config) {
+            document.getElementById("benEnabled").checked = ben.config.enabled !== false;
+            document.getElementById("benFreeKc").checked = ben.config.free_kc_delivery_for_subscribers !== false;
+            document.getElementById("benLabel").value = ben.config.label || "";
+            document.getElementById("benMinOrder").value = ben.config.min_kc_order || 0;
+        }
+    } catch {}
+    try {
+        const br = await (await fetch("/api/config/branding")).json();
+        if (br.kc) {
+            document.getElementById("kcLogoPreview").src = br.kc.desktop_logo_url || "/assets/images/kari_and_catch_logo.png";
+            document.getElementById("kcTagline").value = br.kc.tagline || "QUALITY IN EVERY CUT";
+            document.getElementById("kcTaglinePrev").textContent = br.kc.tagline || "QUALITY IN EVERY CUT";
+            document.getElementById("kcVerPrev").textContent = `Version: ${br.kc.version || 1}`;
+            document.getElementById("kcDeskEn").checked = br.kc.desktop_enabled !== false;
+            document.getElementById("kcMobEn").checked = br.kc.mobile_enabled !== false;
+            document.getElementById("kcAppEn").checked = br.kc.app_enabled !== false;
+        }
+    } catch {}
+    await loadKcSchedule();
+    await loadSubSchedule();
+}
+
+async function saveCrossServiceBenefit() {
+    try {
+        const r = await fetch("/api/config/admin/cross-service-benefits", {
+            method: "PUT", headers: authHeaders(),
+            body: JSON.stringify({
+                enabled: document.getElementById("benEnabled").checked,
+                free_kc_delivery_for_subscribers: document.getElementById("benFreeKc").checked,
+                label: document.getElementById("benLabel").value.trim(),
+                min_kc_order: Number(document.getElementById("benMinOrder").value || 0)
+            })
+        });
+        const j = await r.json();
+        setMsg("benMsg", j.message || (j.success ? "Saved." : "Failed"), !!j.success);
+    } catch (e) { setMsg("benMsg", e.message, false); }
+}
+
+async function saveKcBranding() {
+    try {
+        const r = await fetch("/api/config/admin/branding", {
+            method: "PUT", headers: authHeaders(),
+            body: JSON.stringify({
+                tagline: document.getElementById("kcTagline").value.trim(),
+                desktop_enabled: document.getElementById("kcDeskEn").checked,
+                mobile_enabled: document.getElementById("kcMobEn").checked,
+                app_enabled: document.getElementById("kcAppEn").checked
+            })
+        });
+        const j = await r.json();
+        setMsg("brandMsg", j.message || "Updated.", !!j.success);
+        loadAll();
+    } catch (e) { setMsg("brandMsg", e.message, false); }
+}
+
+async function uploadKcLogo() {
+    const file = document.getElementById("kcLogoFile").files[0];
+    if (!file) return setMsg("brandMsg", "Select a logo file first.", false);
+    const fd = new FormData();
+    fd.append("logo", file);
+    fd.append("variant", document.getElementById("kcLogoVariant").value);
+    try {
+        const r = await fetch("/api/config/admin/branding/upload-logo", {
+            method: "POST", headers: token ? { "Authorization": `Bearer ${token}` } : {}, body: fd
+        });
+        const j = await r.json();
+        setMsg("brandMsg", j.success ? "KC logo uploaded & synced!" : (j.message || "Upload failed"), !!j.success);
+        if (j.success) loadAll();
+    } catch (e) { setMsg("brandMsg", e.message, false); }
+}
+
+async function restoreDefaultKcLogo() {
+    const r = await fetch("/api/config/admin/branding/restore-default", { method: "POST", headers: authHeaders() });
+    const j = await r.json();
+    setMsg("brandMsg", j.message || "Restored.", !!j.success);
+    if (j.success) loadAll();
+}
+
+async function loadKcSchedule() {
+    try {
+        const c = await (await fetch("/api/meat/config")).json();
+        if (c.config) {
+            document.getElementById("kcPreEn").checked = c.config.preorders_enabled !== false;
+            document.getElementById("kcSameDay").checked = c.config.same_day_allowed === true;
+            document.getElementById("kcCutH").value = c.config.cutoff_time_hour ?? 21;
+            document.getElementById("kcCutM").value = c.config.cutoff_time_minute ?? 0;
+            document.getElementById("kcMinD").value = c.config.min_advance_days ?? 1;
+            document.getElementById("kcMaxD").value = c.config.max_advance_days ?? 7;
+            document.getElementById("kcSatClosed").checked = c.config.weekend_rules?.saturday_closed === true;
+            document.getElementById("kcSunClosed").checked = c.config.weekend_rules?.sunday_closed === true;
+            document.getElementById("kcBlocked").value = (c.config.blocked_dates || []).join(", ");
+        }
+        const sr = await fetch("/api/meat/slots", { headers: authHeaders() });
+        const sj = await sr.json();
+        const box = document.getElementById("kcSlotsList");
+        box.innerHTML = (sj.slots || []).map(s => `<div class="eco-slot-item">
+            <div><strong>${s.slot_label}</strong> (${s.start_time}–${s.end_time}) &bull; Cat: <b>${s.category_type||'all'}</b> &bull; Loc: <b>${s.location_code||'all'}</b> &bull; Max: <b>${s.max_orders}</b> ${s.is_closed_now ? '<span style="color:#C62828;font-weight:800;">[CLOSED NOW]</span>' : ''}</div>
+            <div style="display:flex;gap:6px;">
+                <button class="eco-btn outline" onclick="toggleKcSlotClose(${s.id}, ${!s.is_closed_now})">${s.is_closed_now ? 'Re-open' : 'Close Now'}</button>
+                <button class="eco-btn danger" onclick="delKcSlot(${s.id})">Delete</button>
+            </div>
+        </div>`).join("") || `<div style="font-size:12.5px;color:#637668;">No KC slots configured yet.</div>`;
+    } catch {}
+}
+
+async function saveKcScheduleConfig() {
+    const blocked = document.getElementById("kcBlocked").value.split(",").map(s => s.trim()).filter(Boolean);
+    const r = await fetch("/api/meat/config", {
+        method: "PUT", headers: authHeaders(),
+        body: JSON.stringify({
+            preorders_enabled: document.getElementById("kcPreEn").checked,
+            same_day_allowed: document.getElementById("kcSameDay").checked,
+            cutoff_time_hour: Number(document.getElementById("kcCutH").value),
+            cutoff_time_minute: Number(document.getElementById("kcCutM").value),
+            min_advance_days: Number(document.getElementById("kcMinD").value),
+            max_advance_days: Number(document.getElementById("kcMaxD").value),
+            weekend_rules: { saturday_closed: document.getElementById("kcSatClosed").checked, sunday_closed: document.getElementById("kcSunClosed").checked },
+            blocked_dates: blocked
+        })
+    });
+    const j = await r.json();
+    setMsg("kcSchedMsg", j.success ? "KC schedule rules saved!" : (j.message || "Error"), !!j.success);
+}
+
+async function addKcSlot() {
+    const r = await fetch("/api/meat/slots", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({
+            slot_label: document.getElementById("newKcLabel").value.trim(),
+            start_time: document.getElementById("newKcStart").value.trim(),
+            end_time: document.getElementById("newKcEnd").value.trim(),
+            category_type: document.getElementById("newKcCat").value,
+            location_code: document.getElementById("newKcLoc").value.trim() || "all",
+            max_orders: Number(document.getElementById("newKcCap").value || 40)
+        })
+    });
+    const j = await r.json();
+    setMsg("kcSchedMsg", j.success ? "KC slot added." : (j.message || "Failed"), !!j.success);
+    if (j.success) loadKcSchedule();
+}
+
+async function toggleKcSlotClose(id, closedNow) {
+    await fetch(`/api/meat/slots/${id}`, { method: "PUT", headers: authHeaders(), body: JSON.stringify({ is_closed_now: closedNow }) });
+    loadKcSchedule();
+}
+
+async function delKcSlot(id) {
+    await fetch(`/api/meat/slots/${id}`, { method: "DELETE", headers: authHeaders() });
+    loadKcSchedule();
+}
+
+async function loadSubSchedule() {
+    try {
+        const r = await fetch("/api/subscriptions/admin/schedule", { headers: authHeaders() });
+        const j = await r.json();
+        const sc = j.schedule || {};
+        document.getElementById("subAllowChange").checked = sc.allow_customer_slot_change !== false;
+        document.getElementById("subNoticeHrs").value = sc.min_start_notice_hours ?? 12;
+        document.getElementById("subMaxStart").value = sc.max_advance_start_days ?? 30;
+        document.getElementById("subBlocked").value = (sc.blocked_dates || []).join(", ");
+        subSlotsState = Array.isArray(sc.slots) ? sc.slots : [];
+        renderSubSlots();
+    } catch {}
+}
+
+function renderSubSlots() {
+    const box = document.getElementById("subSlotsList");
+    box.innerHTML = subSlotsState.map((s, idx) => `<div class="eco-slot-item">
+        <div><strong>${s.slot_name || s.display_text}</strong> (${s.slot_type || 'morning'}, ${s.start_time}–${s.end_time}) &bull; Cap: <b>${s.capacity || 150}</b> &bull; Loc: <b>${s.location_code || 'all'}</b></div>
+        <button class="eco-btn danger" onclick="subSlotsState.splice(${idx},1); renderSubSlots();">Remove</button>
+    </div>`).join("") || `<div style="font-size:12.5px;color:#637668;">No subscription slots added.</div>`;
+}
+
+function addSubSlotLocal() {
+    const nm = document.getElementById("newSubName").value.trim();
+    const st = document.getElementById("newSubStart").value.trim();
+    const en = document.getElementById("newSubEnd").value.trim();
+    if (!nm || !st || !en) return setMsg("subSchedMsg", "Enter slot name, start, and end time.", false);
+    subSlotsState.push({
+        id: nm.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now(),
+        slot_name: nm,
+        slot_type: document.getElementById("newSubType").value,
+        start_time: st,
+        end_time: en,
+        display_text: `${nm} (${st} – ${en})`,
+        capacity: Number(document.getElementById("newSubCap").value || 150),
+        location_code: document.getElementById("newSubLoc").value.trim() || "all",
+        is_active: true
+    });
+    renderSubSlots();
+}
+
+async function saveSubSchedule() {
+    const r = await fetch("/api/subscriptions/admin/schedule", {
+        method: "PUT", headers: authHeaders(),
+        body: JSON.stringify({
+            allow_customer_slot_change: document.getElementById("subAllowChange").checked,
+            min_start_notice_hours: Number(document.getElementById("subNoticeHrs").value || 12),
+            max_advance_start_days: Number(document.getElementById("subMaxStart").value || 30),
+            blocked_dates: document.getElementById("subBlocked").value.split(",").map(x => x.trim()).filter(Boolean),
+            slots: subSlotsState
+        })
+    });
+    const j = await r.json();
+    setMsg("subSchedMsg", j.success ? "Thulirva subscription schedule saved!" : (j.message || "Error"), !!j.success);
+}
+
+loadAll();
+</script>
+</body>
+</html>

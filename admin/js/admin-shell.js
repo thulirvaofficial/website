@@ -98,6 +98,7 @@ const NAV_GROUPS = [
         title: "System",
         items: [
             { key: "employees", label: "Employees & RBAC", url: "employees.html", icon: "shield-check" },
+            { key: "ecosystem-controls", label: "Ecosystem Controls", url: "ecosystem-controls.html", icon: "sparkles" },
             { key: "settings", label: "Store Settings", url: "settings.html", icon: "sliders" },
             { key: "profile", label: "Admin Profile", url: "profile.html", icon: "user-cog" }
         ]
@@ -913,6 +914,9 @@ async function executeOmniSearch(query) {
     }
     if ('delivery'.includes(q) || 'charge'.includes(q) || 'fee'.includes(q) || 'rate'.includes(q)) {
         extraJumps += `<a href="delivery-charges.html" class="dropdown-item" style="border-radius:6px; background:#E8F5E9; color:#1B4332; font-weight:700;">${getIcon("truck")} Jump to Delivery Charge Management</a>`;
+    }
+    if ('ecosystem'.includes(q) || 'branding'.includes(q) || 'logo'.includes(q) || 'tagline'.includes(q) || 'benefit'.includes(q) || 'schedule'.includes(q) || 'cutoff'.includes(q)) {
+        extraJumps += `<a href="ecosystem-controls.html" class="dropdown-item" style="border-radius:6px; background:#FEF9E7; color:#7A5C12; font-weight:700;">${getIcon("sparkles")} Jump to Ecosystem Controls (Branding, Benefits & Scheduling)</a>`;
     }
 
     resultsBox.innerHTML = `
